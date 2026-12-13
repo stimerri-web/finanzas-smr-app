@@ -785,15 +785,27 @@
     }
 
     .pill-muted {
-      background: var(--amber-soft);
-      color: var(--amber-text);
-      border: 1px solid rgba(245, 158, 11, 0.25);
+      background: rgba(148, 179, 162, 0.12);
+      color: var(--muted);
+      border: 1px solid var(--border-strong);
+    }
+
+    .pill-ok {
+      background: var(--green-soft);
+      color: var(--green-bright);
+      border: 1px solid rgba(34, 197, 94, 0.28);
+    }
+
+    .pill-conc {
+      background: var(--blue-soft);
+      color: var(--blue-text);
+      border: 1px solid rgba(59, 130, 246, 0.28);
     }
 
     .pill-pend {
-      background: var(--blue-soft);
-      color: var(--blue-text);
-      border: 1px solid rgba(59, 130, 246, 0.25);
+      background: var(--amber-soft);
+      color: var(--amber-text);
+      border: 1px solid rgba(245, 158, 11, 0.34);
     }
 
     .item-right {
@@ -1084,6 +1096,7 @@
           <select id="editEstado">
             <option value="Realizado">Realizado</option>
             <option value="Pendiente">Pendiente</option>
+            <option value="Conciliado">Conciliado</option>
           </select>
         </div>
         <div class="field">
@@ -1300,6 +1313,7 @@
           <select id="selEstado">
             <option value="Realizado" selected>Realizado</option>
             <option value="Pendiente">Pendiente</option>
+            <option value="Conciliado">Conciliado</option>
           </select>
         </div>
 
@@ -1497,6 +1511,7 @@
     let pendienteEliminarId = null;
     let limiteHistorial = 120;
     let deferredInstallPrompt = null;
+    let syncRequestSeq = 0;
 
     function fmtCop(n) {
       const num = Math.round(Number(n) || 0);
@@ -1511,6 +1526,26 @@
         .replace(/'/g, '&#39;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;');
+    }
+
+    function normalizarEstado(valor) {
+      const raw = String(valor ?? '').trim();
+      const low = raw.toLowerCase();
+      if (low === 'pendiente') return 'Pendiente';
+      if (low === 'conciliado') return 'Conciliado';
+      if (low === 'realizado' || !raw) return 'Realizado';
+      return raw;
+    }
+
+    function esPendiente(m) {
+      return normalizarEstado(m && m.estado) === 'Pendiente';
+    }
+
+    function normalizarMovimiento(m) {
+      if (!m || typeof m !== 'object') return m;
+      return Object.assign({}, m, {
+        estado: normalizarEstado(m.estado)
+      });
     }
 
     function esGastoIgnorado(m) {
@@ -1567,7 +1602,7 @@
         const raw = localStorage.getItem(CACHE_KEY);
         if (!raw) return null;
         const parsed = JSON.parse(raw);
-        return Array.isArray(parsed) ? parsed : null;
+        return Array.isArray(parsed) ? parsed.map(normalizarMovimiento) : null;
       } catch (_) {
         return null;
       }
@@ -1596,10 +1631,11 @@
         throw new Error(data.error || 'Error en lectura del endpoint');
       }
 
-      if (Array.isArray(data)) return data;
-      if (data && Array.isArray(data.movimientos)) return data.movimientos;
-      if (data && Array.isArray(data.data)) return data.data;
-      return [];
+      let rows = [];
+      if (Array.isArray(data)) rows = data;
+      else if (data && Array.isArray(data.movimientos)) rows = data.movimientos;
+      else if (data && Array.isArray(data.data)) rows = data.data;
+      return rows.map(normalizarMovimiento);
     }
 
     async function apiPost(payload) {
@@ -1848,9 +1884,7 @@
         }
       });
 
-      const pendientes = movimientos.filter(
-        (m) => String(m.estado || '').trim().toLowerCase() === 'pendiente'
-      );
+      const pendientes = movimientos.filter(esPendiente);
       const sumPend = pendientes.reduce((acc, m) => acc + (Number(m.valor) || 0), 0);
       const neto = sumIng - sumGas;
 
@@ -1890,12 +1924,10 @@
     }
 
     function renderPendientes() {
-      const pend = movimientos.filter(
-        (m) => String(m.estado || '').trim().toLowerCase() === 'pendiente'
-      );
+      const pend = movimientos.filter(esPendiente);
       const total = pend.reduce((acc, m) => acc + (Number(m.valor) || 0), 0);
       document.getElementById('pendSummaryLabel').textContent =
-        `${pend.length} pendientes · ${fmtCop(total)}`;
+        `${pend.length} ${pend.length === 1 ? 'pendiente' : 'pendientes'} · ${fmtCop(total)}`;
 
       const cont = document.getElementById('listaPendientes');
       if (!pend.length) {
@@ -1913,6 +1945,7 @@
               <div class="item-main">
                 <div class="item-title-row">
                   <span class="item-title">${escapeHtml(m.descripcion || 'Sin descripción')}</span>
+                  <span class="pill pill-pend">Pendiente</span>
                   ${badgeIgn}
                 </div>
                 <div class="item-meta">
@@ -1925,7 +1958,7 @@
                 </span>
                 <div class="item-actions">
                   <button type="button" class="btn btn-sm btn-soft-green" data-action="status" data-id="${safeId}" data-next="Realizado">
-                    ✓ Realizado
+                    ✓ Marcar realizado
                   </button>
                   <button type="button" class="btn btn-sm" data-action="edit" data-id="${safeId}">
                     Editar
@@ -1953,7 +1986,7 @@
         if (mes !== 'ALL' && f.slice(5, 7) !== mes) return false;
         if (tipo !== 'ALL' && String(m.tipo || '').trim() !== tipo) return false;
         if (!q) return true;
-        return `${m.descripcion || ''} ${m.categoria || ''} ${m.cuenta || ''} ${m.etiqueta || ''} ${m.fecha || ''}`
+        return `${m.descripcion || ''} ${m.categoria || ''} ${m.cuenta || ''} ${m.etiqueta || ''} ${m.estado || ''} ${m.fecha || ''}`
           .toLowerCase()
           .includes(q);
       });
@@ -1980,21 +2013,24 @@
       cont.innerHTML = visibles
         .map((m) => {
           const ign = esGastoIgnorado(m);
-          const esPend = String(m.estado || '').trim().toLowerCase() === 'pendiente';
+          const estadoActual = normalizarEstado(m.estado);
+          const esPend = estadoActual === 'Pendiente';
+          const esConc = estadoActual === 'Conciliado';
+          const badgeEstadoClass = esPend ? 'pill-pend' : esConc ? 'pill-conc' : 'pill-ok';
+          const badgeEstado = `<span class="pill ${badgeEstadoClass}">${escapeHtml(estadoActual)}</span>`;
           const badgeIgn = ign ? '<span class="pill pill-muted">Ignorado en balance</span>' : '';
-          const badgePend = esPend ? '<span class="pill pill-pend">Pendiente</span>' : '';
           const safeId = escapeHtml(m.id);
           const nextEstado = esPend ? 'Realizado' : 'Pendiente';
-          const statusBtnLabel = esPend ? '✓ Realizado' : 'Pendiente';
-          const statusBtnClass = esPend ? 'btn-soft-green' : 'btn-soft-amber';
+          const statusBtnLabel = esPend ? '✓ Marcar realizado' : 'Marcar pendiente';
+          const statusBtnClass = esPend ? 'btn-soft-green' : '';
 
           return `
             <article class="list-item">
               <div class="item-main">
                 <div class="item-title-row">
                   <span class="item-title">${escapeHtml(m.descripcion || 'Sin descripción')}</span>
+                  ${badgeEstado}
                   ${badgeIgn}
-                  ${badgePend}
                 </div>
                 <div class="item-meta">
                   ${escapeHtml(m.fecha)} · ${escapeHtml(m.categoria)} · ${escapeHtml(m.cuenta || '')}${m.etiqueta ? ' · ' + escapeHtml(m.etiqueta) : ''}
@@ -2005,7 +2041,7 @@
                   ${m.tipo === 'Ingreso' ? '+' : '-'}${fmtCop(m.valor)}
                 </span>
                 <div class="item-actions">
-                  <button type="button" class="btn btn-sm ${statusBtnClass}" data-action="status" data-id="${safeId}" data-next="${nextEstado}">
+                  <button type="button" class="btn btn-sm ${statusBtnClass}" data-action="status" data-id="${safeId}" data-next="${nextEstado}" title="Cambiar estado a ${nextEstado}">
                     ${statusBtnLabel}
                   </button>
                   <button type="button" class="btn btn-sm" data-action="edit" data-id="${safeId}">
@@ -2032,7 +2068,15 @@
       document.getElementById('editDesc').value = m.descripcion || '';
       document.getElementById('editCategoria').value = m.categoria || '';
       document.getElementById('editValor').value = Math.abs(Number(m.valor) || 0);
-      document.getElementById('editEstado').value = m.estado || 'Realizado';
+      const estadoNorm = normalizarEstado(m.estado);
+      const selEditEstado = document.getElementById('editEstado');
+      if (!Array.from(selEditEstado.options).some((opt) => opt.value === estadoNorm)) {
+        const opt = document.createElement('option');
+        opt.value = estadoNorm;
+        opt.textContent = estadoNorm;
+        selEditEstado.appendChild(opt);
+      }
+      selEditEstado.value = estadoNorm;
       document.getElementById('editEtiqueta').value = m.etiqueta || 'Variados';
       document.getElementById('editCuenta').value = m.cuenta || 'Cuenta Ahorro';
 
@@ -2066,7 +2110,7 @@
         descripcion: document.getElementById('editDesc').value.trim(),
         categoria: document.getElementById('editCategoria').value.trim(),
         valor: Math.abs(Number(document.getElementById('editValor').value) || 0),
-        estado: document.getElementById('editEstado').value,
+        estado: normalizarEstado(document.getElementById('editEstado').value),
         etiqueta,
         cuenta: document.getElementById('editCuenta').value.trim() || 'Cuenta Ahorro'
       };
@@ -2079,6 +2123,7 @@
       btn.textContent = 'Guardando...';
 
       try {
+        syncRequestSeq++;
         await apiPost({ action: 'edit', movimiento: editado });
         movimientos = movimientos.map((m) =>
           String(m.id) === String(id) ? Object.assign({}, m, editado) : m
@@ -2117,6 +2162,7 @@
       btn.textContent = 'Eliminando...';
 
       try {
+        syncRequestSeq++;
         await apiPost({ action: 'delete', id });
         movimientos = movimientos.filter((x) => String(x.id) !== String(id));
         if (String(ultimoRegistradoId) === String(id)) ultimoRegistradoId = null;
@@ -2132,16 +2178,30 @@
       }
     }
 
-    async function cambiarEstadoMovimiento(id, nuevoEstado) {
+    async function cambiarEstadoMovimiento(id, nuevoEstado, triggerBtn = null) {
+      const objetivo = normalizarEstado(nuevoEstado);
+      const prevText = triggerBtn ? triggerBtn.textContent : '';
+      if (triggerBtn) {
+        triggerBtn.disabled = true;
+        triggerBtn.textContent = 'Actualizando...';
+      }
+
       try {
-        await apiPost({ action: 'toggleStatus', id, estado: nuevoEstado });
+        syncRequestSeq++;
+        const resp = await apiPost({ action: 'toggleStatus', id, estado: objetivo });
+        const estadoFinal = normalizarEstado((resp && resp.estado) || objetivo);
         movimientos = movimientos.map((m) =>
-          String(m.id) === String(id) ? Object.assign({}, m, { estado: nuevoEstado }) : m
+          String(m.id) === String(id) ? Object.assign({}, m, { estado: estadoFinal }) : m
         );
         guardarCacheLocal();
         renderAll();
-        showToast(`Estado actualizado a ${nuevoEstado}`);
+        showToast(`Estado actualizado a ${estadoFinal}`);
+        cargarDatos({ silent: true });
       } catch (err) {
+        if (triggerBtn) {
+          triggerBtn.disabled = false;
+          triggerBtn.textContent = prevText;
+        }
         showToast('Error al cambiar estado: ' + err.message, true);
       }
     }
@@ -2151,7 +2211,7 @@
       const categoria = document.getElementById('selCategoria').value;
       const descripcion = document.getElementById('inpDesc').value.trim();
       const cuenta = document.getElementById('selCuenta').value;
-      const estado = document.getElementById('selEstado').value;
+      const estado = normalizarEstado(document.getElementById('selEstado').value);
       let etiqueta = document.getElementById('selEtiqueta').value;
       const ignorarEnBalance =
         tipoActual === 'Gasto' && document.getElementById('chkIgnorarGasto').checked;
@@ -2179,6 +2239,7 @@
       };
 
       try {
+        syncRequestSeq++;
         const resp = await apiPost({ action: 'add', movimiento: mov });
         mov.id = resp && resp.id ? resp.id : 'MOV-' + Date.now();
         ultimoRegistradoId = mov.id;
@@ -2206,14 +2267,20 @@
       }
     }
 
-    async function cargarDatos() {
+    async function cargarDatos(opts = {}) {
+      const silent = Boolean(opts && opts.silent);
+      const reqSeq = ++syncRequestSeq;
       const refreshBtn = document.getElementById('btnRefresh');
-      refreshBtn.classList.add('btn-icon-spin');
-      refreshBtn.disabled = true;
-      setStatus('Sincronizando...', 'ok');
+
+      if (!silent) {
+        refreshBtn.classList.add('btn-icon-spin');
+        refreshBtn.disabled = true;
+        setStatus('Sincronizando...', 'ok');
+      }
 
       try {
         const data = await apiReadMovimientos();
+        if (reqSeq !== syncRequestSeq) return;
         movimientos = data;
         guardarCacheLocal();
         hideNotice();
@@ -2222,6 +2289,7 @@
         poblarSugerencias();
         renderAll();
       } catch (err) {
+        if (silent || reqSeq !== syncRequestSeq) return;
         const cached = leerCacheLocal();
         if (cached && cached.length) {
           movimientos = cached;
@@ -2242,15 +2310,17 @@
           showToast('No se pudo sincronizar: ' + err.message, true);
         }
       } finally {
-        refreshBtn.classList.remove('btn-icon-spin');
-        refreshBtn.disabled = false;
+        if (!silent) {
+          refreshBtn.classList.remove('btn-icon-spin');
+          refreshBtn.disabled = false;
+        }
       }
     }
 
     function bindListDelegation(containerId) {
       document.getElementById(containerId).addEventListener('click', (e) => {
         const btn = e.target.closest('button[data-action]');
-        if (!btn) return;
+        if (!btn || btn.disabled) return;
         const action = btn.getAttribute('data-action');
         const id = btn.getAttribute('data-id');
         if (!id) return;
@@ -2261,7 +2331,7 @@
           abrirModalEliminar(id);
         } else if (action === 'status') {
           const next = btn.getAttribute('data-next') || 'Realizado';
-          cambiarEstadoMovimiento(id, next);
+          cambiarEstadoMovimiento(id, next, btn);
         }
       });
     }
