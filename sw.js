@@ -1,4 +1,4 @@
-const CACHE_NAME = 'finanzas-smr-v3';
+const CACHE_NAME = 'finanzas-smr-v4';
 const STATIC_ASSETS = [
   './',
   './index.html',
@@ -40,10 +40,10 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  // Network-first for HTML documents so app updates load immediately, with cache fallback offline
+  // Network-first (bypassing stale HTTP max-age cache) for HTML documents, with cache fallback offline
   if (request.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname.endsWith('/')) {
     event.respondWith(
-      fetch(request)
+      fetch(request, { cache: 'no-cache' })
         .then((response) => {
           if (response && response.ok) {
             const copy = response.clone();
