@@ -1192,13 +1192,27 @@
       display: flex;
       flex-direction: column;
       gap: 10px;
-      margin-bottom: 13px;
+      margin-bottom: 12px;
     }
 
     .form-row-2col {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 9px;
+    }
+
+    .cat-cuenta-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 9px;
+    }
+
+    .cat-cuenta-grid.is-ingreso #fieldEtiqueta {
+      display: none;
+    }
+
+    .cat-cuenta-grid.is-gasto #fieldCuenta {
+      grid-column: 1 / -1;
     }
 
     .form-grid {
@@ -1223,6 +1237,113 @@
       font-size: 11.5px;
       color: var(--muted);
       font-weight: 700;
+    }
+
+    /* Smart Autocomplete (Mobills-style, pure CSS transform/opacity) */
+    .autocomplete-wrap {
+      position: relative;
+    }
+
+    .ac-dropdown {
+      position: absolute;
+      top: calc(100% + 5px);
+      left: 0;
+      right: 0;
+      z-index: 45;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      box-shadow: var(--shadow-modal);
+      overflow: hidden;
+      opacity: 0;
+      transform: translateY(-4px) scale(0.99);
+      pointer-events: none;
+      visibility: hidden;
+      transition: opacity 0.14s ease, transform 0.14s ease, visibility 0.14s ease;
+    }
+
+    .ac-dropdown.open {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+      visibility: visible;
+    }
+
+    .ac-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 12px;
+      border: none;
+      border-bottom: 1px solid var(--border);
+      background: transparent;
+      color: var(--text);
+      text-align: left;
+      cursor: pointer;
+      transition: opacity 0.1s ease, transform 0.08s ease;
+    }
+
+    .ac-item:last-child {
+      border-bottom: none;
+    }
+
+    .ac-item:hover,
+    .ac-item.active {
+      background: var(--surface-2);
+    }
+
+    .ac-item:active {
+      transform: scale(0.99);
+    }
+
+    .ac-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .ac-dot.ing {
+      background: var(--green-bright);
+      box-shadow: 0 0 0 3px var(--green-soft);
+    }
+
+    .ac-dot.gas {
+      background: var(--red-text);
+      box-shadow: 0 0 0 3px var(--red-soft);
+    }
+
+    .ac-content {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .ac-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .ac-sub {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 1px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    @keyframes autofillPulse {
+      0% { transform: scale(0.985); opacity: 0.72; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .autofill-flash {
+      animation: autofillPulse 0.22s ease-out;
     }
 
     .btn-submit {
@@ -1988,22 +2109,35 @@
         <div class="form-stack">
           <div class="field">
             <label for="inpDesc">Descripción / Cliente</label>
-            <input type="text" id="inpDesc" list="dlSugerencias" placeholder="Ej: Gasolina, Mercado, Pago cuota..." autocomplete="off" />
-            <datalist id="dlSugerencias"></datalist>
+            <div class="autocomplete-wrap" id="acWrap">
+              <input type="text" id="inpDesc" placeholder="Ej: Gasolina, Mercado, Pago cuota..." autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="acDropdown" />
+              <div class="ac-dropdown" id="acDropdown" role="listbox" aria-label="Sugerencias previas"></div>
+            </div>
           </div>
 
-          <div class="form-row-2col" id="rowCatEtq">
+          <!-- En Ingreso: Categoría (50%) + Cuenta (50%); en Gasto: Categoría + Etiqueta y Cuenta abajo -->
+          <div class="cat-cuenta-grid is-ingreso" id="gridCatCuenta">
             <div class="field" id="fieldCategoria">
               <label for="selCategoria">Categoría</label>
               <select id="selCategoria"></select>
             </div>
 
-            <div class="field" id="fieldEtiqueta" style="display:none;">
+            <div class="field" id="fieldEtiqueta">
               <label for="selEtiqueta">Etiqueta</label>
               <select id="selEtiqueta">
                 <option value="Variados">Variados</option>
                 <option value="Responsabilidades">Responsabilidades</option>
                 <option value="Ignorado">Ignorado</option>
+              </select>
+            </div>
+
+            <div class="field" id="fieldCuenta">
+              <label for="selCuenta">Cuenta</label>
+              <select id="selCuenta">
+                <option value="Cuenta Ahorro" selected>Cuenta Ahorro</option>
+                <option value="Bolsillo Ahorro">Bolsillo Ahorro</option>
+                <option value="Bolsillo Gastos">Bolsillo Gastos</option>
+                <option value="Efectivo">Efectivo</option>
               </select>
             </div>
           </div>
@@ -2022,16 +2156,6 @@
                 <option value="Pendiente">Pendiente</option>
               </select>
             </div>
-          </div>
-
-          <div class="field">
-            <label for="selCuenta">Cuenta</label>
-            <select id="selCuenta">
-              <option value="Cuenta Ahorro" selected>Cuenta Ahorro</option>
-              <option value="Bolsillo Ahorro">Bolsillo Ahorro</option>
-              <option value="Bolsillo Gastos">Bolsillo Gastos</option>
-              <option value="Efectivo">Efectivo</option>
-            </select>
           </div>
 
           <div class="ignore-box" id="boxIgnorarGasto" style="display:none;">
@@ -2120,7 +2244,7 @@
 
         <div id="listaHistorial" class="list-stack"></div>
         <div id="histMoreWrap" style="margin-top: 12px; display: none; text-align: center;">
-          <button type="button" class="btn" id="btnMostrarMas">Mostrar más registros</button>
+          <button type="button" class="btn" id="btnMostrarMas">Cargar más</button>
         </div>
       </div>
     </section>
@@ -2214,7 +2338,15 @@
       '09': 'Septiembre', '10': 'Octubre', '11': 'Noviembre', '12': 'Diciembre'
     };
 
+    const HISTORIAL_PAGE_SIZE = 60;
+    const AC_MAX_RESULTS = 5;
+
     let movimientos = [];
+    let indiceIngreso = { map: new Map(), list: [] };
+    let indiceGasto = { map: new Map(), list: [] };
+    let acMatches = [];
+    let acActiveIdx = -1;
+    let lastAutoAppliedKey = '';
     let activeTab = 'resumen';
     let tipoActual = 'Ingreso';
     let montoActual = 0;
@@ -2222,7 +2354,7 @@
     let pendienteEliminarId = null;
     let expandedHistId = null;
     let expandedPendId = null;
-    let limiteHistorial = 120;
+    let limiteHistorial = HISTORIAL_PAGE_SIZE;
     let deferredInstallPrompt = null;
     let syncRequestSeq = 0;
     let ocultarValores = false;
@@ -2505,22 +2637,237 @@
       selHist.value = years.has(prevHist) || prevHist === 'ALL' ? prevHist : currentYear;
     }
 
-    function poblarSugerencias() {
-      const set = new Set();
-      movimientos.slice(-800).forEach((m) => {
-        if (m.descripcion && m.descripcion.trim().length > 1) {
-          set.add(m.descripcion.trim());
+    function reconstruirIndicesAutocompletado() {
+      const mapIng = new Map();
+      const mapGas = new Map();
+
+      for (let i = 0; i < movimientos.length; i++) {
+        const m = movimientos[i];
+        if (!m) continue;
+        const tipo = String(m.tipo || '').trim();
+        if (tipo !== 'Ingreso' && tipo !== 'Gasto') continue;
+
+        const desc = String(m.descripcion || '').trim();
+        if (desc.length < 2) continue;
+
+        const key = normalizarTexto(desc).trim();
+        if (!key) continue;
+
+        const fecha = String(m.fecha || '').slice(0, 10);
+        const targetMap = tipo === 'Ingreso' ? mapIng : mapGas;
+        const prev = targetMap.get(key);
+
+        if (!prev || fecha > prev.fecha || (fecha === prev.fecha && i > prev.idx)) {
+          targetMap.set(key, {
+            key,
+            descripcion: desc,
+            categoria: String(m.categoria || '').trim(),
+            etiqueta: tipo === 'Gasto' ? String(m.etiqueta || '').trim() : '',
+            cuenta: String(m.cuenta || '').trim() || 'Cuenta Ahorro',
+            ignorado: tipo === 'Gasto' ? esGastoIgnorado(m) : false,
+            fecha,
+            idx: i
+          });
         }
-      });
-      const top = Array.from(set).slice(-140);
-      document.getElementById('dlSugerencias').innerHTML = top
-        .map((d) => `<option value="${escapeHtml(d)}"></option>`)
-        .join('');
+      }
+
+      const sortNewest = (a, b) => b.fecha.localeCompare(a.fecha) || b.idx - a.idx;
+      indiceIngreso = {
+        map: mapIng,
+        list: Array.from(mapIng.values()).sort(sortNewest)
+      };
+      indiceGasto = {
+        map: mapGas,
+        list: Array.from(mapGas.values()).sort(sortNewest)
+      };
 
       const allCats = Array.from(new Set([...CATS_INGRESO, ...CATS_GASTO])).sort();
       document.getElementById('dlCategoriasEdit').innerHTML = allCats
         .map((c) => `<option value="${escapeHtml(c)}"></option>`)
         .join('');
+    }
+
+    function obtenerIndicePorTipo(tipo) {
+      return tipo === 'Gasto' ? indiceGasto : indiceIngreso;
+    }
+
+    function buscarSugerencias(query, tipo) {
+      const q = normalizarTexto(query).trim();
+      if (!q) return [];
+      const list = obtenerIndicePorTipo(tipo).list;
+      const starts = [];
+      const contains = [];
+
+      for (let i = 0; i < list.length; i++) {
+        const item = list[i];
+        if (item.key.startsWith(q)) {
+          starts.push(item);
+          if (starts.length >= AC_MAX_RESULTS) break;
+        } else if (contains.length < AC_MAX_RESULTS && item.key.includes(q)) {
+          contains.push(item);
+        }
+      }
+
+      if (starts.length >= AC_MAX_RESULTS) return starts;
+      return starts.concat(contains.slice(0, AC_MAX_RESULTS - starts.length));
+    }
+
+    function flashAutofill(el) {
+      if (!el) return;
+      el.classList.remove('autofill-flash');
+      void el.offsetWidth;
+      el.classList.add('autofill-flash');
+    }
+
+    function seleccionarValorSelect(selectEl, rawVal) {
+      const val = String(rawVal || '').trim();
+      if (!selectEl || !val) return false;
+
+      const normTarget = normalizarTexto(val);
+      const opts = Array.from(selectEl.options);
+      const exactOpt = opts.find((o) => o.value === val);
+      if (exactOpt) {
+        selectEl.value = exactOpt.value;
+        return true;
+      }
+
+      const normOpt = opts.find((o) => normalizarTexto(o.value) === normTarget);
+      if (normOpt) {
+        selectEl.value = normOpt.value;
+        return true;
+      }
+
+      const newOpt = document.createElement('option');
+      newOpt.value = val;
+      newOpt.textContent = val;
+      selectEl.appendChild(newOpt);
+      selectEl.value = val;
+      return true;
+    }
+
+    function aplicarAutocompletado(entry) {
+      if (!entry) return;
+      const selCat = document.getElementById('selCategoria');
+      const selCuenta = document.getElementById('selCuenta');
+
+      if (entry.categoria && seleccionarValorSelect(selCat, entry.categoria)) {
+        renderQuickCategories();
+        flashAutofill(selCat);
+      }
+
+      if (entry.cuenta && seleccionarValorSelect(selCuenta, entry.cuenta)) {
+        flashAutofill(selCuenta);
+      }
+
+      if (tipoActual === 'Gasto') {
+        const selEtq = document.getElementById('selEtiqueta');
+        const chkIgn = document.getElementById('chkIgnorarGasto');
+        const esIgn = Boolean(entry.ignorado || normalizarTexto(entry.etiqueta).includes('ignorado'));
+        const etqDestino = esIgn ? 'Ignorado' : (entry.etiqueta || 'Variados');
+
+        if (seleccionarValorSelect(selEtq, etqDestino)) {
+          flashAutofill(selEtq);
+        }
+        chkIgn.checked = esIgn;
+        if (esIgn) {
+          flashAutofill(document.getElementById('boxIgnorarGasto'));
+        }
+      }
+    }
+
+    function closeAutocomplete() {
+      acMatches = [];
+      acActiveIdx = -1;
+      const dd = document.getElementById('acDropdown');
+      const inp = document.getElementById('inpDesc');
+      if (dd) {
+        dd.classList.remove('open');
+        dd.innerHTML = '';
+      }
+      if (inp) {
+        inp.setAttribute('aria-expanded', 'false');
+      }
+    }
+
+    function renderAutocomplete(items) {
+      acMatches = items || [];
+      acActiveIdx = -1;
+      const dd = document.getElementById('acDropdown');
+      const inp = document.getElementById('inpDesc');
+      if (!dd || !inp) return;
+
+      if (!acMatches.length) {
+        dd.classList.remove('open');
+        dd.innerHTML = '';
+        inp.setAttribute('aria-expanded', 'false');
+        return;
+      }
+
+      const dotClass = tipoActual === 'Gasto' ? 'gas' : 'ing';
+      dd.innerHTML = acMatches
+        .map((item, idx) => {
+          const catLabel = item.categoria || 'Sin categoría';
+          const cuentaLabel = item.cuenta || 'Cuenta Ahorro';
+          return `
+            <button type="button" class="ac-item" role="option" data-ac-idx="${idx}" aria-selected="false">
+              <span class="ac-dot ${dotClass}" aria-hidden="true"></span>
+              <span class="ac-content">
+                <div class="ac-title">${escapeHtml(item.descripcion)}</div>
+                <div class="ac-sub">${escapeHtml(catLabel)} | ${escapeHtml(cuentaLabel)}</div>
+              </span>
+            </button>
+          `;
+        })
+        .join('');
+      dd.classList.add('open');
+      inp.setAttribute('aria-expanded', 'true');
+    }
+
+    function highlightAutocompleteItem(nextIdx) {
+      const dd = document.getElementById('acDropdown');
+      if (!dd || !acMatches.length) return;
+      const total = acMatches.length;
+      acActiveIdx = ((nextIdx % total) + total) % total;
+      const nodes = dd.querySelectorAll('.ac-item');
+      nodes.forEach((node, i) => {
+        const isAct = i === acActiveIdx;
+        node.classList.toggle('active', isAct);
+        node.setAttribute('aria-selected', String(isAct));
+      });
+    }
+
+    function seleccionarSugerencia(idx) {
+      const entry = acMatches[idx];
+      if (!entry) return;
+      haptic(8);
+      document.getElementById('inpDesc').value = entry.descripcion;
+      lastAutoAppliedKey = entry.key;
+      aplicarAutocompletado(entry);
+      closeAutocomplete();
+    }
+
+    function manejarInputDescripcion() {
+      const inp = document.getElementById('inpDesc');
+      const raw = inp.value || '';
+      const qNorm = normalizarTexto(raw).trim();
+
+      if (!qNorm) {
+        lastAutoAppliedKey = '';
+        closeAutocomplete();
+        return;
+      }
+
+      const idxObj = obtenerIndicePorTipo(tipoActual);
+      const exact = idxObj.map.get(qNorm);
+      if (exact && lastAutoAppliedKey !== exact.key) {
+        lastAutoAppliedKey = exact.key;
+        aplicarAutocompletado(exact);
+      } else if (!exact) {
+        lastAutoAppliedKey = '';
+      }
+
+      const matches = buscarSugerencias(raw, tipoActual);
+      renderAutocomplete(matches);
     }
 
     function renderQuickCategories() {
@@ -2553,13 +2900,18 @@
       bGas.setAttribute('aria-selected', String(mode === 'gastos'));
       bVar.setAttribute('aria-selected', String(mode === 'variables'));
 
-      renderAll();
+      if (activeTab === 'resumen') {
+        renderResumen();
+      }
     }
 
     function setTipo(tipo, opts = {}) {
       const syncBreakdown = opts.syncBreakdown !== false;
       tipoActual = tipo;
       const esGasto = tipo === 'Gasto';
+
+      closeAutocomplete();
+      lastAutoAppliedKey = '';
 
       document.getElementById('btnTipoIngreso').className =
         'type-btn' + (!esGasto ? ' active-ing' : '');
@@ -2570,12 +2922,11 @@
       document.getElementById('lblTipoHint').textContent = esGasto ? 'Gasto' : 'Ingreso';
 
       const boxIgn = document.getElementById('boxIgnorarGasto');
-      const fieldEtq = document.getElementById('fieldEtiqueta');
-      const rowCatEtq = document.getElementById('rowCatEtq');
+      const gridCatCuenta = document.getElementById('gridCatCuenta');
 
       boxIgn.style.display = esGasto ? 'block' : 'none';
-      fieldEtq.style.display = esGasto ? 'flex' : 'none';
-      rowCatEtq.style.gridTemplateColumns = esGasto ? '1fr 1fr' : '1fr';
+      gridCatCuenta.classList.toggle('is-gasto', esGasto);
+      gridCatCuenta.classList.toggle('is-ingreso', !esGasto);
 
       if (!esGasto) {
         document.getElementById('chkIgnorarGasto').checked = false;
@@ -2664,6 +3015,7 @@
         const tag = (document.activeElement && document.activeElement.tagName) || '';
 
         if (e.key === 'Escape') {
+          closeAutocomplete();
           cerrarModalEditar();
           cerrarModalEliminar();
           return;
@@ -2684,6 +3036,7 @@
 
     function switchTab(tab) {
       if (!['resumen', 'registrar', 'pendientes', 'historial'].includes(tab)) return;
+      closeAutocomplete();
       activeTab = tab;
       ['resumen', 'registrar', 'pendientes', 'historial'].forEach((t) => {
         document.getElementById('panel-' + t).classList.toggle('active', t === tab);
@@ -2692,8 +3045,10 @@
         btn.classList.toggle('active', btn.getAttribute('data-tab') === tab);
       });
 
-      if (tab === 'pendientes') renderPendientes();
-      if (tab === 'historial') renderHistorial();
+      if (tab === 'resumen') renderResumen();
+      else if (tab === 'registrar') renderRecentBanner();
+      else if (tab === 'pendientes') renderPendientes();
+      else if (tab === 'historial') renderHistorial();
       window.scrollTo({ top: 0, behavior: 'instant' });
     }
 
@@ -2705,7 +3060,7 @@
       document.getElementById('selFiltroTipo').value = tipo;
       document.getElementById('inpBuscar').value = query;
       expandedHistId = null;
-      limiteHistorial = 120;
+      limiteHistorial = HISTORIAL_PAGE_SIZE;
       switchTab('historial');
     }
 
@@ -2902,7 +3257,20 @@
         .join('');
     }
 
-    function renderAll() {
+    function renderGlobalMeta() {
+      let pendCount = 0;
+      for (let i = 0; i < movimientos.length; i++) {
+        if (esPendiente(movimientos[i])) pendCount++;
+      }
+      document.getElementById('countSubtitle').textContent =
+        `${movimientos.length.toLocaleString('es-CO')} movs`;
+
+      const badge = document.getElementById('navPendBadge');
+      badge.textContent = pendCount;
+      badge.classList.toggle('zero', pendCount === 0);
+    }
+
+    function renderResumen() {
       const exclReg = document.getElementById('chkExcludeReg').checked;
       const exclIgn = document.getElementById('chkExcludeIgnored').checked;
       const scope = document.getElementById('selScope').value;
@@ -2910,26 +3278,32 @@
 
       actualizarResumenExclusiones();
 
-      const filtradosScope = movimientos.filter((m) => {
-        const f = String(m.fecha || '');
-        if (scope !== 'ALL' && !f.startsWith(scope + '-')) return false;
-        if (month !== 'ALL' && f.slice(5, 7) !== month) return false;
-        return true;
-      });
-
       let sumIng = 0, cntIng = 0;
       let sumGas = 0, cntGas = 0;
       let ignCant = 0, ignMonto = 0;
       let regCant = 0, regMonto = 0;
       let fijosSum = 0, fijosCnt = 0;
       let varSum = 0, varCnt = 0;
+      let pendCount = 0, sumPend = 0;
 
       const ingList = [];
       const gasList = [];
       const varList = [];
+      const scopePrefix = scope !== 'ALL' ? scope + '-' : '';
 
-      filtradosScope.forEach((m) => {
+      for (let i = 0; i < movimientos.length; i++) {
+        const m = movimientos[i];
         const val = Number(m.valor) || 0;
+
+        if (esPendiente(m)) {
+          pendCount++;
+          sumPend += val;
+        }
+
+        const f = String(m.fecha || '');
+        if (scopePrefix && !f.startsWith(scopePrefix)) continue;
+        if (month !== 'ALL' && f.slice(5, 7) !== month) continue;
+
         const tipo = String(m.tipo || '').trim();
         const ignorado = esGastoIgnorado(m);
 
@@ -2942,13 +3316,13 @@
           if (String(m.categoria || '').trim() === 'Regulación Mobills') {
             regCant++;
             regMonto += val;
-            if (exclReg) return;
+            if (exclReg) continue;
           }
           sumIng += val;
           cntIng++;
           ingList.push(m);
         } else if (tipo === 'Gasto') {
-          if (exclIgn && ignorado) return;
+          if (exclIgn && ignorado) continue;
           sumGas += val;
           cntGas++;
           gasList.push(m);
@@ -2961,10 +3335,8 @@
             fijosCnt++;
           }
         }
-      });
+      }
 
-      const pendientes = movimientos.filter(esPendiente);
-      const sumPend = pendientes.reduce((acc, m) => acc + (Number(m.valor) || 0), 0);
       const neto = sumIng - sumGas;
 
       let etiquetaPeriodo = 'Todo el historial';
@@ -2976,8 +3348,6 @@
         etiquetaPeriodo = `${NOMBRES_MES[month] || month} (Todos los años)`;
       }
 
-      document.getElementById('countSubtitle').textContent =
-        `${movimientos.length.toLocaleString('es-CO')} movs`;
       document.getElementById('kpiIngresos').textContent = fmtVisibleCop(sumIng);
       document.getElementById('kpiIngresosSub').textContent =
         `${cntIng} ${exclReg ? 'operativos' : 'totales'}`;
@@ -2998,11 +3368,7 @@
 
       document.getElementById('kpiPend').textContent = fmtVisibleCop(sumPend);
       document.getElementById('kpiPendSub').textContent =
-        `${pendientes.length} ${pendientes.length === 1 ? 'ítem pendiente' : 'ítems pendientes'}`;
-
-      const badge = document.getElementById('navPendBadge');
-      badge.textContent = pendientes.length;
-      badge.classList.toggle('zero', pendientes.length === 0);
+        `${pendCount} ${pendCount === 1 ? 'ítem pendiente' : 'ítems pendientes'}`;
 
       renderBreakdown({
         ingList, gasList, varList,
@@ -3010,9 +3376,19 @@
         ignCant, ignMonto, regCant, regMonto,
         sumIng, sumGas, exclReg, exclIgn, etiquetaPeriodo
       });
-      renderRecentBanner();
-      if (activeTab === 'pendientes') renderPendientes();
-      if (activeTab === 'historial') renderHistorial();
+    }
+
+    function renderAll() {
+      renderGlobalMeta();
+      if (activeTab === 'resumen') {
+        renderResumen();
+      } else if (activeTab === 'registrar') {
+        renderRecentBanner();
+      } else if (activeTab === 'pendientes') {
+        renderPendientes();
+      } else if (activeTab === 'historial') {
+        renderHistorial();
+      }
     }
 
     function buildBankCardHtml(m, { isExpanded = false, alwaysShowStatusPill = false } = {}) {
@@ -3154,7 +3530,7 @@
             document.getElementById('selFiltroAnio').value = 'ALL';
             document.getElementById('selFiltroMes').value = 'ALL';
             document.getElementById('selFiltroTipo').value = 'ALL';
-            limiteHistorial = 120;
+            limiteHistorial = HISTORIAL_PAGE_SIZE;
             renderHistorial();
           });
         }
@@ -3244,6 +3620,7 @@
         String(m.id) === String(id) ? Object.assign({}, m, editado) : m
       );
       guardarCacheLocal();
+      reconstruirIndicesAutocompletado();
       cerrarModalEditar();
       renderAll();
       showToast('Movimiento actualizado');
@@ -3256,6 +3633,7 @@
         if (prevCopy) {
           movimientos = movimientos.map((m) => (String(m.id) === String(id) ? prevCopy : m));
           guardarCacheLocal();
+          reconstruirIndicesAutocompletado();
           renderAll();
         }
         setConnectionDot('err', 'Error al sincronizar');
@@ -3293,6 +3671,7 @@
       if (String(expandedHistId) === String(id)) expandedHistId = null;
       if (String(expandedPendId) === String(id)) expandedPendId = null;
       guardarCacheLocal();
+      reconstruirIndicesAutocompletado();
       cerrarModalEliminar();
       renderAll();
       showToast('Movimiento eliminado');
@@ -3308,6 +3687,7 @@
           movimientos = restored;
           if (wasLast) ultimoRegistradoId = id;
           guardarCacheLocal();
+          reconstruirIndicesAutocompletado();
           renderAll();
         }
         setConnectionDot('err', 'Error al eliminar');
@@ -3399,10 +3779,12 @@
       montoActual = 0;
       updateCalc();
       document.getElementById('inpDesc').value = '';
+      lastAutoAppliedKey = '';
+      closeAutocomplete();
       document.getElementById('chkIgnorarGasto').checked = false;
       aplicarCheckboxIgnorar();
       actualizarSelectAnios();
-      poblarSugerencias();
+      reconstruirIndicesAutocompletado();
       renderAll();
       showToast(
         ignorarEnBalance
@@ -3429,6 +3811,7 @@
         movimientos = movimientos.filter((m) => String(m.id) !== tempId);
         if (String(ultimoRegistradoId) === tempId) ultimoRegistradoId = null;
         guardarCacheLocal();
+        reconstruirIndicesAutocompletado();
         renderAll();
         setConnectionDot('err', 'Error al guardar');
         showToast('No se pudo guardar (revertido): ' + err.message, true);
@@ -3454,7 +3837,7 @@
         hideNotice();
         setConnectionDot('ok', `Conectado · ${data.length} movimientos`);
         actualizarSelectAnios();
-        poblarSugerencias();
+        reconstruirIndicesAutocompletado();
         renderAll();
       } catch (err) {
         if (reqSeq !== syncRequestSeq) return;
@@ -3467,7 +3850,7 @@
         if (cached && cached.length && !movimientos.length) {
           movimientos = cached;
           actualizarSelectAnios();
-          poblarSugerencias();
+          reconstruirIndicesAutocompletado();
           renderAll();
         } else if (!movimientos.length) {
           renderAll();
@@ -3624,7 +4007,7 @@
       registerServiceWorker();
 
       if (hasCache) {
-        poblarSugerencias();
+        reconstruirIndicesAutocompletado();
         renderAll();
       }
 
@@ -3634,9 +4017,53 @@
       document.getElementById('btnRefresh').addEventListener('click', () => cargarDatos({ silent: false }));
       document.getElementById('btnCerrarNotice').addEventListener('click', hideNotice);
 
-      // Registrar actions
+      // Registrar actions + Autocompletado inteligente separado por tipo
       document.getElementById('btnTipoIngreso').addEventListener('click', () => setTipo('Ingreso'));
       document.getElementById('btnTipoGasto').addEventListener('click', () => setTipo('Gasto'));
+
+      const inpDesc = document.getElementById('inpDesc');
+      const acDropdown = document.getElementById('acDropdown');
+
+      inpDesc.addEventListener('input', manejarInputDescripcion);
+      inpDesc.addEventListener('focus', () => {
+        if ((inpDesc.value || '').trim()) {
+          manejarInputDescripcion();
+        }
+      });
+      inpDesc.addEventListener('keydown', (e) => {
+        if (!acDropdown.classList.contains('open') || !acMatches.length) return;
+        if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          highlightAutocompleteItem(acActiveIdx + 1);
+        } else if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          highlightAutocompleteItem(acActiveIdx <= 0 ? acMatches.length - 1 : acActiveIdx - 1);
+        } else if (e.key === 'Enter' && acActiveIdx >= 0) {
+          e.preventDefault();
+          seleccionarSugerencia(acActiveIdx);
+        } else if (e.key === 'Escape') {
+          e.preventDefault();
+          closeAutocomplete();
+        }
+      });
+
+      acDropdown.addEventListener('mousedown', (e) => {
+        if (e.target.closest('.ac-item')) {
+          e.preventDefault();
+        }
+      });
+      acDropdown.addEventListener('click', (e) => {
+        const itemBtn = e.target.closest('.ac-item[data-ac-idx]');
+        if (!itemBtn) return;
+        seleccionarSugerencia(Number(itemBtn.getAttribute('data-ac-idx')));
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!e.target.closest('#acWrap')) {
+          closeAutocomplete();
+        }
+      });
+
       document.getElementById('selCategoria').addEventListener('change', renderQuickCategories);
       document.getElementById('quickCats').addEventListener('click', (e) => {
         const chip = e.target.closest('button[data-qcat]');
@@ -3654,12 +4081,12 @@
       document.getElementById('btnGuardar').addEventListener('click', guardarMovimiento);
 
       // Resumen filters & exclusions
-      document.getElementById('chkExcludeReg').addEventListener('change', renderAll);
-      document.getElementById('chkExcludeIgnored').addEventListener('change', renderAll);
+      document.getElementById('chkExcludeReg').addEventListener('change', renderResumen);
+      document.getElementById('chkExcludeIgnored').addEventListener('change', renderResumen);
 
       const onPeriodoChange = () => {
         document.getElementById('breakdownDetails').open = false;
-        renderAll();
+        renderResumen();
       };
       document.getElementById('selScope').addEventListener('change', onPeriodoChange);
       document.getElementById('selMonth').addEventListener('change', onPeriodoChange);
@@ -3689,20 +4116,20 @@
       document.getElementById('inpBuscar').addEventListener('input', () => {
         clearTimeout(searchDebounceTimer);
         searchDebounceTimer = setTimeout(() => {
-          limiteHistorial = 120;
+          limiteHistorial = HISTORIAL_PAGE_SIZE;
           renderHistorial();
         }, 150);
       });
 
       const resetAndRenderHist = () => {
-        limiteHistorial = 120;
+        limiteHistorial = HISTORIAL_PAGE_SIZE;
         renderHistorial();
       };
       document.getElementById('selFiltroAnio').addEventListener('change', resetAndRenderHist);
       document.getElementById('selFiltroMes').addEventListener('change', resetAndRenderHist);
       document.getElementById('selFiltroTipo').addEventListener('change', resetAndRenderHist);
       document.getElementById('btnMostrarMas').addEventListener('click', () => {
-        limiteHistorial += 120;
+        limiteHistorial += HISTORIAL_PAGE_SIZE;
         renderHistorial();
       });
 
