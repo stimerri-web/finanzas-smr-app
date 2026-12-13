@@ -1,4 +1,4 @@
-const CACHE_NAME = 'finanzas-smr-v6';
+const CACHE_NAME = 'finanzas-smr-v7';
 const STATIC_ASSETS = [
   './',
   './index.html',

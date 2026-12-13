@@ -35,7 +35,7 @@
   <style>
     :root {
       --bg: #0b0f0d;
-      --bg-glow: rgba(34, 197, 94, 0.09);
+      --bg-glow: rgba(34, 197, 94, 0.08);
       --surface: #111814;
       --surface-2: #17211c;
       --surface-3: #1d2b24;
@@ -64,21 +64,22 @@
       --blue-text: #60a5fa;
       --blue-soft: rgba(59, 130, 246, 0.14);
 
-      --nav-bg: rgba(14, 20, 17, 0.92);
+      --nav-bg: rgba(14, 20, 17, 0.94);
+      --header-bg: rgba(17, 24, 20, 0.9);
       --backdrop-bg: rgba(4, 7, 5, 0.78);
       --check-tick: #06120b;
 
       --radius-lg: 18px;
       --radius-md: 12px;
       --radius-sm: 9px;
-      --shadow-card: 0 6px 24px rgba(0, 0, 0, 0.28);
+      --shadow-card: 0 6px 22px rgba(0, 0, 0, 0.26);
       --shadow-modal: 0 20px 60px rgba(0, 0, 0, 0.65);
     }
 
     :root[data-theme="light"] {
       color-scheme: light;
       --bg: #f4f7f5;
-      --bg-glow: rgba(22, 163, 74, 0.08);
+      --bg-glow: rgba(22, 163, 74, 0.07);
       --surface: #ffffff;
       --surface-2: #f1f5f3;
       --surface-3: #e5ede8;
@@ -107,11 +108,12 @@
       --blue-text: #1d4ed8;
       --blue-soft: rgba(37, 99, 235, 0.10);
 
-      --nav-bg: rgba(255, 255, 255, 0.94);
+      --nav-bg: rgba(255, 255, 255, 0.95);
+      --header-bg: rgba(255, 255, 255, 0.92);
       --backdrop-bg: rgba(15, 31, 23, 0.45);
       --check-tick: #ffffff;
 
-      --shadow-card: 0 4px 18px rgba(15, 31, 23, 0.06);
+      --shadow-card: 0 4px 16px rgba(15, 31, 23, 0.06);
       --shadow-modal: 0 20px 50px rgba(15, 31, 23, 0.2);
     }
 
@@ -129,12 +131,12 @@
       margin: 0;
       font-family: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background-color: var(--bg);
-      background-image: radial-gradient(ellipse 85% 42% at 50% -14%, var(--bg-glow), transparent 70%);
+      background-image: radial-gradient(ellipse 85% 40% at 50% -14%, var(--bg-glow), transparent 70%);
       background-attachment: fixed;
       color: var(--text);
       min-height: 100vh;
-      padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
-      line-height: 1.45;
+      padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+      line-height: 1.42;
       -webkit-font-smoothing: antialiased;
       transition: background-color 0.2s ease, color 0.2s ease;
     }
@@ -146,22 +148,26 @@
     }
 
     .app {
-      max-width: 960px;
+      max-width: 920px;
       margin: 0 auto;
-      padding: calc(14px + env(safe-area-inset-top, 0px)) 14px 16px;
+      padding: calc(10px + env(safe-area-inset-top, 0px)) 12px 14px;
     }
 
-    /* Topbar */
+    /* Compact Single-Row Header */
     .topbar {
+      position: sticky;
+      top: calc(6px + env(safe-area-inset-top, 0px));
+      z-index: 25;
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      background: var(--surface);
+      gap: 8px;
+      background: var(--header-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 13px 15px;
+      border-radius: 15px;
+      padding: 8px 10px;
       margin-bottom: 12px;
       box-shadow: var(--shadow-card);
     }
@@ -169,23 +175,19 @@
     .brand {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 9px;
       min-width: 0;
+      flex: 1;
     }
 
-    .logo {
-      width: 42px;
-      height: 42px;
+    .logo-img {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
       flex-shrink: 0;
-      border-radius: 13px;
-      background: linear-gradient(155deg, rgba(34, 197, 94, 0.2), rgba(22, 163, 74, 0.08));
+      object-fit: cover;
       border: 1px solid var(--green-border);
-      color: var(--green-bright);
-      font-weight: 800;
-      letter-spacing: 0.03em;
-      display: grid;
-      place-items: center;
-      font-size: 13px;
+      background: #0b0f0d;
     }
 
     .brand-info {
@@ -195,53 +197,62 @@
     .title-row {
       display: flex;
       align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
+      gap: 7px;
+      min-width: 0;
     }
 
     .title-row h1 {
       margin: 0;
-      font-size: 18px;
+      font-size: 15.5px;
       font-weight: 800;
       letter-spacing: -0.02em;
-    }
-
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      font-size: 11px;
-      padding: 3px 9px;
-      border-radius: 999px;
-      background: var(--green-soft);
-      color: var(--green-bright);
-      border: 1px solid rgba(34, 197, 94, 0.28);
-      font-weight: 700;
       white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
-    .badge.warn {
-      background: var(--amber-soft);
-      color: var(--amber-text);
-      border-color: var(--amber-border);
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      flex-shrink: 0;
+      background: var(--green-bright);
+      box-shadow: 0 0 0 2px var(--green-soft);
+      transition: background-color 0.2s ease;
     }
 
-    .badge.err {
-      background: var(--red-soft);
-      color: var(--red-text);
-      border-color: var(--red-border);
+    .status-dot.syncing {
+      animation: syncPulse 1.15s ease-in-out infinite;
+    }
+
+    .status-dot.warn {
+      background: var(--amber);
+      box-shadow: 0 0 0 2px var(--amber-soft);
+    }
+
+    .status-dot.err {
+      background: var(--red);
+      box-shadow: 0 0 0 2px var(--red-soft);
+    }
+
+    @keyframes syncPulse {
+      0%, 100% { transform: scale(1); opacity: 1; box-shadow: 0 0 0 2px var(--green-soft); }
+      50% { transform: scale(1.22); opacity: 0.7; box-shadow: 0 0 0 6px rgba(34, 197, 94, 0.04); }
     }
 
     .subtitle {
-      font-size: 12px;
+      font-size: 11.5px;
       color: var(--muted);
-      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .topbar-actions {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
+      flex-shrink: 0;
     }
 
     /* Buttons */
@@ -249,16 +260,16 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 5px;
       border: 1px solid var(--border);
       background: var(--surface-2);
       color: var(--text);
-      padding: 8px 12px;
-      border-radius: 11px;
+      padding: 7px 11px;
+      border-radius: 10px;
       font-size: 12.5px;
       font-weight: 700;
       cursor: pointer;
-      transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.1s ease, opacity 0.16s ease;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease, opacity 0.15s ease;
     }
 
     .btn:hover:not(:disabled) {
@@ -267,12 +278,25 @@
     }
 
     .btn:active:not(:disabled) {
-      transform: scale(0.98);
+      transform: scale(0.97);
     }
 
     .btn:disabled {
       opacity: 0.55;
       cursor: not-allowed;
+    }
+
+    .btn-icon {
+      width: 34px;
+      height: 34px;
+      padding: 0;
+      border-radius: 10px;
+    }
+
+    .btn-icon.active-toggle {
+      background: var(--green-soft);
+      border-color: var(--green-border);
+      color: var(--green-bright);
     }
 
     .btn-primary {
@@ -294,7 +318,6 @@
 
     .btn-soft-green:hover:not(:disabled) {
       background: rgba(34, 197, 94, 0.22);
-      border-color: var(--green-bright);
     }
 
     .btn-soft-amber {
@@ -315,13 +338,12 @@
 
     .btn-danger:hover:not(:disabled) {
       background: rgba(239, 68, 68, 0.22);
-      border-color: var(--red);
     }
 
     .btn-sm {
-      padding: 6px 10px;
-      font-size: 12px;
-      border-radius: 9px;
+      padding: 5px 9px;
+      font-size: 11.5px;
+      border-radius: 8px;
     }
 
     .btn-icon-spin svg {
@@ -340,10 +362,10 @@
       gap: 10px;
       background: var(--amber-soft);
       border: 1px solid var(--amber-border);
-      border-radius: 14px;
-      padding: 11px 13px;
+      border-radius: 13px;
+      padding: 10px 12px;
       margin-bottom: 12px;
-      font-size: 12.5px;
+      font-size: 12px;
       color: var(--amber-hint);
     }
 
@@ -356,64 +378,70 @@
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
-      gap: 10px;
-      background: linear-gradient(135deg, rgba(34, 197, 94, 0.12), var(--surface-2));
+      gap: 8px;
+      background: linear-gradient(135deg, var(--green-soft), var(--surface-2));
       border: 1px solid var(--green-border);
-      border-radius: 14px;
-      padding: 11px 13px;
+      border-radius: 13px;
+      padding: 9px 11px;
       margin-bottom: 12px;
+      animation: fadeSlide 0.2s ease-out;
     }
 
-    /* Controls Card */
+    /* Independent Tab Views */
+    .tab-view {
+      display: none;
+    }
+
+    .tab-view.active {
+      display: block;
+      animation: fadeSlide 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Controls Card (inside Resumen) */
     .controls {
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 9px;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
-      padding: 13px 15px;
+      padding: 12px 13px;
       margin-bottom: 12px;
       box-shadow: var(--shadow-card);
     }
 
-    .controls-top {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
     .scope-box {
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
       gap: 8px;
       width: 100%;
     }
 
     .scope-label {
-      font-size: 12px;
-      font-weight: 700;
+      font-size: 11px;
+      font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.05em;
       color: var(--muted);
-      margin-right: 2px;
+      flex-shrink: 0;
     }
 
     .scope-selects {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 8px;
+      gap: 7px;
       flex: 1;
-      min-width: 240px;
     }
 
-    /* Collapsible Exclusions */
+    /* Collapsible Details */
     .excl-details {
       border-top: 1px solid var(--border);
-      padding-top: 9px;
+      padding-top: 8px;
     }
 
     .excl-summary {
@@ -424,31 +452,26 @@
       gap: 8px;
       cursor: pointer;
       user-select: none;
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 700;
       color: var(--muted);
-      padding: 3px 2px;
-      transition: color 0.15s ease;
+      padding: 2px 0;
     }
 
     .excl-summary::-webkit-details-marker {
       display: none;
     }
 
-    .excl-summary:hover {
-      color: var(--text);
-    }
-
     .excl-summary-left {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
     }
 
     .excl-count-pill {
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 700;
-      padding: 2px 8px;
+      padding: 2px 7px;
       border-radius: 999px;
       background: var(--green-soft);
       color: var(--green-bright);
@@ -465,26 +488,38 @@
       width: 16px;
       height: 16px;
       color: var(--muted);
-      transition: transform 0.18s ease;
+      transition: transform 0.2s ease;
       flex-shrink: 0;
     }
 
-    .excl-details[open] .excl-chevron {
+    details[open] > summary .excl-chevron,
+    details[open] > summary .breakdown-chevron {
       transform: rotate(180deg);
+    }
+
+    details[open] > .checks-group,
+    details[open] > .breakdown-body,
+    details[open] > .hist-filters-grid {
+      animation: detailFade 0.18s ease-out;
+    }
+
+    @keyframes detailFade {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
     .checks-group {
       display: grid;
       grid-template-columns: 1fr;
       gap: 9px;
-      padding-top: 10px;
+      padding-top: 9px;
     }
 
     .checkbox-label {
       display: flex;
-      align-items: flex-start;
+      align-items: center;
       gap: 9px;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 600;
       color: var(--text);
       cursor: pointer;
@@ -497,7 +532,6 @@
       width: 18px;
       height: 18px;
       flex-shrink: 0;
-      margin-top: 1px;
       border-radius: 6px;
       border: 1.5px solid var(--border-strong);
       background: var(--surface-2);
@@ -531,20 +565,12 @@
       background: var(--amber-soft);
       border: 1px solid var(--amber-border);
       border-radius: var(--radius-md);
-      padding: 11px 13px;
+      padding: 10px 12px;
     }
 
     .ignore-box .checkbox-label input[type="checkbox"]:checked {
       background: var(--amber);
       border-color: var(--amber);
-    }
-
-    .ignore-hint {
-      font-size: 11.5px;
-      color: var(--amber-hint);
-      opacity: 0.92;
-      margin: 4px 0 0 27px;
-      font-weight: 500;
     }
 
     /* Inputs & Selects */
@@ -556,12 +582,12 @@
       width: 100%;
       background: var(--surface-2);
       border: 1px solid var(--border);
-      border-radius: 11px;
-      padding: 10px 12px;
-      font-size: 14px;
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 13.5px;
       color: var(--text);
       outline: none;
-      transition: border-color 0.16s ease, background-color 0.16s ease;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
     }
 
     select:focus,
@@ -570,21 +596,25 @@
       background: var(--surface-3);
     }
 
-    /* KPI Grid */
+    /* KPI Grid (Resumen) */
     .kpi-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 10px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
 
     .kpi {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
-      padding: 14px;
+      padding: 13px 14px;
       box-shadow: var(--shadow-card);
       transition: border-color 0.16s ease, transform 0.14s ease;
+    }
+
+    .kpi.span-2 {
+      grid-column: 1 / -1;
     }
 
     .kpi.clickable {
@@ -596,6 +626,14 @@
       transform: translateY(-1px);
     }
 
+    .kpi.clickable-ing:hover {
+      border-color: var(--green-border);
+    }
+
+    .kpi.clickable-gas:hover {
+      border-color: var(--red-border);
+    }
+
     .kpi-top {
       display: flex;
       justify-content: space-between;
@@ -603,13 +641,13 @@
       gap: 6px;
       font-size: 11px;
       font-weight: 800;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.05em;
       color: var(--muted);
-      margin-bottom: 8px;
+      margin-bottom: 6px;
     }
 
     .tag {
-      font-size: 10.5px;
+      font-size: 10px;
       padding: 2px 7px;
       border-radius: 7px;
       font-weight: 800;
@@ -622,12 +660,16 @@
     .tag-pend { background: var(--amber-soft); color: var(--amber-text); }
 
     .kpi-val {
-      font-size: 22px;
+      font-size: 21px;
       font-weight: 800;
       letter-spacing: -0.02em;
       font-variant-numeric: tabular-nums;
-      margin-bottom: 4px;
+      margin-bottom: 3px;
       word-break: break-word;
+    }
+
+    .kpi-val.hero {
+      font-size: 26px;
     }
 
     .kpi-val.pos { color: var(--green-bright); }
@@ -639,363 +681,73 @@
       line-height: 1.35;
     }
 
-    /* Panels */
-    .panel {
-      display: none;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 16px;
-      margin-bottom: 14px;
-      box-shadow: var(--shadow-card);
-      animation: fadeSlide 0.18s ease-out;
+    /* Monthly Pulse Bar inside Balance Neto */
+    .pulse-wrap {
+      margin-top: 10px;
+      padding-top: 9px;
+      border-top: 1px solid var(--border);
     }
 
-    .panel.active {
-      display: block;
-    }
-
-    @keyframes fadeSlide {
-      from { opacity: 0; transform: translateY(4px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    .panel-header {
+    .pulse-head {
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      margin-bottom: 14px;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .panel-header h2 {
-      margin: 0;
-      font-size: 16px;
-      font-weight: 800;
-      letter-spacing: -0.01em;
-    }
-
-    /* Form */
-    .form-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 11px;
-      margin-bottom: 14px;
-    }
-
-    .field {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-      min-width: 0;
-    }
-
-    .field.full {
-      grid-column: 1 / -1;
-    }
-
-    .field label {
-      font-size: 12px;
-      color: var(--muted);
-      font-weight: 700;
-    }
-
-    .type-toggle {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      background: var(--bg);
-      padding: 4px;
-      border-radius: 13px;
-      border: 1px solid var(--border);
-    }
-
-    .type-btn {
-      padding: 10px 12px;
-      border-radius: 10px;
-      border: 1px solid transparent;
-      background: transparent;
-      color: var(--muted);
-      font-size: 13.5px;
-      font-weight: 800;
-      cursor: pointer;
-      transition: all 0.16s ease;
-    }
-
-    .type-btn.active-ing {
-      background: var(--green-soft);
-      border-color: var(--green-border);
-      color: var(--green-bright);
-    }
-
-    .type-btn.active-gas {
-      background: var(--red-soft);
-      border-color: var(--red-border);
-      color: var(--red-text);
-    }
-
-    /* Calculator Keypad */
-    .amount-card {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px 14px;
-      margin-bottom: 10px;
-    }
-
-    .amount-head {
-      display: flex;
       justify-content: space-between;
-      align-items: center;
-      font-size: 11.5px;
-      color: var(--muted);
-      font-weight: 700;
-      margin-bottom: 4px;
-    }
-
-    .calc-display {
-      font-size: 30px;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      font-variant-numeric: tabular-nums;
-      text-align: right;
-      color: var(--green-bright);
-      transition: color 0.15s ease;
-    }
-
-    .calc-display.gasto {
-      color: var(--red-text);
-    }
-
-    .quick-row {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 7px;
-      margin-bottom: 8px;
-    }
-
-    .quick-key {
-      padding: 8px 6px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--muted);
+      gap: 8px;
       font-size: 12px;
       font-weight: 700;
-      cursor: pointer;
-      transition: all 0.12s ease;
+      margin-bottom: 6px;
     }
 
-    .quick-key:hover {
-      border-color: var(--green-border);
-      color: var(--text);
-    }
-
-    .quick-key:active {
-      background: var(--green-soft);
-      color: var(--green-bright);
-    }
-
-    .keypad {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-
-    .key {
-      min-height: 48px;
-      padding: 11px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      font-size: 18px;
-      font-weight: 700;
-      font-variant-numeric: tabular-nums;
-      cursor: pointer;
-      transition: background-color 0.1s ease, border-color 0.12s ease, transform 0.08s ease;
-    }
-
-    .key:hover {
-      background: var(--surface-3);
-      border-color: var(--border-strong);
-    }
-
-    .key:active {
-      background: var(--green-soft);
-      border-color: var(--green-bright);
-      transform: scale(0.97);
-    }
-
-    .key-util {
+    .pulse-label {
       color: var(--muted);
-      font-size: 15px;
     }
 
-    .btn-submit {
+    .pulse-pct {
+      font-variant-numeric: tabular-nums;
+      font-weight: 800;
+    }
+
+    .pulse-pct.ok { color: var(--green-bright); }
+    .pulse-pct.warn { color: var(--amber-text); }
+    .pulse-pct.danger { color: var(--red-text); }
+
+    .pulse-track {
       width: 100%;
-      padding: 13px 16px;
-      font-size: 15px;
-      border-radius: 13px;
-      min-height: 48px;
-    }
-
-    /* Filter Bar in Historial */
-    .filter-bar {
-      display: grid;
-      grid-template-columns: 1.6fr 1fr 1fr 1fr;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-
-    /* Movement List Items */
-    .list-stack {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .list-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      padding: 12px 13px;
-      border-radius: 14px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      transition: border-color 0.15s ease;
-    }
-
-    .list-item:hover {
-      border-color: var(--border-strong);
-    }
-
-    .item-main {
-      min-width: 0;
-      flex: 1;
-    }
-
-    .item-title-row {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-
-    .item-title {
-      font-size: 14px;
-      font-weight: 700;
-      color: var(--text);
-      overflow-wrap: anywhere;
-    }
-
-    .item-meta {
-      font-size: 12px;
-      color: var(--muted);
-      margin-top: 3px;
-    }
-
-    .pill {
-      display: inline-flex;
-      align-items: center;
-      font-size: 10.5px;
-      padding: 2px 7px;
+      height: 7px;
       border-radius: 999px;
-      font-weight: 700;
-      white-space: nowrap;
+      background: var(--bg);
+      overflow: hidden;
+      border: 1px solid var(--border);
     }
 
-    .pill-muted {
-      background: rgba(148, 179, 162, 0.12);
-      color: var(--muted);
-      border: 1px solid var(--border-strong);
+    .pulse-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: var(--green-bright);
+      transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.25s ease;
     }
 
-    .pill-ok {
-      background: var(--green-soft);
-      color: var(--green-bright);
-      border: 1px solid rgba(34, 197, 94, 0.28);
-    }
+    .pulse-fill.ok { background: var(--green-bright); }
+    .pulse-fill.warn { background: var(--amber); }
+    .pulse-fill.danger { background: var(--red); }
 
-    .pill-conc {
-      background: var(--blue-soft);
-      color: var(--blue-text);
-      border: 1px solid rgba(59, 130, 246, 0.28);
-    }
-
-    .pill-pend {
-      background: var(--amber-soft);
-      color: var(--amber-text);
-      border: 1px solid rgba(245, 158, 11, 0.34);
-    }
-
-    .item-right {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      gap: 7px;
-      flex-shrink: 0;
-    }
-
-    .item-actions {
+    .kpi-pend-row {
       display: flex;
       align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-      justify-content: flex-end;
+      justify-content: space-between;
+      gap: 10px;
     }
 
-    .amount-pos {
-      color: var(--green-bright);
-      font-weight: 800;
-      font-size: 15px;
-      font-variant-numeric: tabular-nums;
-      white-space: nowrap;
-    }
-
-    .amount-neg {
-      color: var(--red-text);
-      font-weight: 800;
-      font-size: 15px;
-      font-variant-numeric: tabular-nums;
-      white-space: nowrap;
-    }
-
-    .empty-state {
-      text-align: center;
-      padding: 28px 16px;
-      color: var(--muted);
-      font-size: 13.5px;
-      background: var(--bg);
-      border: 1px dashed var(--border);
-      border-radius: 14px;
-    }
-
-    /* Icon-only / Compact Toolbar Buttons */
-    .btn-icon {
-      min-width: 36px;
-      height: 36px;
-      padding: 0 9px;
-      border-radius: 11px;
-    }
-
-    .btn-icon.active-toggle {
-      background: var(--green-soft);
-      border-color: var(--green-border);
-      color: var(--green-bright);
-    }
-
-    /* Collapsible Dynamic Period Breakdown (Ingresos / Gastos / Variables) */
+    /* Collapsible Period Breakdown */
     .breakdown-details {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
       padding: 11px 14px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
       box-shadow: var(--shadow-card);
-      transition: border-color 0.18s ease, background-color 0.18s ease;
+      transition: border-color 0.18s ease;
     }
 
     .breakdown-details.mode-var[open] {
@@ -1031,16 +783,12 @@
       width: 17px;
       height: 17px;
       color: var(--muted);
-      transition: transform 0.18s ease;
+      transition: transform 0.2s ease;
       flex-shrink: 0;
     }
 
-    .breakdown-details[open] .breakdown-chevron {
-      transform: rotate(180deg);
-    }
-
     .breakdown-body {
-      padding-top: 12px;
+      padding-top: 11px;
       margin-top: 10px;
       border-top: 1px solid var(--border);
     }
@@ -1053,7 +801,7 @@
       padding: 4px;
       border-radius: 12px;
       border: 1px solid var(--border);
-      margin-bottom: 11px;
+      margin-bottom: 10px;
     }
 
     .breakdown-tab {
@@ -1077,34 +825,17 @@
       outline-offset: 1px;
     }
 
-    .breakdown-tab:hover {
-      color: var(--text);
-    }
-
-    .breakdown-tab.active-ing {
-      background: var(--green-soft);
-      border-color: var(--green-border);
-      color: var(--green-bright);
-    }
-
-    .breakdown-tab.active-gas {
-      background: var(--red-soft);
-      border-color: var(--red-border);
-      color: var(--red-text);
-    }
-
-    .breakdown-tab.active-var {
-      background: var(--amber-soft);
-      border-color: var(--amber-border);
-      color: var(--amber-text);
-    }
+    .breakdown-tab:hover { color: var(--text); }
+    .breakdown-tab.active-ing { background: var(--green-soft); border-color: var(--green-border); color: var(--green-bright); }
+    .breakdown-tab.active-gas { background: var(--red-soft); border-color: var(--red-border); color: var(--red-text); }
+    .breakdown-tab.active-var { background: var(--amber-soft); border-color: var(--amber-border); color: var(--amber-text); }
 
     .breakdown-meta {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 7px;
-      margin-bottom: 11px;
+      gap: 6px;
+      margin-bottom: 10px;
     }
 
     .meta-chip {
@@ -1121,28 +852,11 @@
       font-variant-numeric: tabular-nums;
     }
 
-    .meta-chip strong {
-      color: var(--text);
-    }
-
-    .meta-chip.accent-var {
-      background: var(--amber-soft);
-      border-color: var(--amber-border);
-      color: var(--amber-text);
-    }
-
-    .meta-chip.accent-var strong {
-      color: var(--amber-text);
-    }
-
-    .meta-chip.clickable {
-      cursor: pointer;
-    }
-
-    .meta-chip.clickable:hover {
-      border-color: var(--amber-border);
-      color: var(--amber-text);
-    }
+    .meta-chip strong { color: var(--text); }
+    .meta-chip.accent-var { background: var(--amber-soft); border-color: var(--amber-border); color: var(--amber-text); }
+    .meta-chip.accent-var strong { color: var(--amber-text); }
+    .meta-chip.clickable { cursor: pointer; }
+    .meta-chip.clickable:hover { border-color: var(--amber-border); color: var(--amber-text); }
 
     .breakdown-bars {
       display: flex;
@@ -1164,18 +878,9 @@
       transition: border-color 0.15s ease, background-color 0.15s ease;
     }
 
-    .cat-row.var-row {
-      border-color: rgba(245, 158, 11, 0.22);
-    }
-
-    .cat-row:hover {
-      border-color: var(--border-strong);
-      background: var(--surface-3);
-    }
-
-    .cat-row.var-row:hover {
-      border-color: var(--amber-border);
-    }
+    .cat-row.var-row { border-color: rgba(245, 158, 11, 0.22); }
+    .cat-row:hover { border-color: var(--border-strong); background: var(--surface-3); }
+    .cat-row.var-row:hover { border-color: var(--amber-border); }
 
     .cat-row-top {
       display: flex;
@@ -1195,10 +900,10 @@
     }
 
     .cat-count {
-      font-size: 11.5px;
+      font-size: 11px;
       color: var(--muted);
       font-weight: 600;
-      margin-left: 5px;
+      margin-left: 4px;
     }
 
     .cat-val-wrap {
@@ -1209,28 +914,9 @@
       font-variant-numeric: tabular-nums;
     }
 
-    .cat-pct {
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--muted);
-    }
-
-    .cat-pct.var {
-      color: var(--amber-text);
-    }
-
-    .cat-val {
-      font-size: 13px;
-      font-weight: 800;
-    }
-
-    .amount-var {
-      color: var(--amber-text);
-      font-weight: 800;
-      font-size: 15px;
-      font-variant-numeric: tabular-nums;
-      white-space: nowrap;
-    }
+    .cat-pct { font-size: 11px; font-weight: 700; color: var(--muted); }
+    .cat-pct.var { color: var(--amber-text); }
+    .cat-val { font-size: 13px; font-weight: 800; }
 
     .cat-track {
       width: 100%;
@@ -1243,7 +929,7 @@
     .cat-fill {
       height: 100%;
       border-radius: 999px;
-      transition: width 0.25s ease;
+      transition: width 0.28s ease;
     }
 
     .cat-fill.ing { background: var(--green-bright); }
@@ -1302,18 +988,254 @@
 
     .mini-row-meta {
       color: var(--muted);
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 500;
       margin-left: 5px;
     }
 
-    /* Historial Live Search & Collapsible Filters */
-    .hist-search-wrap {
+    /* Section Card Container */
+    .panel-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .panel-header h2 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    /* Street-Speed + Registrar Layout */
+    .type-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+      background: var(--bg);
+      padding: 4px;
+      border-radius: 13px;
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
+    }
+
+    .type-btn {
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .type-btn.active-ing {
+      background: var(--green-soft);
+      border-color: var(--green-border);
+      color: var(--green-bright);
+    }
+
+    .type-btn.active-gas {
+      background: var(--red-soft);
+      border-color: var(--red-border);
+      color: var(--red-text);
+    }
+
+    .amount-hero {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 11px 14px;
       margin-bottom: 8px;
     }
 
-    .hist-search-wrap input[type="search"] {
+    .amount-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      margin-bottom: 2px;
+    }
+
+    .calc-display {
+      font-size: 34px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+      color: var(--green-bright);
+      line-height: 1.15;
+      transition: color 0.15s ease;
+    }
+
+    .calc-display.gasto {
+      color: var(--red-text);
+    }
+
+    .quick-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 7px;
+    }
+
+    .quick-key {
+      padding: 7px 6px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+
+    .quick-key:hover { border-color: var(--green-border); color: var(--text); }
+    .quick-key:active { background: var(--green-soft); color: var(--green-bright); transform: scale(0.97); }
+
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .key {
+      min-height: 44px;
+      padding: 9px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      font-size: 18px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+      transition: background-color 0.1s ease, border-color 0.12s ease, transform 0.08s ease;
+    }
+
+    .key:hover { background: var(--surface-3); border-color: var(--border-strong); }
+    .key:active { background: var(--green-soft); border-color: var(--green-bright); transform: scale(0.96); }
+    .key-util { color: var(--muted); font-size: 14px; }
+
+    /* Quick Category Chips */
+    .quick-cats-wrap {
+      margin-bottom: 10px;
+    }
+
+    .quick-cats-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    .quick-cats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .cat-chip {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .cat-chip:hover {
+      border-color: var(--border-strong);
+      background: var(--surface-3);
+    }
+
+    .cat-chip:active {
+      transform: scale(0.96);
+    }
+
+    .cat-chip.active-ing {
+      background: var(--green-soft);
+      border-color: var(--green-border);
+      color: var(--green-bright);
+    }
+
+    .cat-chip.active-gas {
+      background: var(--red-soft);
+      border-color: var(--red-border);
+      color: var(--red-text);
+    }
+
+    /* Form Fields */
+    .form-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 13px;
+    }
+
+    .form-row-2col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .field.full {
+      grid-column: 1 / -1;
+    }
+
+    .field label {
+      font-size: 11.5px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .btn-submit {
       width: 100%;
+      padding: 13px 16px;
+      font-size: 15px;
+      border-radius: 13px;
+      min-height: 48px;
+    }
+
+    /* Historial Search & Collapsible Filters */
+    .hist-search-wrap {
+      margin-bottom: 8px;
     }
 
     .hist-filters-details {
@@ -1321,7 +1243,7 @@
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 8px 11px;
-      margin-bottom: 12px;
+      margin-bottom: 11px;
     }
 
     .hist-filters-summary {
@@ -1332,17 +1254,13 @@
       gap: 8px;
       cursor: pointer;
       user-select: none;
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 700;
       color: var(--muted);
     }
 
     .hist-filters-summary::-webkit-details-marker {
       display: none;
-    }
-
-    .hist-filters-details[open] .excl-chevron {
-      transform: rotate(180deg);
     }
 
     .hist-filters-grid {
@@ -1354,136 +1272,240 @@
       border-top: 1px solid var(--border);
     }
 
-    /* Compact Historial Cards */
-    .hist-item {
+    /* Digital Bank Compact Cards (Historial & Pendientes) */
+    .list-stack {
       display: flex;
       flex-direction: column;
-      gap: 6px;
-      padding: 10px 12px;
-      border-radius: 13px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      transition: border-color 0.15s ease;
+      gap: 7px;
     }
 
-    .hist-item:hover {
+    .bank-card {
+      position: relative;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      overflow: hidden;
+      transition: border-color 0.16s ease, background-color 0.16s ease;
+    }
+
+    .bank-card:hover {
       border-color: var(--border-strong);
     }
 
-    .hist-item-top {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 10px;
+    .bank-card.expanded {
+      border-color: var(--green-border);
+      background: var(--surface-3);
     }
 
-    .hist-item-bottom {
+    .bank-card-main {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
-      padding-top: 6px;
-      border-top: 1px solid var(--border);
+      gap: 10px;
+      padding: 10px 12px 10px 10px;
+      cursor: pointer;
+      user-select: none;
     }
 
-    .hist-actions {
+    .bank-accent {
+      width: 4px;
+      align-self: stretch;
+      min-height: 34px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    .bank-accent.ing { background: var(--green-bright); }
+    .bank-accent.gas { background: var(--red-text); }
+
+    .item-main {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .item-title-row {
       display: flex;
       align-items: center;
       gap: 6px;
-      flex-wrap: nowrap;
-      width: 100%;
+      min-width: 0;
     }
 
-    .hist-actions .btn-compact {
-      padding: 5px 8px;
+    .item-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .item-meta {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .bank-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+
+    /* Smooth Expandable Action Drawer */
+    .bank-drawer {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      transition: grid-template-rows 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease;
+    }
+
+    .bank-card.expanded .bank-drawer {
+      grid-template-rows: 1fr;
+      opacity: 1;
+    }
+
+    .bank-drawer-inner {
+      overflow: hidden;
+    }
+
+    .bank-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 11px 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    .bank-actions .btn-compact {
+      padding: 6px 9px;
       font-size: 11.5px;
       border-radius: 8px;
       white-space: nowrap;
     }
 
-    .hist-actions .btn-status {
+    .bank-actions .btn-status {
       margin-right: auto;
     }
 
-    .kpi.clickable-ing:hover {
-      border-color: var(--green-border);
-      transform: translateY(-1px);
+    /* Pills & Amounts */
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      font-size: 10px;
+      padding: 1.5px 6.5px;
+      border-radius: 999px;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
-    .kpi.clickable-gas:hover {
-      border-color: var(--red-border);
-      transform: translateY(-1px);
+    .pill-muted { background: rgba(148, 179, 162, 0.12); color: var(--muted); border: 1px solid var(--border-strong); }
+    .pill-ok { background: var(--green-soft); color: var(--green-bright); border: 1px solid rgba(34, 197, 94, 0.26); }
+    .pill-conc { background: var(--blue-soft); color: var(--blue-text); border: 1px solid rgba(59, 130, 246, 0.28); }
+    .pill-pend { background: var(--amber-soft); color: var(--amber-text); border: 1px solid rgba(245, 158, 11, 0.34); }
+
+    .amount-pos { color: var(--green-bright); font-weight: 800; font-size: 14px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .amount-neg { color: var(--red-text); font-weight: 800; font-size: 14px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .amount-var { color: var(--amber-text); font-weight: 800; font-size: 14px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+    .empty-state {
+      text-align: center;
+      padding: 26px 14px;
+      color: var(--muted);
+      font-size: 13px;
+      background: var(--bg);
+      border: 1px dashed var(--border);
+      border-radius: 13px;
     }
 
-    /* Bottom Navigation Bar */
+    /* Bottom 4-Tab Navigation Bar */
     .nav-bar {
       position: fixed;
       left: 0;
       right: 0;
       bottom: 0;
       background: var(--nav-bg);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
       border-top: 1px solid var(--border);
-      padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px));
+      padding: 7px 10px calc(8px + env(safe-area-inset-bottom, 0px));
       z-index: 30;
     }
 
     .nav-inner {
-      max-width: 960px;
+      max-width: 920px;
       margin: 0 auto;
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 9px;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
     }
 
     .nav-btn {
+      position: relative;
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 6px;
-      min-height: 44px;
-      padding: 9px 10px;
-      border-radius: 13px;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
+      gap: 3px;
+      min-height: 48px;
+      padding: 6px 4px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      background: transparent;
       color: var(--muted);
-      font-size: 13px;
+      font-size: 11px;
       font-weight: 700;
       cursor: pointer;
       transition: all 0.16s ease;
     }
 
+    .nav-btn svg {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+
     .nav-btn:hover {
       color: var(--text);
-      border-color: var(--border-strong);
+      background: var(--surface-2);
     }
 
     .nav-btn.active {
+      background: var(--green-soft);
+      border-color: var(--green-border);
+      color: var(--green-bright);
+    }
+
+    .nav-btn.nav-cta.active {
       background: var(--green);
       border-color: var(--green-bright);
       color: #ffffff;
     }
 
     .nav-badge {
+      position: absolute;
+      top: 4px;
+      right: calc(50% - 22px);
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      min-width: 20px;
-      height: 20px;
-      padding: 0 6px;
+      min-width: 17px;
+      height: 17px;
+      padding: 0 5px;
       border-radius: 999px;
-      font-size: 11px;
+      font-size: 10px;
       font-weight: 800;
       font-variant-numeric: tabular-nums;
-      background: var(--amber-soft);
-      color: var(--amber-text);
+      background: var(--amber);
+      color: #0b0f0d;
     }
 
-    .nav-btn.active .nav-badge {
-      background: rgba(255, 255, 255, 0.22);
-      color: #ffffff;
+    .nav-badge.zero {
+      display: none;
     }
 
     /* Modals */
@@ -1510,7 +1532,7 @@
       background: var(--surface);
       border: 1px solid var(--border-strong);
       border-radius: var(--radius-lg);
-      padding: 18px;
+      padding: 16px;
       box-shadow: var(--shadow-modal);
       animation: modalIn 0.16s ease-out;
       margin: auto;
@@ -1525,28 +1547,28 @@
       display: flex;
       justify-content: flex-end;
       gap: 8px;
-      margin-top: 14px;
+      margin-top: 12px;
     }
 
     /* Toast */
     .toast {
       position: fixed;
-      top: calc(14px + env(safe-area-inset-top, 0px));
+      top: calc(12px + env(safe-area-inset-top, 0px));
       left: 50%;
       transform: translateX(-50%) translateY(-10px);
       background: var(--surface-3);
       border: 1px solid var(--green-border);
       color: var(--text);
-      padding: 10px 16px;
+      padding: 9px 15px;
       border-radius: 12px;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 700;
       z-index: 80;
       opacity: 0;
       pointer-events: none;
       max-width: calc(100vw - 28px);
       text-align: center;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.32);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.34);
       transition: opacity 0.18s ease, transform 0.18s ease;
     }
 
@@ -1560,27 +1582,29 @@
       color: var(--red-text);
     }
 
-    /* Responsive Breakpoints */
+    /* Desktop & Mobile Breakpoints */
     @media (min-width: 760px) {
-      .kpi-grid {
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-      }
-
       .checks-group {
         grid-template-columns: 1fr 1fr;
       }
 
-      .scope-box {
-        width: auto;
-      }
-
-      .scope-selects {
-        flex: 0 0 auto;
-        min-width: 340px;
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
       }
 
       .kpi-val {
-        font-size: 23px;
+        font-size: 24px;
+      }
+
+      .nav-btn {
+        flex-direction: row;
+        gap: 7px;
+        font-size: 13px;
+        min-height: 44px;
+      }
+
+      .nav-badge {
+        position: static;
       }
     }
 
@@ -1601,22 +1625,8 @@
         font-size: 19px;
       }
 
-      .list-item {
-        flex-direction: column;
-        align-items: stretch;
-      }
-
-      .item-right {
-        flex-direction: row;
-        align-items: center;
-        justify-content: space-between;
-        padding-top: 8px;
-        border-top: 1px solid var(--border);
-      }
-
-      .nav-btn {
-        font-size: 12px;
-        padding: 8px 6px;
+      .kpi-val.hero {
+        font-size: 24px;
       }
     }
   </style>
@@ -1668,8 +1678,8 @@
         <div class="field" id="fieldEditEtiqueta">
           <label for="editEtiqueta">Etiqueta</label>
           <select id="editEtiqueta">
-            <option value="Responsabilidades">Responsabilidades</option>
             <option value="Variados">Variados</option>
+            <option value="Responsabilidades">Responsabilidades</option>
             <option value="Ignorado">Ignorado</option>
           </select>
         </div>
@@ -1686,7 +1696,7 @@
         <div class="field full ignore-box" id="boxEditIgnorar" style="display:none;">
           <label class="checkbox-label">
             <input type="checkbox" id="chkEditIgnorar" />
-            Ignorar este gasto en balance (etiqueta "Ignorado")
+            <span>Ignorar este gasto en balance</span>
           </label>
         </div>
       </div>
@@ -1704,7 +1714,7 @@
         <h2 id="modalEliminarTitulo">Eliminar movimiento</h2>
         <button type="button" class="btn btn-sm" id="btnCerrarEliminar" aria-label="Cerrar">✕</button>
       </div>
-      <p id="textoConfirmarEliminar" class="subtitle" style="font-size: 13.5px; color: var(--text); margin: 0 0 12px;"></p>
+      <p id="textoConfirmarEliminar" class="subtitle" style="font-size: 13px; color: var(--text); white-space: normal; margin: 0 0 12px;"></p>
       <div class="modal-actions">
         <button type="button" class="btn" id="btnCancelarEliminar">Cancelar</button>
         <button type="button" class="btn btn-danger" id="btnConfirmarEliminar">Sí, eliminar</button>
@@ -1713,20 +1723,23 @@
   </div>
 
   <main class="app">
-    <!-- Topbar -->
+    <!-- Compact Modern Single-Row Header -->
     <header class="topbar">
       <div class="brand">
-        <div class="logo" aria-hidden="true">SMR</div>
+        <img class="logo-img" src="./icons/icon-192.png?v=2" alt="SMR" width="34" height="34" />
         <div class="brand-info">
           <div class="title-row">
             <h1>Finanzas SMR</h1>
-            <span class="badge" id="statusBadge">Conectando...</span>
+            <span class="status-dot syncing" id="statusDot" title="Sincronizando..." aria-label="Sincronizando"></span>
           </div>
-          <div class="subtitle" id="countSubtitle">Sincronizando con Google Apps Script...</div>
+          <div class="subtitle" id="countSubtitle">Cargando...</div>
         </div>
       </div>
       <div class="topbar-actions">
-        <button type="button" class="btn btn-icon" id="btnTogglePrivacy" title="Ocultar o mostrar montos" aria-label="Ocultar valores principales" aria-pressed="false">
+        <button type="button" class="btn btn-soft-green btn-sm" id="btnInstalar" style="display:none;">
+          Instalar
+        </button>
+        <button type="button" class="btn btn-icon" id="btnTogglePrivacy" title="Ocultar montos" aria-label="Ocultar valores principales" aria-pressed="false">
           <svg id="iconEyeOpen" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" />
             <circle cx="12" cy="12" r="3" />
@@ -1741,54 +1754,35 @@
         <button type="button" class="btn btn-icon" id="btnToggleTheme" title="Cambiar a modo blanco" aria-label="Alternar modo claro y oscuro" aria-pressed="false">
           <svg id="iconSun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="12" cy="12" r="4" />
-            <path d="M12 2v2" />
-            <path d="M12 20v2" />
-            <path d="m4.93 4.93 1.41 1.41" />
-            <path d="m17.66 17.66 1.41 1.41" />
-            <path d="M2 12h2" />
-            <path d="M20 12h2" />
-            <path d="m6.34 17.66-1.41 1.41" />
-            <path d="m19.07 4.93-1.41 1.41" />
+            <path d="M12 2v2" /><path d="M12 20v2" />
+            <path d="m4.93 4.93 1.41 1.41" /><path d="m17.66 17.66 1.41 1.41" />
+            <path d="M2 12h2" /><path d="M20 12h2" />
+            <path d="m6.34 17.66-1.41 1.41" /><path d="m19.07 4.93-1.41 1.41" />
           </svg>
           <svg id="iconMoon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none;">
             <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
           </svg>
         </button>
-        <button type="button" class="btn btn-soft-green" id="btnInstalar" style="display:none;">
-          Instalar app
-        </button>
-        <button type="button" class="btn" id="btnRefresh" title="Actualizar datos">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <button type="button" class="btn btn-icon" id="btnRefresh" title="Actualizar datos" aria-label="Actualizar datos">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M21 12a9 9 0 1 1-2.64-6.36" />
             <polyline points="21 3 21 9 15 9" />
           </svg>
-          <span>Actualizar</span>
         </button>
       </div>
     </header>
 
-    <!-- Aviso de diagnóstico (solo visible si el endpoint GET retorna HTML en lugar de JSON) -->
+    <!-- Aviso de diagnóstico -->
     <div class="notice-banner" id="apiNotice" role="alert">
       <div id="apiNoticeText"></div>
       <button type="button" class="btn btn-sm" id="btnCerrarNotice" aria-label="Cerrar aviso">✕</button>
     </div>
 
-    <!-- Banner de último registro -->
-    <div class="recent-banner" id="recentBanner">
-      <div class="item-main">
-        <div class="item-title" id="recentTitle">Último registro</div>
-        <div class="item-meta" id="recentMeta"></div>
-      </div>
-      <div class="item-actions">
-        <button type="button" class="btn btn-sm" id="btnEditRecent">Editar</button>
-        <button type="button" class="btn btn-sm btn-danger" id="btnDelRecent">Eliminar</button>
-        <button type="button" class="btn btn-sm" id="btnDismissRecent" aria-label="Ocultar">✕</button>
-      </div>
-    </div>
-
-    <!-- Filtros de período y opciones de exclusión plegables -->
-    <section class="controls" aria-label="Filtros de período y reglas de balance">
-      <div class="controls-top">
+    <!-- ============================================================ -->
+    <!-- VISTA 1: RESUMEN (Inicio) -->
+    <!-- ============================================================ -->
+    <section class="tab-view active" id="panel-resumen" aria-label="Resumen financiero">
+      <section class="controls" aria-label="Filtros de período y exclusiones">
         <div class="scope-box">
           <span class="scope-label">Período</span>
           <div class="scope-selects">
@@ -1818,287 +1812,360 @@
             </select>
           </div>
         </div>
-      </div>
 
-      <details class="excl-details" id="exclDetails">
-        <summary class="excl-summary">
-          <span class="excl-summary-left">
-            <span>Opciones de exclusión</span>
-            <span class="excl-count-pill" id="exclCountPill">2 activas</span>
+        <details class="excl-details" id="exclDetails">
+          <summary class="excl-summary">
+            <span class="excl-summary-left">
+              <span>Opciones de exclusión</span>
+              <span class="excl-count-pill" id="exclCountPill">2 activas</span>
+            </span>
+            <svg class="excl-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9" />
+            </svg>
+          </summary>
+          <div class="checks-group">
+            <label class="checkbox-label">
+              <input type="checkbox" id="chkExcludeReg" checked />
+              <span>Excluir "Regulación Mobills" de ingresos operativos</span>
+            </label>
+            <label class="checkbox-label">
+              <input type="checkbox" id="chkExcludeIgnored" checked />
+              <span>Excluir gastos ignorados del balance</span>
+            </label>
+          </div>
+        </details>
+      </section>
+
+      <!-- 4 KPIs + Barra de Pulso del Mes -->
+      <section class="kpi-grid" aria-label="Indicadores principales">
+        <article class="kpi clickable clickable-ing" id="kpiIngCard" role="button" tabindex="0" aria-label="Ver desglose de ingresos">
+          <div class="kpi-top">
+            <span>INGRESOS</span>
+            <span class="tag tag-pos">+COP</span>
+          </div>
+          <div class="kpi-val pos" id="kpiIngresos">$0</div>
+          <div class="kpi-sub" id="kpiIngresosSub">0 ingresos operativos</div>
+        </article>
+
+        <article class="kpi clickable clickable-gas" id="kpiGasCard" role="button" tabindex="0" aria-label="Ver desglose de gastos">
+          <div class="kpi-top">
+            <span>GASTOS</span>
+            <span class="tag tag-neg">-COP</span>
+          </div>
+          <div class="kpi-val neg" id="kpiGastos">$0</div>
+          <div class="kpi-sub" id="kpiGastosSub">0 gastos</div>
+        </article>
+
+        <article class="kpi span-2" id="kpiNetoCard">
+          <div class="kpi-top">
+            <span>BALANCE NETO</span>
+            <span class="tag tag-net" id="kpiNetoPeriodoTag">NETO</span>
+          </div>
+          <div class="kpi-val hero" id="kpiNeto">$0</div>
+          <div class="kpi-sub" id="kpiNetoSub">Ingresos menos gastos</div>
+
+          <div class="pulse-wrap" aria-label="Pulso del mes">
+            <div class="pulse-head">
+              <span class="pulse-label" id="pulseText">Has gastado el 0% de tus ingresos</span>
+              <span class="pulse-pct ok" id="pulsePct">0%</span>
+            </div>
+            <div class="pulse-track" role="progressbar" id="pulseTrack" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+              <div class="pulse-fill ok" id="pulseFill"></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="kpi span-2 clickable" id="kpiPendCard" role="button" tabindex="0" aria-label="Ver movimientos pendientes">
+          <div class="kpi-pend-row">
+            <div>
+              <div class="kpi-top" style="margin-bottom:3px;">
+                <span>PENDIENTES</span>
+              </div>
+              <div class="kpi-val" id="kpiPend" style="margin-bottom:2px;">$0</div>
+              <div class="kpi-sub" id="kpiPendSub">0 ítems pendientes</div>
+            </div>
+            <span class="tag tag-pend">VER ›</span>
+          </div>
+        </article>
+      </section>
+
+      <!-- Desglose por categorías plegable (oculto por defecto) -->
+      <details class="breakdown-details" id="breakdownDetails">
+        <summary class="breakdown-summary">
+          <span class="breakdown-summary-left">
+            <span>Desglose por categorías</span>
+            <span class="pill pill-muted" id="breakdownPeriodLabel">Período</span>
           </span>
-          <svg class="excl-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <svg class="breakdown-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <polyline points="6 9 12 15 18 9" />
           </svg>
         </summary>
-        <div class="checks-group">
-          <label class="checkbox-label">
-            <input type="checkbox" id="chkExcludeReg" checked />
-            <span>Excluir "Regulación Mobills" de ingresos operativos</span>
-          </label>
-          <label class="checkbox-label">
-            <input type="checkbox" id="chkExcludeIgnored" checked />
-            <span>Excluir gastos ignorados del balance</span>
-          </label>
+
+        <div class="breakdown-body" id="breakdownBody">
+          <div class="breakdown-tabs" role="tablist" aria-label="Tipo de desglose">
+            <button type="button" class="breakdown-tab active-ing" id="btabIngresos" data-bmode="ingresos" role="tab" aria-selected="true">Ingresos</button>
+            <button type="button" class="breakdown-tab" id="btabGastos" data-bmode="gastos" role="tab" aria-selected="false">Gastos</button>
+            <button type="button" class="breakdown-tab" id="btabVariables" data-bmode="variables" role="tab" aria-selected="false" aria-label="Gastos variables">Variables</button>
+          </div>
+
+          <div class="breakdown-meta" id="breakdownMeta"></div>
+          <div class="breakdown-bars" id="breakdownList"></div>
+          <div class="breakdown-recent" id="breakdownRecentWrap" style="display:none;">
+            <div class="breakdown-recent-head">
+              <span id="breakdownRecentTitle">Movimientos del período</span>
+              <button type="button" class="btn btn-sm" id="btnVerEnHistorial">Ver en Historial</button>
+            </div>
+            <div class="mini-list" id="breakdownRecentList"></div>
+          </div>
+          <div class="breakdown-footer-action" id="breakdownVarFooter" style="display:none;">
+            <button type="button" class="btn btn-sm btn-soft-amber" id="btnVerVariablesHistorial">Ver gastos variables en Historial</button>
+          </div>
         </div>
       </details>
     </section>
 
-    <!-- Resumen KPI -->
-    <section class="kpi-grid" aria-label="Resumen financiero">
-      <article class="kpi clickable clickable-ing" id="kpiIngCard" role="button" tabindex="0" aria-label="Ver desglose de ingresos">
-        <div class="kpi-top">
-          <span>INGRESOS</span>
-          <span class="tag tag-pos">+COP</span>
+    <!-- ============================================================ -->
+    <!-- VISTA 2: + REGISTRAR (Velocidad en calle) -->
+    <!-- ============================================================ -->
+    <section class="tab-view" id="panel-registrar" aria-label="Registrar movimiento">
+      <!-- Banner de último registro -->
+      <div class="recent-banner" id="recentBanner">
+        <div class="item-main">
+          <div class="item-title" id="recentTitle">Último registro</div>
+          <div class="item-meta" id="recentMeta"></div>
         </div>
-        <div class="kpi-val pos" id="kpiIngresos">$0</div>
-        <div class="kpi-sub" id="kpiIngresosSub">0 ingresos operativos</div>
-      </article>
-
-      <article class="kpi clickable clickable-gas" id="kpiGasCard" role="button" tabindex="0" aria-label="Ver desglose de gastos">
-        <div class="kpi-top">
-          <span>GASTOS</span>
-          <span class="tag tag-neg">-COP</span>
+        <div style="display:flex;gap:5px;flex-shrink:0;">
+          <button type="button" class="btn btn-sm" id="btnEditRecent">Editar</button>
+          <button type="button" class="btn btn-sm btn-danger" id="btnDelRecent">Eliminar</button>
+          <button type="button" class="btn btn-sm" id="btnDismissRecent" aria-label="Ocultar">✕</button>
         </div>
-        <div class="kpi-val neg" id="kpiGastos">$0</div>
-        <div class="kpi-sub" id="kpiGastosSub">0 gastos</div>
-      </article>
+      </div>
 
-      <article class="kpi">
-        <div class="kpi-top">
-          <span>BALANCE NETO</span>
-          <span class="tag tag-net">NETO</span>
-        </div>
-        <div class="kpi-val" id="kpiNeto">$0</div>
-        <div class="kpi-sub" id="kpiNetoSub">Ingresos menos gastos</div>
-      </article>
-
-      <article class="kpi clickable" id="kpiPendCard" role="button" tabindex="0" aria-label="Ver movimientos pendientes">
-        <div class="kpi-top">
-          <span>PENDIENTES</span>
-          <span class="tag tag-pend">VER</span>
-        </div>
-        <div class="kpi-val" id="kpiPend">$0</div>
-        <div class="kpi-sub" id="kpiPendSub">0 ítems pendientes</div>
-      </article>
-    </section>
-
-    <!-- Desglose detallado plegable (oculto por defecto) -->
-    <details class="breakdown-details" id="breakdownDetails">
-      <summary class="breakdown-summary">
-        <span class="breakdown-summary-left">
-          <span>Desglose por categorías</span>
-          <span class="pill pill-muted" id="breakdownPeriodLabel">Período</span>
-        </span>
-        <svg class="breakdown-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <polyline points="6 9 12 15 18 9" />
-        </svg>
-      </summary>
-
-      <div class="breakdown-body" id="breakdownBody">
-        <div class="breakdown-tabs" role="tablist" aria-label="Tipo de desglose">
-          <button type="button" class="breakdown-tab active-ing" id="btabIngresos" data-bmode="ingresos" role="tab" aria-selected="true">Ingresos</button>
-          <button type="button" class="breakdown-tab" id="btabGastos" data-bmode="gastos" role="tab" aria-selected="false">Gastos</button>
-          <button type="button" class="breakdown-tab" id="btabVariables" data-bmode="variables" role="tab" aria-selected="false" aria-label="Gastos variables">Variables</button>
+      <div class="panel-card">
+        <!-- 1. Tipo arriba + Monto protagonista -->
+        <div class="type-toggle">
+          <button type="button" class="type-btn active-ing" id="btnTipoIngreso">Ingreso</button>
+          <button type="button" class="type-btn" id="btnTipoGasto">Gasto</button>
         </div>
 
-        <div class="breakdown-meta" id="breakdownMeta"></div>
-        <div class="breakdown-bars" id="breakdownList"></div>
-        <div class="breakdown-recent" id="breakdownRecentWrap" style="display:none;">
-          <div class="breakdown-recent-head">
-            <span id="breakdownRecentTitle">Movimientos del período</span>
-            <button type="button" class="btn btn-sm" id="btnVerEnHistorial">Ver en Historial</button>
+        <div class="amount-hero">
+          <div class="amount-head">
+            <span>MONTO (COP)</span>
+            <span id="lblTipoHint">Ingreso</span>
           </div>
-          <div class="mini-list" id="breakdownRecentList"></div>
+          <div class="calc-display" id="calcDisplay">$0</div>
         </div>
-        <div class="breakdown-footer-action" id="breakdownVarFooter" style="display:none;">
-          <button type="button" class="btn btn-sm btn-soft-amber" id="btnVerVariablesHistorial">Ver gastos variables en Historial</button>
+
+        <div class="quick-row">
+          <button type="button" class="quick-key" data-add="10000">+10k</button>
+          <button type="button" class="quick-key" data-add="50000">+50k</button>
+          <button type="button" class="quick-key" data-add="100000">+100k</button>
+          <button type="button" class="quick-key" data-k="000">000</button>
         </div>
-      </div>
-    </details>
 
-    <!-- Panel 1: Registrar -->
-    <section class="panel active" id="panel-registrar" aria-label="Registrar movimiento">
-      <div class="panel-header">
-        <h2>Nuevo Movimiento</h2>
-        <span class="subtitle" id="lblTipoHint">Registra un ingreso operativo o de inversión</span>
-      </div>
+        <div class="keypad">
+          <button type="button" class="key" data-k="1">1</button>
+          <button type="button" class="key" data-k="2">2</button>
+          <button type="button" class="key" data-k="3">3</button>
+          <button type="button" class="key" data-k="4">4</button>
+          <button type="button" class="key" data-k="5">5</button>
+          <button type="button" class="key" data-k="6">6</button>
+          <button type="button" class="key" data-k="7">7</button>
+          <button type="button" class="key" data-k="8">8</button>
+          <button type="button" class="key" data-k="9">9</button>
+          <button type="button" class="key key-util" data-k="C">Limpiar</button>
+          <button type="button" class="key" data-k="0">0</button>
+          <button type="button" class="key key-util" data-k="DEL" aria-label="Borrar último dígito">⌫</button>
+        </div>
 
-      <div class="form-grid">
-        <div class="field full">
-          <label>Tipo de movimiento</label>
-          <div class="type-toggle">
-            <button type="button" class="type-btn active-ing" id="btnTipoIngreso">Ingreso</button>
-            <button type="button" class="type-btn" id="btnTipoGasto">Gasto</button>
+        <!-- 2. Chips rápidos de categorías frecuentes (1 toque) -->
+        <div class="quick-cats-wrap">
+          <span class="quick-cats-label">Categorías frecuentes</span>
+          <div class="quick-cats" id="quickCats"></div>
+        </div>
+
+        <!-- 3. Campos compactos -->
+        <div class="form-stack">
+          <div class="field">
+            <label for="inpDesc">Descripción / Cliente</label>
+            <input type="text" id="inpDesc" list="dlSugerencias" placeholder="Ej: Gasolina, Mercado, Pago cuota..." autocomplete="off" />
+            <datalist id="dlSugerencias"></datalist>
+          </div>
+
+          <div class="form-row-2col" id="rowCatEtq">
+            <div class="field" id="fieldCategoria">
+              <label for="selCategoria">Categoría</label>
+              <select id="selCategoria"></select>
+            </div>
+
+            <div class="field" id="fieldEtiqueta" style="display:none;">
+              <label for="selEtiqueta">Etiqueta</label>
+              <select id="selEtiqueta">
+                <option value="Variados">Variados</option>
+                <option value="Responsabilidades">Responsabilidades</option>
+                <option value="Ignorado">Ignorado</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Fecha y Estado siempre en 1 fila (50% / 50%) -->
+          <div class="form-row-2col">
+            <div class="field">
+              <label for="inpFecha">Fecha</label>
+              <input type="date" id="inpFecha" />
+            </div>
+
+            <div class="field">
+              <label for="selEstado">Estado</label>
+              <select id="selEstado">
+                <option value="Realizado" selected>Realizado</option>
+                <option value="Pendiente">Pendiente</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="selCuenta">Cuenta</label>
+            <select id="selCuenta">
+              <option value="Cuenta Ahorro" selected>Cuenta Ahorro</option>
+              <option value="Bolsillo Ahorro">Bolsillo Ahorro</option>
+              <option value="Bolsillo Gastos">Bolsillo Gastos</option>
+              <option value="Efectivo">Efectivo</option>
+            </select>
+          </div>
+
+          <div class="ignore-box" id="boxIgnorarGasto" style="display:none;">
+            <label class="checkbox-label">
+              <input type="checkbox" id="chkIgnorarGasto" />
+              <span>Ignorar este gasto en el balance</span>
+            </label>
           </div>
         </div>
 
-        <div class="field full ignore-box" id="boxIgnorarGasto" style="display:none;">
-          <label class="checkbox-label">
-            <input type="checkbox" id="chkIgnorarGasto" />
-            <span>Ignorar este gasto en el balance</span>
-          </label>
-        </div>
-
-        <div class="field">
-          <label for="inpFecha">Fecha</label>
-          <input type="date" id="inpFecha" />
-        </div>
-
-        <div class="field">
-          <label for="selEstado">Estado</label>
-          <select id="selEstado">
-            <option value="Realizado" selected>Realizado</option>
-            <option value="Pendiente">Pendiente</option>
-          </select>
-        </div>
-
-        <div class="field full">
-          <label for="inpDesc">Descripción / Cliente</label>
-          <input type="text" id="inpDesc" list="dlSugerencias" placeholder="Ej: Gasolina, Mercado, Pago cuota..." autocomplete="off" />
-          <datalist id="dlSugerencias"></datalist>
-        </div>
-
-        <div class="field full" id="fieldCategoria">
-          <label for="selCategoria">Categoría</label>
-          <select id="selCategoria"></select>
-        </div>
-
-        <div class="field" id="fieldEtiqueta" style="display:none;">
-          <label for="selEtiqueta">Etiqueta</label>
-          <select id="selEtiqueta">
-            <option value="Variados">Variados</option>
-            <option value="Responsabilidades">Responsabilidades</option>
-            <option value="Ignorado">Ignorado</option>
-          </select>
-        </div>
-
-        <div class="field full">
-          <label for="selCuenta">Cuenta</label>
-          <select id="selCuenta">
-            <option value="Cuenta Ahorro" selected>Cuenta Ahorro</option>
-            <option value="Bolsillo Ahorro">Bolsillo Ahorro</option>
-            <option value="Bolsillo Gastos">Bolsillo Gastos</option>
-            <option value="Efectivo">Efectivo</option>
-          </select>
-        </div>
+        <button type="button" class="btn btn-primary btn-submit" id="btnGuardar">
+          Guardar
+        </button>
       </div>
-
-      <div class="amount-card">
-        <div class="amount-head">
-          <span>VALOR (COP)</span>
-          <span>Usa el teclado táctil o numérico</span>
-        </div>
-        <div class="calc-display" id="calcDisplay">$0</div>
-      </div>
-
-      <div class="quick-row">
-        <button type="button" class="quick-key" data-add="10000">+10k</button>
-        <button type="button" class="quick-key" data-add="50000">+50k</button>
-        <button type="button" class="quick-key" data-add="100000">+100k</button>
-        <button type="button" class="quick-key" data-k="000">000</button>
-      </div>
-
-      <div class="keypad">
-        <button type="button" class="key" data-k="1">1</button>
-        <button type="button" class="key" data-k="2">2</button>
-        <button type="button" class="key" data-k="3">3</button>
-        <button type="button" class="key" data-k="4">4</button>
-        <button type="button" class="key" data-k="5">5</button>
-        <button type="button" class="key" data-k="6">6</button>
-        <button type="button" class="key" data-k="7">7</button>
-        <button type="button" class="key" data-k="8">8</button>
-        <button type="button" class="key" data-k="9">9</button>
-        <button type="button" class="key key-util" data-k="C">Limpiar</button>
-        <button type="button" class="key" data-k="0">0</button>
-        <button type="button" class="key key-util" data-k="DEL" aria-label="Borrar último dígito">⌫</button>
-      </div>
-
-      <button type="button" class="btn btn-primary btn-submit" id="btnGuardar">
-        Guardar
-      </button>
     </section>
 
-    <!-- Panel 2: Pendientes -->
-    <section class="panel" id="panel-pendientes" aria-label="Movimientos pendientes">
-      <div class="panel-header">
-        <h2>Movimientos Pendientes</h2>
-        <span id="pendSummaryLabel" class="subtitle">0 pendientes</span>
+    <!-- ============================================================ -->
+    <!-- VISTA 3: PENDIENTES -->
+    <!-- ============================================================ -->
+    <section class="tab-view" id="panel-pendientes" aria-label="Movimientos pendientes">
+      <div class="panel-card">
+        <div class="panel-header">
+          <h2>Pendientes</h2>
+          <span id="pendSummaryLabel" class="subtitle">0 pendientes</span>
+        </div>
+        <div id="listaPendientes" class="list-stack"></div>
       </div>
-      <div id="listaPendientes" class="list-stack"></div>
     </section>
 
-    <!-- Panel 3: Historial -->
-    <section class="panel" id="panel-historial" aria-label="Historial de movimientos">
-      <div class="panel-header">
-        <h2>Historial</h2>
-        <span id="histCountLabel" class="subtitle">0 registros</span>
-      </div>
-
-      <div class="hist-search-wrap">
-        <input type="search" id="inpBuscar" placeholder="Buscar movimiento (ej. Stiven, Antojos...)" aria-label="Buscar movimientos en tiempo real" autocomplete="off" />
-      </div>
-
-      <details class="hist-filters-details" id="histFiltersDetails">
-        <summary class="hist-filters-summary">
-          <span class="excl-summary-left">
-            <span>Filtros</span>
-            <span class="excl-count-pill" id="histFilterSummary">Mes actual · Todos</span>
-          </span>
-          <svg class="excl-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <polyline points="6 9 12 15 18 9" />
-          </svg>
-        </summary>
-        <div class="hist-filters-grid">
-          <select id="selFiltroAnio" aria-label="Filtrar historial por año">
-            <option value="ALL">Todos los años</option>
-            <option value="2026">2026</option>
-            <option value="2025">2025</option>
-            <option value="2024">2024</option>
-            <option value="2023">2023</option>
-            <option value="2022">2022</option>
-            <option value="2021">2021</option>
-          </select>
-          <select id="selFiltroMes" aria-label="Filtrar historial por mes">
-            <option value="ALL">Todos los meses</option>
-            <option value="01">Enero</option>
-            <option value="02">Febrero</option>
-            <option value="03">Marzo</option>
-            <option value="04">Abril</option>
-            <option value="05">Mayo</option>
-            <option value="06">Junio</option>
-            <option value="07">Julio</option>
-            <option value="08">Agosto</option>
-            <option value="09">Septiembre</option>
-            <option value="10">Octubre</option>
-            <option value="11">Noviembre</option>
-            <option value="12">Diciembre</option>
-          </select>
-          <select id="selFiltroTipo" aria-label="Filtrar historial por tipo">
-            <option value="ALL">Todos</option>
-            <option value="Ingreso">Ingresos</option>
-            <option value="Gasto">Gastos</option>
-          </select>
+    <!-- ============================================================ -->
+    <!-- VISTA 4: HISTORIAL (Estilo banco digital) -->
+    <!-- ============================================================ -->
+    <section class="tab-view" id="panel-historial" aria-label="Historial de movimientos">
+      <div class="panel-card">
+        <div class="panel-header">
+          <h2>Historial</h2>
+          <span id="histCountLabel" class="subtitle">0 registros</span>
         </div>
-      </details>
 
-      <div id="listaHistorial" class="list-stack"></div>
-      <div id="histMoreWrap" style="margin-top: 12px; display: none; text-align: center;">
-        <button type="button" class="btn" id="btnMostrarMas">Mostrar más registros</button>
+        <div class="hist-search-wrap">
+          <input type="search" id="inpBuscar" placeholder="Buscar movimiento (ej. Stiven, Antojos...)" aria-label="Buscar movimientos en tiempo real" autocomplete="off" />
+        </div>
+
+        <details class="hist-filters-details" id="histFiltersDetails">
+          <summary class="hist-filters-summary">
+            <span class="excl-summary-left">
+              <span>Filtros</span>
+              <span class="excl-count-pill" id="histFilterSummary">Mes actual · Todos</span>
+            </span>
+            <svg class="excl-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9" />
+            </svg>
+          </summary>
+          <div class="hist-filters-grid">
+            <select id="selFiltroAnio" aria-label="Filtrar historial por año">
+              <option value="ALL">Todos los años</option>
+              <option value="2026">2026</option>
+              <option value="2025">2025</option>
+              <option value="2024">2024</option>
+              <option value="2023">2023</option>
+              <option value="2022">2022</option>
+              <option value="2021">2021</option>
+            </select>
+            <select id="selFiltroMes" aria-label="Filtrar historial por mes">
+              <option value="ALL">Todos los meses</option>
+              <option value="01">Enero</option>
+              <option value="02">Febrero</option>
+              <option value="03">Marzo</option>
+              <option value="04">Abril</option>
+              <option value="05">Mayo</option>
+              <option value="06">Junio</option>
+              <option value="07">Julio</option>
+              <option value="08">Agosto</option>
+              <option value="09">Septiembre</option>
+              <option value="10">Octubre</option>
+              <option value="11">Noviembre</option>
+              <option value="12">Diciembre</option>
+            </select>
+            <select id="selFiltroTipo" aria-label="Filtrar historial por tipo">
+              <option value="ALL">Todos</option>
+              <option value="Ingreso">Ingresos</option>
+              <option value="Gasto">Gastos</option>
+            </select>
+          </div>
+        </details>
+
+        <div id="listaHistorial" class="list-stack"></div>
+        <div id="histMoreWrap" style="margin-top: 12px; display: none; text-align: center;">
+          <button type="button" class="btn" id="btnMostrarMas">Mostrar más registros</button>
+        </div>
       </div>
     </section>
   </main>
 
-  <!-- Barra de navegación inferior fija -->
+  <!-- Barra de navegación inferior fija de 4 pestañas -->
   <nav class="nav-bar" aria-label="Navegación principal">
     <div class="nav-inner">
-      <button type="button" class="nav-btn active" id="tabRegistrar">
+      <button type="button" class="nav-btn active" id="tabResumen" data-tab="resumen">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="3" width="7" height="9" rx="1.5" />
+          <rect x="14" y="3" width="7" height="5" rx="1.5" />
+          <rect x="14" y="12" width="7" height="9" rx="1.5" />
+          <rect x="3" y="16" width="7" height="5" rx="1.5" />
+        </svg>
+        <span>Resumen</span>
+      </button>
+
+      <button type="button" class="nav-btn nav-cta" id="tabRegistrar" data-tab="registrar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" />
+          <line x1="12" y1="8" x2="12" y2="16" />
+          <line x1="8" y1="12" x2="16" y2="12" />
+        </svg>
         <span>+ Registrar</span>
       </button>
-      <button type="button" class="nav-btn" id="tabPendientes">
+
+      <button type="button" class="nav-btn" id="tabPendientes" data-tab="pendientes">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" />
+          <polyline points="12 7 12 12 15.5 14" />
+        </svg>
         <span>Pendientes</span>
-        <span class="nav-badge" id="navPendBadge">0</span>
+        <span class="nav-badge zero" id="navPendBadge">0</span>
       </button>
-      <button type="button" class="nav-btn" id="tabHistorial">
+
+      <button type="button" class="nav-btn" id="tabHistorial" data-tab="historial">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="8" y1="6" x2="21" y2="6" />
+          <line x1="8" y1="12" x2="21" y2="12" />
+          <line x1="8" y1="18" x2="21" y2="18" />
+          <circle cx="4" cy="6" r="1" fill="currentColor" />
+          <circle cx="4" cy="12" r="1" fill="currentColor" />
+          <circle cx="4" cy="18" r="1" fill="currentColor" />
+        </svg>
         <span>Historial</span>
       </button>
     </div>
@@ -2138,32 +2205,37 @@
       'Seguridad Social'
     ];
 
+    const QUICK_CATS_GASTO = ['Antojos', 'Moto Nkd', 'Mi Casa', 'Gastos mixtos', 'Entretenimiento'];
+    const QUICK_CATS_INGRESO = ['Créditos Cali', 'Servicios Cali', 'Grupo Recordar', 'CDT', 'Trabajo Extra'];
+
     const NOMBRES_MES = {
-      '01': 'Enero',
-      '02': 'Febrero',
-      '03': 'Marzo',
-      '04': 'Abril',
-      '05': 'Mayo',
-      '06': 'Junio',
-      '07': 'Julio',
-      '08': 'Agosto',
-      '09': 'Septiembre',
-      '10': 'Octubre',
-      '11': 'Noviembre',
-      '12': 'Diciembre'
+      '01': 'Enero', '02': 'Febrero', '03': 'Marzo', '04': 'Abril',
+      '05': 'Mayo', '06': 'Junio', '07': 'Julio', '08': 'Agosto',
+      '09': 'Septiembre', '10': 'Octubre', '11': 'Noviembre', '12': 'Diciembre'
     };
 
     let movimientos = [];
+    let activeTab = 'resumen';
     let tipoActual = 'Ingreso';
     let montoActual = 0;
     let ultimoRegistradoId = null;
     let pendienteEliminarId = null;
+    let expandedHistId = null;
+    let expandedPendId = null;
     let limiteHistorial = 120;
     let deferredInstallPrompt = null;
     let syncRequestSeq = 0;
     let ocultarValores = false;
     let breakdownMode = 'ingresos';
-    let breakdownOpen = true;
+    let searchDebounceTimer = null;
+
+    function haptic(ms = 10) {
+      try {
+        if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+          navigator.vibrate(ms);
+        }
+      } catch (_) {}
+    }
 
     function fmtCop(n) {
       const num = Math.round(Number(n) || 0);
@@ -2182,6 +2254,13 @@
         .replace(/'/g, '&#39;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;');
+    }
+
+    function normalizarTexto(s) {
+      return String(s ?? '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase();
     }
 
     function normalizarEstado(valor) {
@@ -2225,6 +2304,50 @@
       if (String(m.tipo || '').trim().toLowerCase() !== 'gasto') return false;
       const etq = String(m.etiqueta || '').trim().toLowerCase();
       return etq !== 'responsabilidades';
+    }
+
+    function setConnectionDot(state, label) {
+      const dot = document.getElementById('statusDot');
+      dot.className = 'status-dot' + (state === 'syncing' ? ' syncing' : state === 'warn' ? ' warn' : state === 'err' ? ' err' : '');
+      dot.setAttribute('title', label);
+      dot.setAttribute('aria-label', label);
+    }
+
+    function showToast(msg, isError = false) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.className = 'toast show' + (isError ? ' error' : '');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        el.classList.remove('show');
+      }, 3000);
+    }
+
+    function showNotice(htmlText) {
+      const box = document.getElementById('apiNotice');
+      document.getElementById('apiNoticeText').innerHTML = htmlText;
+      box.classList.add('show');
+    }
+
+    function hideNotice() {
+      document.getElementById('apiNotice').classList.remove('show');
+    }
+
+    function guardarCacheLocal() {
+      try {
+        localStorage.setItem(CACHE_KEY, JSON.stringify(movimientos));
+      } catch (_) {}
+    }
+
+    function leerCacheLocal() {
+      try {
+        const raw = localStorage.getItem(CACHE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed.map(normalizarMovimiento) : null;
+      } catch (_) {
+        return null;
+      }
     }
 
     function aplicarPrivacidadUI() {
@@ -2287,47 +2410,22 @@
       pill.classList.toggle('none', activas === 0);
     }
 
-    function showToast(msg, isError = false) {
-      const el = document.getElementById('toast');
-      el.textContent = msg;
-      el.className = 'toast show' + (isError ? ' error' : '');
-      clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => {
-        el.classList.remove('show');
-      }, 3200);
-    }
+    function actualizarResumenFiltrosHistorial() {
+      const anio = document.getElementById('selFiltroAnio').value;
+      const mes = document.getElementById('selFiltroMes').value;
+      const tipo = document.getElementById('selFiltroTipo').value;
 
-    function setStatus(text, tone = 'ok') {
-      const badge = document.getElementById('statusBadge');
-      badge.textContent = text;
-      badge.className = 'badge' + (tone === 'warn' ? ' warn' : tone === 'err' ? ' err' : '');
-    }
-
-    function showNotice(htmlText) {
-      const box = document.getElementById('apiNotice');
-      document.getElementById('apiNoticeText').innerHTML = htmlText;
-      box.classList.add('show');
-    }
-
-    function hideNotice() {
-      document.getElementById('apiNotice').classList.remove('show');
-    }
-
-    function guardarCacheLocal() {
-      try {
-        localStorage.setItem(CACHE_KEY, JSON.stringify(movimientos));
-      } catch (_) {}
-    }
-
-    function leerCacheLocal() {
-      try {
-        const raw = localStorage.getItem(CACHE_KEY);
-        if (!raw) return null;
-        const parsed = JSON.parse(raw);
-        return Array.isArray(parsed) ? parsed.map(normalizarMovimiento) : null;
-      } catch (_) {
-        return null;
+      let periodo = 'Todo el historial';
+      if (anio !== 'ALL' && mes !== 'ALL') {
+        periodo = `${NOMBRES_MES[mes] || mes} ${anio}`;
+      } else if (anio !== 'ALL') {
+        periodo = `Año ${anio}`;
+      } else if (mes !== 'ALL') {
+        periodo = `${NOMBRES_MES[mes] || mes} (Todos)`;
       }
+
+      const tipoLabel = tipo === 'ALL' ? 'Todos' : tipo === 'Ingreso' ? 'Ingresos' : 'Gastos';
+      document.getElementById('histFilterSummary').textContent = `${periodo} · ${tipoLabel}`;
     }
 
     async function apiReadMovimientos() {
@@ -2337,9 +2435,7 @@
       });
 
       const text = await response.text();
-      if (!response.ok) {
-        throw new Error(`HTTP ${response.status}`);
-      }
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
 
       const trimmed = text.trim();
       if (trimmed.startsWith('<')) {
@@ -2363,16 +2459,12 @@
     async function apiPost(payload) {
       const response = await fetch(API_URL, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'text/plain;charset=utf-8'
-        },
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify(payload)
       });
 
       const text = await response.text();
-      if (!response.ok) {
-        throw new Error(`HTTP ${response.status}`);
-      }
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
 
       let data;
       try {
@@ -2400,17 +2492,17 @@
       const selScope = document.getElementById('selScope');
       const selHist = document.getElementById('selFiltroAnio');
       const prevScope = selScope.value || currentYear;
-      const prevHist = selHist.value || 'ALL';
+      const prevHist = selHist.value || currentYear;
 
       selScope.innerHTML =
-        '<option value="ALL">Todo el historial</option>' +
+        '<option value="ALL">Todos los años</option>' +
         sorted.map((y) => `<option value="${y}">Año ${y}</option>`).join('');
       selScope.value = years.has(prevScope) || prevScope === 'ALL' ? prevScope : currentYear;
 
       selHist.innerHTML =
         '<option value="ALL">Todos los años</option>' +
         sorted.map((y) => `<option value="${y}">${y}</option>`).join('');
-      selHist.value = years.has(prevHist) || prevHist === 'ALL' ? prevHist : 'ALL';
+      selHist.value = years.has(prevHist) || prevHist === 'ALL' ? prevHist : currentYear;
     }
 
     function poblarSugerencias() {
@@ -2428,6 +2520,21 @@
       const allCats = Array.from(new Set([...CATS_INGRESO, ...CATS_GASTO])).sort();
       document.getElementById('dlCategoriasEdit').innerHTML = allCats
         .map((c) => `<option value="${escapeHtml(c)}"></option>`)
+        .join('');
+    }
+
+    function renderQuickCategories() {
+      const cont = document.getElementById('quickCats');
+      const esGasto = tipoActual === 'Gasto';
+      const list = esGasto ? QUICK_CATS_GASTO : QUICK_CATS_INGRESO;
+      const activeCat = document.getElementById('selCategoria').value;
+      const activeClass = esGasto ? 'active-gas' : 'active-ing';
+
+      cont.innerHTML = list
+        .map((c) => {
+          const isAct = c === activeCat;
+          return `<button type="button" class="cat-chip${isAct ? ' ' + activeClass : ''}" data-qcat="${escapeHtml(c)}">${escapeHtml(c)}</button>`;
+        })
         .join('');
     }
 
@@ -2460,18 +2567,15 @@
         'type-btn' + (esGasto ? ' active-gas' : '');
       document.getElementById('calcDisplay').className =
         'calc-display' + (esGasto ? ' gasto' : '');
-      document.getElementById('lblTipoHint').textContent =
-        !esGasto
-          ? 'Registra un ingreso operativo o de inversión'
-          : 'Registra un gasto o márcalo como ignorado en balance';
+      document.getElementById('lblTipoHint').textContent = esGasto ? 'Gasto' : 'Ingreso';
 
       const boxIgn = document.getElementById('boxIgnorarGasto');
       const fieldEtq = document.getElementById('fieldEtiqueta');
-      const fieldCat = document.getElementById('fieldCategoria');
+      const rowCatEtq = document.getElementById('rowCatEtq');
 
       boxIgn.style.display = esGasto ? 'block' : 'none';
       fieldEtq.style.display = esGasto ? 'flex' : 'none';
-      fieldCat.classList.toggle('full', !esGasto);
+      rowCatEtq.style.gridTemplateColumns = esGasto ? '1fr 1fr' : '1fr';
 
       if (!esGasto) {
         document.getElementById('chkIgnorarGasto').checked = false;
@@ -2480,9 +2584,13 @@
       const selCat = document.getElementById('selCategoria');
       const lista = !esGasto ? CATS_INGRESO : CATS_GASTO;
       selCat.innerHTML = lista.map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+      selCat.value = esGasto ? 'Antojos' : 'Créditos Cali';
+
       if (esGasto) {
         document.getElementById('selEtiqueta').value = 'Variados';
       }
+
+      renderQuickCategories();
 
       if (syncBreakdown) {
         setBreakdownMode(esGasto ? 'gastos' : 'ingresos');
@@ -2516,6 +2624,7 @@
     }
 
     function handleKeyInput(k) {
+      haptic(10);
       if (k === 'C') {
         montoActual = 0;
       } else if (k === 'DEL') {
@@ -2538,6 +2647,7 @@
 
       document.querySelectorAll('[data-add]').forEach((btn) => {
         btn.addEventListener('click', () => {
+          haptic(10);
           const delta = Number(btn.getAttribute('data-add')) || 0;
           if (montoActual + delta <= 9999999999) {
             montoActual += delta;
@@ -2547,7 +2657,7 @@
       });
 
       document.addEventListener('keydown', (e) => {
-        const activePanel = document.getElementById('panel-registrar').classList.contains('active');
+        const activePanel = activeTab === 'registrar';
         const modalOpen =
           document.getElementById('modalEditar').classList.contains('open') ||
           document.getElementById('modalEliminar').classList.contains('open');
@@ -2573,15 +2683,18 @@
     }
 
     function switchTab(tab) {
-      ['registrar', 'pendientes', 'historial'].forEach((t) => {
+      if (!['resumen', 'registrar', 'pendientes', 'historial'].includes(tab)) return;
+      activeTab = tab;
+      ['resumen', 'registrar', 'pendientes', 'historial'].forEach((t) => {
         document.getElementById('panel-' + t).classList.toggle('active', t === tab);
       });
-      document.getElementById('tabRegistrar').classList.toggle('active', tab === 'registrar');
-      document.getElementById('tabPendientes').classList.toggle('active', tab === 'pendientes');
-      document.getElementById('tabHistorial').classList.toggle('active', tab === 'historial');
+      document.querySelectorAll('.nav-btn[data-tab]').forEach((btn) => {
+        btn.classList.toggle('active', btn.getAttribute('data-tab') === tab);
+      });
 
       if (tab === 'pendientes') renderPendientes();
       if (tab === 'historial') renderHistorial();
+      window.scrollTo({ top: 0, behavior: 'instant' });
     }
 
     function abrirEnHistorial({ tipo = 'ALL', query = '' } = {}) {
@@ -2591,34 +2704,9 @@
       document.getElementById('selFiltroMes').value = month;
       document.getElementById('selFiltroTipo').value = tipo;
       document.getElementById('inpBuscar').value = query;
+      expandedHistId = null;
       limiteHistorial = 120;
       switchTab('historial');
-      document.getElementById('panel-historial').scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-
-    function normalizarTexto(s) {
-      return String(s ?? '')
-        .normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, '')
-        .toLowerCase();
-    }
-
-    function actualizarResumenFiltrosHistorial() {
-      const anio = document.getElementById('selFiltroAnio').value;
-      const mes = document.getElementById('selFiltroMes').value;
-      const tipo = document.getElementById('selFiltroTipo').value;
-
-      let periodo = 'Todo el historial';
-      if (anio !== 'ALL' && mes !== 'ALL') {
-        periodo = `${NOMBRES_MES[mes] || mes} ${anio}`;
-      } else if (anio !== 'ALL') {
-        periodo = `Año ${anio}`;
-      } else if (mes !== 'ALL') {
-        periodo = `${NOMBRES_MES[mes] || mes} (Todos)`;
-      }
-
-      const tipoLabel = tipo === 'ALL' ? 'Todos' : tipo === 'Ingreso' ? 'Ingresos' : 'Gastos';
-      document.getElementById('histFilterSummary').textContent = `${periodo} · ${tipoLabel}`;
     }
 
     function renderRecentBanner() {
@@ -2640,24 +2728,47 @@
         [m.fecha, m.tipo, m.categoria, m.etiqueta].filter(Boolean).join(' · ');
     }
 
+    function renderPulseBar(sumIng, sumGas) {
+      const textEl = document.getElementById('pulseText');
+      const pctEl = document.getElementById('pulsePct');
+      const fillEl = document.getElementById('pulseFill');
+      const trackEl = document.getElementById('pulseTrack');
+
+      let pct = 0;
+      let tone = 'ok';
+      let label = '';
+
+      if (sumIng > 0) {
+        pct = Math.round((sumGas / sumIng) * 100);
+        tone = pct > 85 ? 'danger' : pct >= 70 ? 'warn' : 'ok';
+        label = ocultarValores
+          ? 'Has gastado el ••% de tus ingresos'
+          : `Has gastado el ${pct}% de tus ingresos`;
+      } else if (sumGas > 0) {
+        pct = 100;
+        tone = 'danger';
+        label = 'Gastos sin ingresos registrados en el período';
+      } else {
+        pct = 0;
+        tone = 'ok';
+        label = 'Sin gastos registrados en el período';
+      }
+
+      const barWidth = Math.min(100, Math.max(0, pct));
+      textEl.textContent = label;
+      pctEl.textContent = ocultarValores ? '••%' : `${pct}%`;
+      pctEl.className = 'pulse-pct ' + tone;
+      fillEl.className = 'pulse-fill ' + tone;
+      fillEl.style.width = barWidth + '%';
+      trackEl.setAttribute('aria-valuenow', String(barWidth));
+    }
+
     function renderBreakdown(ctx) {
       const {
-        ingList,
-        gasList,
-        varList,
-        fijosSum,
-        fijosCnt,
-        varSum,
-        varCnt,
-        ignCant,
-        ignMonto,
-        regCant,
-        regMonto,
-        sumIng,
-        sumGas,
-        exclReg,
-        exclIgn,
-        etiquetaPeriodo
+        ingList, gasList, varList,
+        fijosSum, fijosCnt, varSum, varCnt,
+        ignCant, ignMonto, regCant, regMonto,
+        sumIng, sumGas, exclReg, exclIgn, etiquetaPeriodo
       } = ctx;
 
       const detailsEl = document.getElementById('breakdownDetails');
@@ -2759,7 +2870,6 @@
         })
         .join('');
 
-      // Evitar duplicar bloques idénticos de últimos movimientos entre Gastos y Variables
       if (esVariables) {
         recentWrap.style.display = 'none';
         varFooter.style.display = 'flex';
@@ -2807,18 +2917,12 @@
         return true;
       });
 
-      let sumIng = 0;
-      let cntIng = 0;
-      let sumGas = 0;
-      let cntGas = 0;
-      let ignCant = 0;
-      let ignMonto = 0;
-      let regCant = 0;
-      let regMonto = 0;
-      let fijosSum = 0;
-      let fijosCnt = 0;
-      let varSum = 0;
-      let varCnt = 0;
+      let sumIng = 0, cntIng = 0;
+      let sumGas = 0, cntGas = 0;
+      let ignCant = 0, ignMonto = 0;
+      let regCant = 0, regMonto = 0;
+      let fijosSum = 0, fijosCnt = 0;
+      let varSum = 0, varCnt = 0;
 
       const ingList = [];
       const gasList = [];
@@ -2873,47 +2977,105 @@
       }
 
       document.getElementById('countSubtitle').textContent =
-        `${movimientos.length} movimientos sincronizados`;
+        `${movimientos.length.toLocaleString('es-CO')} movs`;
       document.getElementById('kpiIngresos').textContent = fmtVisibleCop(sumIng);
       document.getElementById('kpiIngresosSub').textContent =
-        `${cntIng} ingresos ${exclReg ? 'operativos' : 'totales'}`;
+        `${cntIng} ${exclReg ? 'operativos' : 'totales'}`;
       document.getElementById('kpiGastos').textContent = fmtVisibleCop(sumGas);
       document.getElementById('kpiGastosSub').textContent =
         exclIgn && ignCant > 0
-          ? `${cntGas} gastos (${ignCant} ignorados: ${fmtVisibleCop(ignMonto)})`
+          ? `${cntGas} gastos (${ignCant} ign.)`
           : `${cntGas} gastos`;
 
       const kpiNeto = document.getElementById('kpiNeto');
       kpiNeto.textContent = fmtVisibleCop(neto);
-      kpiNeto.className = 'kpi-val ' + (neto >= 0 ? 'pos' : 'neg');
-      document.getElementById('kpiNetoSub').textContent = etiquetaPeriodo;
+      kpiNeto.className = 'kpi-val hero ' + (neto >= 0 ? 'pos' : 'neg');
+      document.getElementById('kpiNetoPeriodoTag').textContent = etiquetaPeriodo;
+      document.getElementById('kpiNetoSub').textContent =
+        neto >= 0 ? 'Saldo positivo del período' : 'Déficit del período';
+
+      renderPulseBar(sumIng, sumGas);
 
       document.getElementById('kpiPend').textContent = fmtVisibleCop(sumPend);
       document.getElementById('kpiPendSub').textContent =
         `${pendientes.length} ${pendientes.length === 1 ? 'ítem pendiente' : 'ítems pendientes'}`;
-      document.getElementById('navPendBadge').textContent = pendientes.length;
+
+      const badge = document.getElementById('navPendBadge');
+      badge.textContent = pendientes.length;
+      badge.classList.toggle('zero', pendientes.length === 0);
 
       renderBreakdown({
-        ingList,
-        gasList,
-        varList,
-        fijosSum,
-        fijosCnt,
-        varSum,
-        varCnt,
-        ignCant,
-        ignMonto,
-        regCant,
-        regMonto,
-        sumIng,
-        sumGas,
-        exclReg,
-        exclIgn,
-        etiquetaPeriodo
+        ingList, gasList, varList,
+        fijosSum, fijosCnt, varSum, varCnt,
+        ignCant, ignMonto, regCant, regMonto,
+        sumIng, sumGas, exclReg, exclIgn, etiquetaPeriodo
       });
       renderRecentBanner();
-      renderPendientes();
-      renderHistorial();
+      if (activeTab === 'pendientes') renderPendientes();
+      if (activeTab === 'historial') renderHistorial();
+    }
+
+    function buildBankCardHtml(m, { isExpanded = false, alwaysShowStatusPill = false } = {}) {
+      const safeId = escapeHtml(m.id);
+      const ign = esGastoIgnorado(m);
+      const esIngreso = String(m.tipo || '').trim() === 'Ingreso';
+      const estadoActual = normalizarEstado(m.estado);
+      const esPend = estadoActual === 'Pendiente';
+      const esConc = estadoActual === 'Conciliado';
+
+      let badgeEstado = '';
+      if (esPend) {
+        badgeEstado = '<span class="pill pill-pend">Pendiente</span>';
+      } else if (esConc) {
+        badgeEstado = '<span class="pill pill-conc">Conciliado</span>';
+      } else if (alwaysShowStatusPill) {
+        badgeEstado = '<span class="pill pill-ok">Realizado</span>';
+      }
+
+      const badgeIgn = ign ? '<span class="pill pill-muted">Ignorado</span>' : '';
+      const catTxt = String(m.categoria || 'Sin categoría').trim();
+      const etqTxt = !esIngreso ? String(m.etiqueta || '').trim() : '';
+      const subtitulo = `${m.fecha || ''} · ${catTxt}${etqTxt ? ' - ' + etqTxt : ''}`;
+
+      const nextEstado = esPend ? 'Realizado' : 'Pendiente';
+      const statusBtnLabel = esPend ? '✓ Realizado' : 'Marcar pendiente';
+      const statusBtnClass = esPend ? 'btn-soft-green' : '';
+
+      return `
+        <article class="bank-card${isExpanded ? ' expanded' : ''}" data-card-id="${safeId}">
+          <div class="bank-card-main" data-toggle-card="${safeId}" role="button" tabindex="0" aria-expanded="${isExpanded ? 'true' : 'false'}">
+            <span class="bank-accent ${esIngreso ? 'ing' : 'gas'}" aria-hidden="true"></span>
+            <div class="item-main">
+              <div class="item-title-row">
+                <span class="item-title">${escapeHtml(m.descripcion || 'Sin descripción')}</span>
+                ${badgeEstado}
+                ${badgeIgn}
+              </div>
+              <div class="item-meta">${escapeHtml(subtitulo)}</div>
+            </div>
+            <div class="bank-right">
+              <span class="${esIngreso ? 'amount-pos' : 'amount-neg'}">
+                ${esIngreso ? '+' : '-'}${fmtCop(m.valor)}
+              </span>
+            </div>
+          </div>
+          <div class="bank-drawer">
+            <div class="bank-drawer-inner">
+              <div class="bank-actions">
+                <button type="button" class="btn btn-compact btn-status ${statusBtnClass}" data-action="status" data-id="${safeId}" data-next="${nextEstado}">
+                  ${statusBtnLabel}
+                </button>
+                <button type="button" class="btn btn-compact" data-action="edit" data-id="${safeId}">
+                  Editar
+                </button>
+                <button type="button" class="btn btn-compact btn-danger" data-action="delete" data-id="${safeId}">
+                  Eliminar
+                </button>
+              </div>
+            </div>
+          </div>
+        </article>
+      `;
     }
 
     function renderPendientes() {
@@ -2929,46 +3091,12 @@
       }
 
       cont.innerHTML = pend
-        .map((m) => {
-          const safeId = escapeHtml(m.id);
-          const ign = esGastoIgnorado(m);
-          const esIngreso = String(m.tipo || '').trim() === 'Ingreso';
-          const catTxt = String(m.categoria || 'Sin categoría').trim();
-          const etqTxt = !esIngreso ? String(m.etiqueta || '').trim() : '';
-          const subtitulo = `${m.fecha || ''} · ${catTxt}${etqTxt ? ' - ' + etqTxt : ''}`;
-          const badgeIgn = ign ? '<span class="pill pill-muted">Ignorado</span>' : '';
-
-          return `
-            <article class="hist-item">
-              <div class="hist-item-top">
-                <div class="item-main">
-                  <div class="item-title-row">
-                    <span class="item-title">${escapeHtml(m.descripcion || 'Sin descripción')}</span>
-                    <span class="pill pill-pend">Pendiente</span>
-                    ${badgeIgn}
-                  </div>
-                  <div class="item-meta">${escapeHtml(subtitulo)}</div>
-                </div>
-                <span class="${esIngreso ? 'amount-pos' : 'amount-neg'}">
-                  ${esIngreso ? '+' : '-'}${fmtCop(m.valor)}
-                </span>
-              </div>
-              <div class="hist-item-bottom">
-                <div class="hist-actions">
-                  <button type="button" class="btn btn-compact btn-status btn-soft-green" data-action="status" data-id="${safeId}" data-next="Realizado">
-                    ✓ Marcar realizado
-                  </button>
-                  <button type="button" class="btn btn-compact" data-action="edit" data-id="${safeId}">
-                    Editar
-                  </button>
-                  <button type="button" class="btn btn-compact btn-danger" data-action="delete" data-id="${safeId}">
-                    Eliminar
-                  </button>
-                </div>
-              </div>
-            </article>
-          `;
-        })
+        .map((m) =>
+          buildBankCardHtml(m, {
+            isExpanded: String(expandedPendId) === String(m.id) || pend.length <= 3,
+            alwaysShowStatusPill: true
+          })
+        )
         .join('');
     }
 
@@ -3004,7 +3132,7 @@
       const visibles = ordenados.slice(0, limiteHistorial);
       document.getElementById('histCountLabel').textContent =
         list.length > visibles.length
-          ? `Mostrando ${visibles.length} de ${list.length} registros`
+          ? `Mostrando ${visibles.length} de ${list.length}`
           : `${list.length} ${list.length === 1 ? 'registro' : 'registros'}`;
 
       const moreWrap = document.getElementById('histMoreWrap');
@@ -3034,55 +3162,12 @@
       }
 
       cont.innerHTML = visibles
-        .map((m) => {
-          const ign = esGastoIgnorado(m);
-          const esIngreso = String(m.tipo || '').trim() === 'Ingreso';
-          const estadoActual = normalizarEstado(m.estado);
-          const esPend = estadoActual === 'Pendiente';
-          const esConc = estadoActual === 'Conciliado';
-          const badgeEstadoClass = esPend ? 'pill-pend' : esConc ? 'pill-conc' : 'pill-ok';
-          const badgeEstado = `<span class="pill ${badgeEstadoClass}">${escapeHtml(estadoActual)}</span>`;
-          const badgeIgn = ign ? '<span class="pill pill-muted">Ignorado</span>' : '';
-          const safeId = escapeHtml(m.id);
-          const nextEstado = esPend ? 'Realizado' : 'Pendiente';
-          const statusBtnLabel = esPend ? '✓ Realizado' : 'Marcar pendiente';
-          const statusBtnClass = esPend ? 'btn-soft-green' : '';
-
-          const catTxt = String(m.categoria || 'Sin categoría').trim();
-          const etqTxt = !esIngreso ? String(m.etiqueta || '').trim() : '';
-          const subtitulo = `${m.fecha || ''} · ${catTxt}${etqTxt ? ' - ' + etqTxt : ''}`;
-
-          return `
-            <article class="hist-item">
-              <div class="hist-item-top">
-                <div class="item-main">
-                  <div class="item-title-row">
-                    <span class="item-title">${escapeHtml(m.descripcion || 'Sin descripción')}</span>
-                    ${badgeEstado}
-                    ${badgeIgn}
-                  </div>
-                  <div class="item-meta">${escapeHtml(subtitulo)}</div>
-                </div>
-                <span class="${esIngreso ? 'amount-pos' : 'amount-neg'}">
-                  ${esIngreso ? '+' : '-'}${fmtCop(m.valor)}
-                </span>
-              </div>
-              <div class="hist-item-bottom">
-                <div class="hist-actions">
-                  <button type="button" class="btn btn-compact btn-status ${statusBtnClass}" data-action="status" data-id="${safeId}" data-next="${nextEstado}" title="Cambiar estado a ${nextEstado}">
-                    ${statusBtnLabel}
-                  </button>
-                  <button type="button" class="btn btn-compact" data-action="edit" data-id="${safeId}">
-                    Editar
-                  </button>
-                  <button type="button" class="btn btn-compact btn-danger" data-action="delete" data-id="${safeId}">
-                    Eliminar
-                  </button>
-                </div>
-              </div>
-            </article>
-          `;
-        })
+        .map((m) =>
+          buildBankCardHtml(m, {
+            isExpanded: String(expandedHistId) === String(m.id),
+            alwaysShowStatusPill: false
+          })
+        )
         .join('');
     }
 
@@ -3125,6 +3210,7 @@
       document.getElementById('modalEditar').classList.remove('open');
     }
 
+    // Guardado optimista: Editar
     async function guardarEdicion() {
       const id = document.getElementById('editId').value;
       const tipo = document.getElementById('editTipo').value;
@@ -3148,25 +3234,32 @@
       if (!editado.fecha) return showToast('Selecciona una fecha válida.', true);
       if (!editado.valor || editado.valor <= 0) return showToast('Ingresa un valor mayor a $0.', true);
 
-      const btn = document.getElementById('btnGuardarEdicion');
-      btn.disabled = true;
-      btn.textContent = 'Guardando...';
+      const prevMov = movimientos.find((m) => String(m.id) === String(id));
+      const prevCopy = prevMov ? Object.assign({}, prevMov) : null;
+
+      // Actualización optimista instantánea
+      haptic(10);
+      syncRequestSeq++;
+      movimientos = movimientos.map((m) =>
+        String(m.id) === String(id) ? Object.assign({}, m, editado) : m
+      );
+      guardarCacheLocal();
+      cerrarModalEditar();
+      renderAll();
+      showToast('Movimiento actualizado');
+      setConnectionDot('syncing', 'Sincronizando cambio...');
 
       try {
-        syncRequestSeq++;
         await apiPost({ action: 'edit', movimiento: editado });
-        movimientos = movimientos.map((m) =>
-          String(m.id) === String(id) ? Object.assign({}, m, editado) : m
-        );
-        guardarCacheLocal();
-        cerrarModalEditar();
-        renderAll();
-        showToast('Movimiento actualizado');
+        setConnectionDot('ok', 'Conectado a Finanzas_SMR');
       } catch (err) {
-        showToast('Error al editar: ' + err.message, true);
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'Guardar cambios';
+        if (prevCopy) {
+          movimientos = movimientos.map((m) => (String(m.id) === String(id) ? prevCopy : m));
+          guardarCacheLocal();
+          renderAll();
+        }
+        setConnectionDot('err', 'Error al sincronizar');
+        showToast('Error al editar (cambio revertido): ' + err.message, true);
       }
     }
 
@@ -3184,58 +3277,86 @@
       document.getElementById('modalEliminar').classList.remove('open');
     }
 
+    // Guardado optimista: Eliminar
     async function confirmarEliminar() {
       if (!pendienteEliminarId) return;
       const id = pendienteEliminarId;
-      const btn = document.getElementById('btnConfirmarEliminar');
-      btn.disabled = true;
-      btn.textContent = 'Eliminando...';
+      const prevIndex = movimientos.findIndex((x) => String(x.id) === String(id));
+      const prevItem = prevIndex >= 0 ? Object.assign({}, movimientos[prevIndex]) : null;
+      const wasLast = String(ultimoRegistradoId) === String(id);
+
+      // Actualización optimista instantánea
+      haptic(10);
+      syncRequestSeq++;
+      movimientos = movimientos.filter((x) => String(x.id) !== String(id));
+      if (wasLast) ultimoRegistradoId = null;
+      if (String(expandedHistId) === String(id)) expandedHistId = null;
+      if (String(expandedPendId) === String(id)) expandedPendId = null;
+      guardarCacheLocal();
+      cerrarModalEliminar();
+      renderAll();
+      showToast('Movimiento eliminado');
+      setConnectionDot('syncing', 'Sincronizando eliminación...');
 
       try {
-        syncRequestSeq++;
         await apiPost({ action: 'delete', id });
-        movimientos = movimientos.filter((x) => String(x.id) !== String(id));
-        if (String(ultimoRegistradoId) === String(id)) ultimoRegistradoId = null;
-        guardarCacheLocal();
-        cerrarModalEliminar();
-        renderAll();
-        showToast('Movimiento eliminado');
+        setConnectionDot('ok', 'Conectado a Finanzas_SMR');
       } catch (err) {
-        showToast('Error al eliminar: ' + err.message, true);
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'Sí, eliminar';
+        if (prevItem) {
+          const restored = movimientos.slice();
+          restored.splice(Math.min(prevIndex, restored.length), 0, prevItem);
+          movimientos = restored;
+          if (wasLast) ultimoRegistradoId = id;
+          guardarCacheLocal();
+          renderAll();
+        }
+        setConnectionDot('err', 'Error al eliminar');
+        showToast('Error al eliminar (cambio revertido): ' + err.message, true);
       }
     }
 
-    async function cambiarEstadoMovimiento(id, nuevoEstado, triggerBtn = null) {
+    // Guardado optimista: Cambiar estado (toggleStatus)
+    async function cambiarEstadoMovimiento(id, nuevoEstado) {
       const objetivo = normalizarEstado(nuevoEstado);
-      const prevText = triggerBtn ? triggerBtn.textContent : '';
-      if (triggerBtn) {
-        triggerBtn.disabled = true;
-        triggerBtn.textContent = 'Actualizando...';
-      }
+      const target = movimientos.find((m) => String(m.id) === String(id));
+      const prevEstado = target ? target.estado : null;
+
+      haptic(10);
+      syncRequestSeq++;
+      movimientos = movimientos.map((m) =>
+        String(m.id) === String(id) ? Object.assign({}, m, { estado: objetivo }) : m
+      );
+      guardarCacheLocal();
+      renderAll();
+      showToast(`Estado: ${objetivo}`);
+      setConnectionDot('syncing', 'Sincronizando estado...');
 
       try {
-        syncRequestSeq++;
         const resp = await apiPost({ action: 'toggleStatus', id, estado: objetivo });
         const estadoFinal = normalizarEstado((resp && resp.estado) || objetivo);
-        movimientos = movimientos.map((m) =>
-          String(m.id) === String(id) ? Object.assign({}, m, { estado: estadoFinal }) : m
-        );
-        guardarCacheLocal();
-        renderAll();
-        showToast(`Estado actualizado a ${estadoFinal}`);
+        if (estadoFinal !== objetivo) {
+          movimientos = movimientos.map((m) =>
+            String(m.id) === String(id) ? Object.assign({}, m, { estado: estadoFinal }) : m
+          );
+          guardarCacheLocal();
+          renderAll();
+        }
+        setConnectionDot('ok', 'Conectado a Finanzas_SMR');
         cargarDatos({ silent: true });
       } catch (err) {
-        if (triggerBtn) {
-          triggerBtn.disabled = false;
-          triggerBtn.textContent = prevText;
+        if (prevEstado !== null) {
+          movimientos = movimientos.map((m) =>
+            String(m.id) === String(id) ? Object.assign({}, m, { estado: prevEstado }) : m
+          );
+          guardarCacheLocal();
+          renderAll();
         }
-        showToast('Error al cambiar estado: ' + err.message, true);
+        setConnectionDot('err', 'Error al cambiar estado');
+        showToast('Error al cambiar estado (revertido): ' + err.message, true);
       }
     }
 
+    // Guardado optimista: Agregar movimiento
     async function guardarMovimiento() {
       const fecha = document.getElementById('inpFecha').value;
       const categoria = document.getElementById('selCategoria').value;
@@ -3254,11 +3375,10 @@
       if (!fecha) return showToast('Selecciona una fecha.', true);
       if (!montoActual || montoActual <= 0) return showToast('Ingresa un monto mayor a $0.', true);
 
-      const btn = document.getElementById('btnGuardar');
-      btn.disabled = true;
-      btn.textContent = 'Guardando...';
+      haptic(12);
 
-      const mov = {
+      const tempId = 'TMP-' + Date.now();
+      const payloadMov = {
         fecha,
         tipo: tipoActual,
         categoria,
@@ -3268,33 +3388,50 @@
         estado,
         etiqueta
       };
+      const optimisticMov = Object.assign({ id: tempId }, payloadMov);
+
+      // Actualización optimista inmediata sin bloquear la interfaz
+      syncRequestSeq++;
+      movimientos.push(optimisticMov);
+      ultimoRegistradoId = tempId;
+      guardarCacheLocal();
+
+      montoActual = 0;
+      updateCalc();
+      document.getElementById('inpDesc').value = '';
+      document.getElementById('chkIgnorarGasto').checked = false;
+      aplicarCheckboxIgnorar();
+      actualizarSelectAnios();
+      poblarSugerencias();
+      renderAll();
+      showToast(
+        ignorarEnBalance
+          ? 'Gasto guardado como ignorado'
+          : 'Movimiento guardado'
+      );
+      setConnectionDot('syncing', 'Guardando en Finanzas_SMR...');
 
       try {
-        syncRequestSeq++;
-        const resp = await apiPost({ action: 'add', movimiento: mov });
-        mov.id = resp && resp.id ? resp.id : 'MOV-' + Date.now();
-        ultimoRegistradoId = mov.id;
-        movimientos.push(mov);
-        guardarCacheLocal();
-
-        montoActual = 0;
-        updateCalc();
-        document.getElementById('inpDesc').value = '';
-        document.getElementById('chkIgnorarGasto').checked = false;
-        aplicarCheckboxIgnorar();
-        actualizarSelectAnios();
-        poblarSugerencias();
-        renderAll();
-        showToast(
-          ignorarEnBalance
-            ? 'Gasto guardado como ignorado en balance'
-            : 'Movimiento guardado'
+        const resp = await apiPost({ action: 'add', movimiento: payloadMov });
+        const realId = resp && resp.id ? resp.id : 'MOV-' + Date.now();
+        movimientos = movimientos.map((m) =>
+          String(m.id) === tempId ? Object.assign({}, m, { id: realId }) : m
         );
+        if (String(ultimoRegistradoId) === tempId) {
+          ultimoRegistradoId = realId;
+        }
+        guardarCacheLocal();
+        renderRecentBanner();
+        if (activeTab === 'pendientes') renderPendientes();
+        if (activeTab === 'historial') renderHistorial();
+        setConnectionDot('ok', 'Conectado a Finanzas_SMR');
       } catch (err) {
-        showToast('Error al guardar: ' + err.message, true);
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'Guardar';
+        movimientos = movimientos.filter((m) => String(m.id) !== tempId);
+        if (String(ultimoRegistradoId) === tempId) ultimoRegistradoId = null;
+        guardarCacheLocal();
+        renderAll();
+        setConnectionDot('err', 'Error al guardar');
+        showToast('No se pudo guardar (revertido): ' + err.message, true);
       }
     }
 
@@ -3303,10 +3440,10 @@
       const reqSeq = ++syncRequestSeq;
       const refreshBtn = document.getElementById('btnRefresh');
 
+      setConnectionDot('syncing', 'Sincronizando con Finanzas_SMR...');
       if (!silent) {
         refreshBtn.classList.add('btn-icon-spin');
         refreshBtn.disabled = true;
-        setStatus('Sincronizando...', 'ok');
       }
 
       try {
@@ -3315,30 +3452,35 @@
         movimientos = data;
         guardarCacheLocal();
         hideNotice();
-        setStatus('● Conectado', 'ok');
+        setConnectionDot('ok', `Conectado · ${data.length} movimientos`);
         actualizarSelectAnios();
         poblarSugerencias();
         renderAll();
       } catch (err) {
-        if (silent || reqSeq !== syncRequestSeq) return;
+        if (reqSeq !== syncRequestSeq) return;
+        if (silent && movimientos.length > 0) {
+          setConnectionDot('warn', 'Usando caché local');
+          return;
+        }
+
         const cached = leerCacheLocal();
-        if (cached && cached.length) {
+        if (cached && cached.length && !movimientos.length) {
           movimientos = cached;
           actualizarSelectAnios();
           poblarSugerencias();
           renderAll();
-        } else {
+        } else if (!movimientos.length) {
           renderAll();
         }
 
         if (err && err.code === 'HTML_RESPONSE') {
-          setStatus('GET sin JSON', 'warn');
+          setConnectionDot('warn', 'GET sin JSON');
           showNotice(
-            '<strong>Lectura GET pendiente en Apps Script:</strong> El endpoint devolvió HTML en lugar de JSON para <code>?action=list</code>. Las operaciones POST (agregar, editar, eliminar y cambiar estado) ya están conectadas; habilita <code>if (e &amp;&amp; e.parameter &amp;&amp; e.parameter.action === "list")</code> en <code>doGet(e)</code> para sincronizar el historial.'
+            '<strong>Lectura GET pendiente en Apps Script:</strong> El endpoint devolvió HTML en lugar de JSON para <code>?action=list</code>.'
           );
         } else {
-          setStatus(cached ? 'Modo caché' : 'Error de conexión', cached ? 'warn' : 'err');
-          showToast('No se pudo sincronizar: ' + err.message, true);
+          setConnectionDot(movimientos.length ? 'warn' : 'err', movimientos.length ? 'Modo caché' : 'Error de conexión');
+          if (!silent) showToast('No se pudo sincronizar: ' + err.message, true);
         }
       } finally {
         if (!silent) {
@@ -3348,21 +3490,59 @@
       }
     }
 
-    function bindListDelegation(containerId) {
-      document.getElementById(containerId).addEventListener('click', (e) => {
-        const btn = e.target.closest('button[data-action]');
-        if (!btn || btn.disabled) return;
-        const action = btn.getAttribute('data-action');
-        const id = btn.getAttribute('data-id');
-        if (!id) return;
+    function bindBankListDelegation(containerId, mode) {
+      const container = document.getElementById(containerId);
 
-        if (action === 'edit') {
-          abrirModalEditar(id);
-        } else if (action === 'delete') {
-          abrirModalEliminar(id);
-        } else if (action === 'status') {
-          const next = btn.getAttribute('data-next') || 'Realizado';
-          cambiarEstadoMovimiento(id, next, btn);
+      const handleActionOrToggle = (target) => {
+        const btn = target.closest('button[data-action]');
+        if (btn) {
+          if (btn.disabled) return;
+          const action = btn.getAttribute('data-action');
+          const id = btn.getAttribute('data-id');
+          if (!id) return;
+          if (action === 'edit') {
+            abrirModalEditar(id);
+          } else if (action === 'delete') {
+            abrirModalEliminar(id);
+          } else if (action === 'status') {
+            const next = btn.getAttribute('data-next') || 'Realizado';
+            cambiarEstadoMovimiento(id, next);
+          }
+          return;
+        }
+
+        const toggleMain = target.closest('[data-toggle-card]');
+        if (!toggleMain) return;
+        const cardId = toggleMain.getAttribute('data-toggle-card');
+        const cardEl = toggleMain.closest('.bank-card');
+        if (!cardEl || !cardId) return;
+
+        const isOpen = cardEl.classList.contains('expanded');
+        container.querySelectorAll('.bank-card.expanded').forEach((openCard) => {
+          openCard.classList.remove('expanded');
+          const mainEl = openCard.querySelector('[data-toggle-card]');
+          if (mainEl) mainEl.setAttribute('aria-expanded', 'false');
+        });
+
+        if (!isOpen) {
+          cardEl.classList.add('expanded');
+          toggleMain.setAttribute('aria-expanded', 'true');
+          if (mode === 'hist') expandedHistId = cardId;
+          else expandedPendId = cardId;
+        } else {
+          if (mode === 'hist') expandedHistId = null;
+          else expandedPendId = null;
+        }
+      };
+
+      container.addEventListener('click', (e) => handleActionOrToggle(e.target));
+      container.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          const toggleMain = e.target.closest('[data-toggle-card]');
+          if (toggleMain) {
+            e.preventDefault();
+            handleActionOrToggle(toggleMain);
+          }
         }
       });
     }
@@ -3388,8 +3568,7 @@
       window.addEventListener('beforeinstallprompt', (e) => {
         e.preventDefault();
         deferredInstallPrompt = e;
-        const btnInstalar = document.getElementById('btnInstalar');
-        btnInstalar.style.display = 'inline-flex';
+        document.getElementById('btnInstalar').style.display = 'inline-flex';
       });
 
       document.getElementById('btnInstalar').addEventListener('click', async () => {
@@ -3421,11 +3600,17 @@
       const dd = String(hoy.getDate()).padStart(2, '0');
 
       document.getElementById('inpFecha').value = `${yyyy}-${mm}-${dd}`;
+
+      // 1. Render instantáneo (0 ms) desde caché local si existe
+      const cached = leerCacheLocal();
+      const hasCache = Boolean(cached && cached.length);
+      if (hasCache) {
+        movimientos = cached;
+      }
+
       actualizarSelectAnios();
       document.getElementById('selScope').value = yyyy;
       document.getElementById('selMonth').value = mm;
-
-      // Historial por defecto: año actual, mes actual y Todos
       document.getElementById('selFiltroAnio').value = yyyy;
       document.getElementById('selFiltroMes').value = mm;
       document.getElementById('selFiltroTipo').value = 'ALL';
@@ -3434,22 +3619,41 @@
       setTipo('Ingreso', { syncBreakdown: false });
       updateCalc();
       bindKeypad();
-      bindListDelegation('listaPendientes');
-      bindListDelegation('listaHistorial');
+      bindBankListDelegation('listaPendientes', 'pend');
+      bindBankListDelegation('listaHistorial', 'hist');
       registerServiceWorker();
 
+      if (hasCache) {
+        poblarSugerencias();
+        renderAll();
+      }
+
+      // Header actions
       document.getElementById('btnTogglePrivacy').addEventListener('click', togglePrivacidad);
       document.getElementById('btnToggleTheme').addEventListener('click', toggleTema);
-
-      document.getElementById('btnTipoIngreso').addEventListener('click', () => setTipo('Ingreso'));
-      document.getElementById('btnTipoGasto').addEventListener('click', () => setTipo('Gasto'));
-      document.getElementById('chkIgnorarGasto').addEventListener('change', aplicarCheckboxIgnorar);
-      document.getElementById('selEtiqueta').addEventListener('change', sincronizarCheckboxDesdeEtiqueta);
-
-      document.getElementById('btnGuardar').addEventListener('click', guardarMovimiento);
-      document.getElementById('btnRefresh').addEventListener('click', () => cargarDatos());
+      document.getElementById('btnRefresh').addEventListener('click', () => cargarDatos({ silent: false }));
       document.getElementById('btnCerrarNotice').addEventListener('click', hideNotice);
 
+      // Registrar actions
+      document.getElementById('btnTipoIngreso').addEventListener('click', () => setTipo('Ingreso'));
+      document.getElementById('btnTipoGasto').addEventListener('click', () => setTipo('Gasto'));
+      document.getElementById('selCategoria').addEventListener('change', renderQuickCategories);
+      document.getElementById('quickCats').addEventListener('click', (e) => {
+        const chip = e.target.closest('button[data-qcat]');
+        if (!chip) return;
+        haptic(10);
+        const cat = chip.getAttribute('data-qcat');
+        const selCat = document.getElementById('selCategoria');
+        if (Array.from(selCat.options).some((o) => o.value === cat)) {
+          selCat.value = cat;
+          renderQuickCategories();
+        }
+      });
+      document.getElementById('chkIgnorarGasto').addEventListener('change', aplicarCheckboxIgnorar);
+      document.getElementById('selEtiqueta').addEventListener('change', sincronizarCheckboxDesdeEtiqueta);
+      document.getElementById('btnGuardar').addEventListener('click', guardarMovimiento);
+
+      // Resumen filters & exclusions
       document.getElementById('chkExcludeReg').addEventListener('change', renderAll);
       document.getElementById('chkExcludeIgnored').addEventListener('change', renderAll);
 
@@ -3460,12 +3664,7 @@
       document.getElementById('selScope').addEventListener('change', onPeriodoChange);
       document.getElementById('selMonth').addEventListener('change', onPeriodoChange);
 
-      // Desglose dinámico plegable (Ingresos / Gastos / Variables)
-      const expandirDesglose = () => {
-        const det = document.getElementById('breakdownDetails');
-        det.open = true;
-      };
-
+      // Desglose tabs
       document.getElementById('btabIngresos').addEventListener('click', () => setBreakdownMode('ingresos'));
       document.getElementById('btabGastos').addEventListener('click', () => setBreakdownMode('gastos'));
       document.getElementById('btabVariables').addEventListener('click', () => setBreakdownMode('variables'));
@@ -3479,22 +3678,26 @@
       });
 
       document.getElementById('btnVerEnHistorial').addEventListener('click', () => {
-        if (breakdownMode === 'ingresos') {
-          abrirEnHistorial({ tipo: 'Ingreso', query: '' });
-        } else {
-          abrirEnHistorial({ tipo: 'Gasto', query: '' });
-        }
+        abrirEnHistorial({ tipo: breakdownMode === 'ingresos' ? 'Ingreso' : 'Gasto', query: '' });
       });
 
       document.getElementById('btnVerVariablesHistorial').addEventListener('click', () => {
         abrirEnHistorial({ tipo: 'Gasto', query: 'Variados' });
       });
 
+      // Historial search (150ms debounce) & filters
+      document.getElementById('inpBuscar').addEventListener('input', () => {
+        clearTimeout(searchDebounceTimer);
+        searchDebounceTimer = setTimeout(() => {
+          limiteHistorial = 120;
+          renderHistorial();
+        }, 150);
+      });
+
       const resetAndRenderHist = () => {
         limiteHistorial = 120;
         renderHistorial();
       };
-      document.getElementById('inpBuscar').addEventListener('input', resetAndRenderHist);
       document.getElementById('selFiltroAnio').addEventListener('change', resetAndRenderHist);
       document.getElementById('selFiltroMes').addEventListener('change', resetAndRenderHist);
       document.getElementById('selFiltroTipo').addEventListener('change', resetAndRenderHist);
@@ -3540,11 +3743,12 @@
         renderRecentBanner();
       });
 
-      // Navegación inferior + KPI cards clicables
-      document.getElementById('tabRegistrar').addEventListener('click', () => switchTab('registrar'));
-      document.getElementById('tabPendientes').addEventListener('click', () => switchTab('pendientes'));
-      document.getElementById('tabHistorial').addEventListener('click', () => switchTab('historial'));
+      // Navegación inferior de 4 pestañas
+      document.querySelectorAll('.nav-btn[data-tab]').forEach((btn) => {
+        btn.addEventListener('click', () => switchTab(btn.getAttribute('data-tab')));
+      });
 
+      // KPI cards clicables en Resumen
       const bindCardAction = (elId, fn) => {
         const el = document.getElementById(elId);
         el.addEventListener('click', fn);
@@ -3557,16 +3761,17 @@
       };
 
       bindCardAction('kpiIngCard', () => {
-        expandirDesglose();
+        document.getElementById('breakdownDetails').open = true;
         setBreakdownMode('ingresos');
       });
       bindCardAction('kpiGasCard', () => {
-        expandirDesglose();
+        document.getElementById('breakdownDetails').open = true;
         setBreakdownMode('gastos');
       });
       bindCardAction('kpiPendCard', () => switchTab('pendientes'));
 
-      cargarDatos();
+      // 2. Sincronización en segundo plano con Apps Script
+      cargarDatos({ silent: hasCache });
     });
   </script>
 </body>
