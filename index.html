@@ -1472,8 +1472,33 @@
       display: flex;
       flex-direction: column;
       align-items: flex-end;
-      gap: 2px;
+      gap: 4px;
       flex-shrink: 0;
+    }
+
+    .btn-quick-confirm {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--green-border);
+      background: var(--green-soft);
+      color: var(--green-bright);
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1.2;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.1s ease, opacity 0.12s ease, background-color 0.14s ease;
+    }
+
+    .btn-quick-confirm:hover {
+      background: rgba(34, 197, 94, 0.22);
+    }
+
+    .btn-quick-confirm:active {
+      transform: scale(0.95);
     }
 
     /* Smooth Expandable Action Drawer */
@@ -2360,6 +2385,27 @@
     let ocultarValores = false;
     let breakdownMode = 'ingresos';
     let searchDebounceTimer = null;
+    let estadoEditadoManualmente = false;
+
+    function obtenerFechaHoyLocal() {
+      const now = new Date();
+      const y = String(now.getFullYear());
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function sincronizarEstadoPorFecha() {
+      if (estadoEditadoManualmente) return;
+      const fecha = String(document.getElementById('inpFecha').value || '').slice(0, 10);
+      if (!fecha) return;
+      const selEstado = document.getElementById('selEstado');
+      const esperado = fecha > obtenerFechaHoyLocal() ? 'Pendiente' : 'Realizado';
+      if (selEstado.value !== esperado) {
+        selEstado.value = esperado;
+        flashAutofill(selEstado);
+      }
+    }
 
     function haptic(ms = 10) {
       try {
@@ -3294,11 +3340,15 @@
       for (let i = 0; i < movimientos.length; i++) {
         const m = movimientos[i];
         const val = Number(m.valor) || 0;
+        const estadoMov = normalizarEstado(m.estado);
 
-        if (esPendiente(m)) {
+        if (estadoMov === 'Pendiente') {
           pendCount++;
           sumPend += val;
+          continue;
         }
+
+        if (estadoMov !== 'Realizado') continue;
 
         const f = String(m.fecha || '');
         if (scopePrefix && !f.startsWith(scopePrefix)) continue;
@@ -3391,7 +3441,7 @@
       }
     }
 
-    function buildBankCardHtml(m, { isExpanded = false, alwaysShowStatusPill = false } = {}) {
+    function buildBankCardHtml(m, { isExpanded = false, alwaysShowStatusPill = false, showQuickConfirm = false } = {}) {
       const safeId = escapeHtml(m.id);
       const ign = esGastoIgnorado(m);
       const esIngreso = String(m.tipo || '').trim() === 'Ingreso';
@@ -3417,6 +3467,16 @@
       const statusBtnLabel = esPend ? '✓ Realizado' : 'Marcar pendiente';
       const statusBtnClass = esPend ? 'btn-soft-green' : '';
 
+      const quickConfirmHtml =
+        showQuickConfirm && esPend
+          ? `<button type="button" class="btn-quick-confirm" data-action="status" data-id="${safeId}" data-next="Realizado" aria-label="Confirmar movimiento como realizado">Confirmar</button>`
+          : '';
+
+      const drawerStatusBtnHtml =
+        showQuickConfirm && esPend
+          ? ''
+          : `<button type="button" class="btn btn-compact btn-status ${statusBtnClass}" data-action="status" data-id="${safeId}" data-next="${nextEstado}">${statusBtnLabel}</button>`;
+
       return `
         <article class="bank-card${isExpanded ? ' expanded' : ''}" data-card-id="${safeId}">
           <div class="bank-card-main" data-toggle-card="${safeId}" role="button" tabindex="0" aria-expanded="${isExpanded ? 'true' : 'false'}">
@@ -3433,14 +3493,13 @@
               <span class="${esIngreso ? 'amount-pos' : 'amount-neg'}">
                 ${esIngreso ? '+' : '-'}${fmtCop(m.valor)}
               </span>
+              ${quickConfirmHtml}
             </div>
           </div>
           <div class="bank-drawer">
             <div class="bank-drawer-inner">
               <div class="bank-actions">
-                <button type="button" class="btn btn-compact btn-status ${statusBtnClass}" data-action="status" data-id="${safeId}" data-next="${nextEstado}">
-                  ${statusBtnLabel}
-                </button>
+                ${drawerStatusBtnHtml}
                 <button type="button" class="btn btn-compact" data-action="edit" data-id="${safeId}">
                   Editar
                 </button>
@@ -3455,7 +3514,9 @@
     }
 
     function renderPendientes() {
-      const pend = movimientos.filter(esPendiente);
+      const pend = movimientos
+        .filter(esPendiente)
+        .sort((a, b) => String(a.fecha || '').localeCompare(String(b.fecha || '')));
       const total = pend.reduce((acc, m) => acc + (Number(m.valor) || 0), 0);
       document.getElementById('pendSummaryLabel').textContent =
         `${pend.length} ${pend.length === 1 ? 'pendiente' : 'pendientes'} · ${fmtVisibleCop(total)}`;
@@ -3469,8 +3530,9 @@
       cont.innerHTML = pend
         .map((m) =>
           buildBankCardHtml(m, {
-            isExpanded: String(expandedPendId) === String(m.id) || pend.length <= 3,
-            alwaysShowStatusPill: true
+            isExpanded: String(expandedPendId) === String(m.id),
+            alwaysShowStatusPill: false,
+            showQuickConfirm: true
           })
         )
         .join('');
@@ -3706,9 +3768,16 @@
       movimientos = movimientos.map((m) =>
         String(m.id) === String(id) ? Object.assign({}, m, { estado: objetivo }) : m
       );
+      if (objetivo !== 'Pendiente' && String(expandedPendId) === String(id)) {
+        expandedPendId = null;
+      }
       guardarCacheLocal();
       renderAll();
-      showToast(`Estado: ${objetivo}`);
+      showToast(
+        objetivo === 'Realizado'
+          ? 'Movimiento confirmado como Realizado'
+          : `Estado: ${objetivo}`
+      );
       setConnectionDot('syncing', 'Sincronizando estado...');
 
       try {
@@ -3783,13 +3852,17 @@
       closeAutocomplete();
       document.getElementById('chkIgnorarGasto').checked = false;
       aplicarCheckboxIgnorar();
+      estadoEditadoManualmente = false;
+      sincronizarEstadoPorFecha();
       actualizarSelectAnios();
       reconstruirIndicesAutocompletado();
       renderAll();
       showToast(
         ignorarEnBalance
           ? 'Gasto guardado como ignorado'
-          : 'Movimiento guardado'
+          : estado === 'Pendiente'
+            ? 'Guardado en Pendientes'
+            : 'Movimiento guardado'
       );
       setConnectionDot('syncing', 'Guardando en Finanzas_SMR...');
 
@@ -3920,6 +3993,7 @@
 
       container.addEventListener('click', (e) => handleActionOrToggle(e.target));
       container.addEventListener('keydown', (e) => {
+        if (e.target.closest('button[data-action]')) return;
         if (e.key === 'Enter' || e.key === ' ') {
           const toggleMain = e.target.closest('[data-toggle-card]');
           if (toggleMain) {
@@ -4078,6 +4152,11 @@
       });
       document.getElementById('chkIgnorarGasto').addEventListener('change', aplicarCheckboxIgnorar);
       document.getElementById('selEtiqueta').addEventListener('change', sincronizarCheckboxDesdeEtiqueta);
+      document.getElementById('inpFecha').addEventListener('change', sincronizarEstadoPorFecha);
+      document.getElementById('inpFecha').addEventListener('input', sincronizarEstadoPorFecha);
+      document.getElementById('selEstado').addEventListener('change', () => {
+        estadoEditadoManualmente = true;
+      });
       document.getElementById('btnGuardar').addEventListener('click', guardarMovimiento);
 
       // Resumen filters & exclusions
