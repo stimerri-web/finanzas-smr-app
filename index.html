@@ -1,0 +1,2392 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Finanzas SMR</title>
+  <meta name="description" content="Finanzas SMR — Control financiero personal de ingresos, gastos, pendientes y balance neto." />
+  <meta name="theme-color" content="#0b0f0d" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Finanzas SMR" />
+
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg: #0b0f0d;
+      --surface: #111814;
+      --surface-2: #17211c;
+      --surface-3: #1d2b24;
+      --border: rgba(148, 179, 162, 0.14);
+      --border-strong: rgba(148, 179, 162, 0.26);
+      --text: #eef6f1;
+      --muted: #8da699;
+      --subtle: #647c70;
+
+      --green: #16a34a;
+      --green-bright: #22c55e;
+      --green-soft: rgba(34, 197, 94, 0.13);
+      --green-border: rgba(34, 197, 94, 0.34);
+
+      --red: #ef4444;
+      --red-text: #f87171;
+      --red-soft: rgba(239, 68, 68, 0.13);
+      --red-border: rgba(239, 68, 68, 0.34);
+
+      --amber: #f59e0b;
+      --amber-text: #fbbf24;
+      --amber-soft: rgba(245, 158, 11, 0.13);
+      --amber-border: rgba(245, 158, 11, 0.36);
+
+      --blue-text: #60a5fa;
+      --blue-soft: rgba(59, 130, 246, 0.14);
+
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 9px;
+      --shadow-card: 0 6px 24px rgba(0, 0, 0, 0.28);
+      --shadow-modal: 0 20px 60px rgba(0, 0, 0, 0.65);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      color-scheme: dark;
+      background: var(--bg);
+    }
+
+    body {
+      margin: 0;
+      font-family: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      background-image: radial-gradient(ellipse 85% 42% at 50% -14%, rgba(34, 197, 94, 0.09), transparent 70%);
+      background-attachment: fixed;
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, select, input {
+      font-family: inherit;
+      color: var(--text);
+      touch-action: manipulation;
+    }
+
+    .app {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: calc(14px + env(safe-area-inset-top, 0px)) 14px 16px;
+    }
+
+    /* Topbar */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 13px 15px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .logo {
+      width: 42px;
+      height: 42px;
+      flex-shrink: 0;
+      border-radius: 13px;
+      background: linear-gradient(155deg, rgba(34, 197, 94, 0.2), rgba(22, 163, 74, 0.08));
+      border: 1px solid var(--green-border);
+      color: var(--green-bright);
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      display: grid;
+      place-items: center;
+      font-size: 13px;
+    }
+
+    .brand-info {
+      min-width: 0;
+    }
+
+    .title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .title-row h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--green-soft);
+      color: var(--green-bright);
+      border: 1px solid rgba(34, 197, 94, 0.28);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .badge.warn {
+      background: var(--amber-soft);
+      color: var(--amber-text);
+      border-color: var(--amber-border);
+    }
+
+    .badge.err {
+      background: var(--red-soft);
+      color: var(--red-text);
+      border-color: var(--red-border);
+    }
+
+    .subtitle {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 11px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.1s ease, opacity 0.16s ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--surface-3);
+      border-color: var(--border-strong);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--green);
+      border-color: var(--green-bright);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: #15803d;
+      border-color: var(--green-bright);
+    }
+
+    .btn-soft-green {
+      background: var(--green-soft);
+      border-color: var(--green-border);
+      color: var(--green-bright);
+    }
+
+    .btn-soft-green:hover:not(:disabled) {
+      background: rgba(34, 197, 94, 0.22);
+      border-color: var(--green-bright);
+    }
+
+    .btn-soft-amber {
+      background: var(--amber-soft);
+      border-color: var(--amber-border);
+      color: var(--amber-text);
+    }
+
+    .btn-soft-amber:hover:not(:disabled) {
+      background: rgba(245, 158, 11, 0.22);
+    }
+
+    .btn-danger {
+      background: var(--red-soft);
+      border-color: var(--red-border);
+      color: var(--red-text);
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background: rgba(239, 68, 68, 0.22);
+      border-color: var(--red);
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 12px;
+      border-radius: 9px;
+    }
+
+    .btn-icon-spin svg {
+      animation: spin 0.85s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Banners */
+    .notice-banner {
+      display: none;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--amber-soft);
+      border: 1px solid var(--amber-border);
+      border-radius: 14px;
+      padding: 11px 13px;
+      margin-bottom: 12px;
+      font-size: 12.5px;
+      color: #fde68a;
+    }
+
+    .notice-banner.show {
+      display: flex;
+    }
+
+    .recent-banner {
+      display: none;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: linear-gradient(135deg, rgba(34, 197, 94, 0.12), var(--surface-2));
+      border: 1px solid var(--green-border);
+      border-radius: 14px;
+      padding: 11px 13px;
+      margin-bottom: 12px;
+    }
+
+    /* Controls Card */
+    .controls {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px 15px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .controls-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .scope-box {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .scope-label {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-right: 2px;
+    }
+
+    .scope-selects {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      flex: 1;
+      min-width: 240px;
+    }
+
+    .checks-group {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    .checkbox-label {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .checkbox-label input[type="checkbox"] {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+      margin-top: 1px;
+      border-radius: 6px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface-2);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .checkbox-label input[type="checkbox"]::after {
+      content: "";
+      width: 5px;
+      height: 9px;
+      border: solid #06120b;
+      border-width: 0 2.2px 2.2px 0;
+      transform: rotate(45deg) scale(0);
+      margin-bottom: 2px;
+      transition: transform 0.12s ease;
+    }
+
+    .checkbox-label input[type="checkbox"]:checked {
+      background: var(--green-bright);
+      border-color: var(--green-bright);
+    }
+
+    .checkbox-label input[type="checkbox"]:checked::after {
+      transform: rotate(45deg) scale(1);
+    }
+
+    .ignore-box {
+      background: var(--amber-soft);
+      border: 1px solid var(--amber-border);
+      border-radius: var(--radius-md);
+      padding: 11px 13px;
+    }
+
+    .ignore-box .checkbox-label input[type="checkbox"]:checked {
+      background: var(--amber);
+      border-color: var(--amber);
+    }
+
+    .ignore-hint {
+      font-size: 11.5px;
+      color: #fde68a;
+      opacity: 0.88;
+      margin: 4px 0 0 27px;
+      font-weight: 500;
+    }
+
+    /* Inputs & Selects */
+    select,
+    input[type="text"],
+    input[type="date"],
+    input[type="number"],
+    input[type="search"] {
+      width: 100%;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 12px;
+      font-size: 14px;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.16s ease, background-color 0.16s ease;
+    }
+
+    select:focus,
+    input:focus {
+      border-color: var(--green-bright);
+      background: var(--surface-3);
+    }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      box-shadow: var(--shadow-card);
+      transition: border-color 0.16s ease, transform 0.14s ease;
+    }
+
+    .kpi.clickable {
+      cursor: pointer;
+    }
+
+    .kpi.clickable:hover {
+      border-color: var(--amber-border);
+      transform: translateY(-1px);
+    }
+
+    .kpi-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .tag {
+      font-size: 10.5px;
+      padding: 2px 7px;
+      border-radius: 7px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+    }
+
+    .tag-pos { background: var(--green-soft); color: var(--green-bright); }
+    .tag-neg { background: var(--red-soft); color: var(--red-text); }
+    .tag-net { background: var(--blue-soft); color: var(--blue-text); }
+    .tag-pend { background: var(--amber-soft); color: var(--amber-text); }
+
+    .kpi-val {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+      margin-bottom: 4px;
+      word-break: break-word;
+    }
+
+    .kpi-val.pos { color: var(--green-bright); }
+    .kpi-val.neg { color: var(--red-text); }
+
+    .kpi-sub {
+      font-size: 11.5px;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+
+    /* Panels */
+    .panel {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-card);
+      animation: fadeSlide 0.18s ease-out;
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .panel-header h2 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    /* Form */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 11px;
+      margin-bottom: 14px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .field.full {
+      grid-column: 1 / -1;
+    }
+
+    .field label {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .type-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: var(--bg);
+      padding: 4px;
+      border-radius: 13px;
+      border: 1px solid var(--border);
+    }
+
+    .type-btn {
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .type-btn.active-ing {
+      background: var(--green-soft);
+      border-color: var(--green-border);
+      color: var(--green-bright);
+    }
+
+    .type-btn.active-gas {
+      background: var(--red-soft);
+      border-color: var(--red-border);
+      color: var(--red-text);
+    }
+
+    /* Calculator Keypad */
+    .amount-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+
+    .amount-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11.5px;
+      color: var(--muted);
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .calc-display {
+      font-size: 30px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+      color: var(--green-bright);
+      transition: color 0.15s ease;
+    }
+
+    .calc-display.gasto {
+      color: var(--red-text);
+    }
+
+    .quick-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+      margin-bottom: 8px;
+    }
+
+    .quick-key {
+      padding: 8px 6px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+
+    .quick-key:hover {
+      border-color: var(--green-border);
+      color: var(--text);
+    }
+
+    .quick-key:active {
+      background: var(--green-soft);
+      color: var(--green-bright);
+    }
+
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .key {
+      min-height: 48px;
+      padding: 11px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      font-size: 18px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+      transition: background-color 0.1s ease, border-color 0.12s ease, transform 0.08s ease;
+    }
+
+    .key:hover {
+      background: var(--surface-3);
+      border-color: var(--border-strong);
+    }
+
+    .key:active {
+      background: var(--green-soft);
+      border-color: var(--green-bright);
+      transform: scale(0.97);
+    }
+
+    .key-util {
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    .btn-submit {
+      width: 100%;
+      padding: 13px 16px;
+      font-size: 15px;
+      border-radius: 13px;
+      min-height: 48px;
+    }
+
+    /* Filter Bar in Historial */
+    .filter-bar {
+      display: grid;
+      grid-template-columns: 1.6fr 1fr 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    /* Movement List Items */
+    .list-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .list-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 13px;
+      border-radius: 14px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      transition: border-color 0.15s ease;
+    }
+
+    .list-item:hover {
+      border-color: var(--border-strong);
+    }
+
+    .item-main {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .item-title-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .item-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      overflow-wrap: anywhere;
+    }
+
+    .item-meta {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      font-size: 10.5px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .pill-muted {
+      background: var(--amber-soft);
+      color: var(--amber-text);
+      border: 1px solid rgba(245, 158, 11, 0.25);
+    }
+
+    .pill-pend {
+      background: var(--blue-soft);
+      color: var(--blue-text);
+      border: 1px solid rgba(59, 130, 246, 0.25);
+    }
+
+    .item-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+
+    .item-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .amount-pos {
+      color: var(--green-bright);
+      font-weight: 800;
+      font-size: 15px;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .amount-neg {
+      color: var(--red-text);
+      font-weight: 800;
+      font-size: 15px;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 28px 16px;
+      color: var(--muted);
+      font-size: 13.5px;
+      background: var(--bg);
+      border: 1px dashed var(--border);
+      border-radius: 14px;
+    }
+
+    /* Bottom Navigation Bar */
+    .nav-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(14, 20, 17, 0.92);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+      padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px));
+      z-index: 30;
+    }
+
+    .nav-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 9px;
+    }
+
+    .nav-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: 9px 10px;
+      border-radius: 13px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .nav-btn:hover {
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
+    .nav-btn.active {
+      background: var(--green);
+      border-color: var(--green-bright);
+      color: #ffffff;
+    }
+
+    .nav-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 6px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      background: rgba(245, 158, 11, 0.2);
+      color: var(--amber-text);
+    }
+
+    .nav-btn.active .nav-badge {
+      background: rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 7, 5, 0.78);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 60;
+      overflow-y: auto;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 500px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: var(--shadow-modal);
+      animation: modalIn 0.16s ease-out;
+      margin: auto;
+    }
+
+    @keyframes modalIn {
+      from { opacity: 0; transform: scale(0.96); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: calc(14px + env(safe-area-inset-top, 0px));
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px);
+      background: var(--surface-3);
+      border: 1px solid var(--green-border);
+      color: var(--text);
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      z-index: 80;
+      opacity: 0;
+      pointer-events: none;
+      max-width: calc(100vw - 28px);
+      text-align: center;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .toast.error {
+      border-color: var(--red-border);
+      color: #fecaca;
+    }
+
+    /* Responsive Breakpoints */
+    @media (min-width: 760px) {
+      .kpi-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+
+      .checks-group {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .scope-box {
+        width: auto;
+      }
+
+      .scope-selects {
+        flex: 0 0 auto;
+        min-width: 340px;
+      }
+
+      .kpi-val {
+        font-size: 23px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .filter-bar {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .filter-bar .filter-search {
+        grid-column: 1 / -1;
+      }
+
+      .kpi-val {
+        font-size: 19px;
+      }
+
+      .list-item {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .item-right {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        padding-top: 8px;
+        border-top: 1px solid var(--border);
+      }
+
+      .nav-btn {
+        font-size: 12px;
+        padding: 8px 6px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- Modal Editar Movimiento -->
+  <div class="modal-backdrop" id="modalEditar" role="dialog" aria-modal="true" aria-labelledby="modalEditarTitulo">
+    <div class="modal-card">
+      <div class="panel-header">
+        <h2 id="modalEditarTitulo">Editar movimiento</h2>
+        <button type="button" class="btn btn-sm" id="btnCerrarModal" aria-label="Cerrar">✕</button>
+      </div>
+      <input type="hidden" id="editId" />
+      <div class="form-grid">
+        <div class="field">
+          <label for="editFecha">Fecha</label>
+          <input type="date" id="editFecha" />
+        </div>
+        <div class="field">
+          <label for="editTipo">Tipo</label>
+          <select id="editTipo">
+            <option value="Ingreso">Ingreso</option>
+            <option value="Gasto">Gasto</option>
+          </select>
+        </div>
+        <div class="field full">
+          <label for="editDesc">Descripción</label>
+          <input type="text" id="editDesc" placeholder="Descripción del movimiento" />
+        </div>
+        <div class="field">
+          <label for="editCategoria">Categoría</label>
+          <input type="text" id="editCategoria" list="dlCategoriasEdit" />
+          <datalist id="dlCategoriasEdit"></datalist>
+        </div>
+        <div class="field">
+          <label for="editValor">Valor (COP)</label>
+          <input type="number" id="editValor" min="0" step="1" inputmode="numeric" />
+        </div>
+        <div class="field">
+          <label for="editEstado">Estado</label>
+          <select id="editEstado">
+            <option value="Realizado">Realizado</option>
+            <option value="Pendiente">Pendiente</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="editEtiqueta">Etiqueta</label>
+          <select id="editEtiqueta">
+            <option value="Responsabilidades">Responsabilidades</option>
+            <option value="Variados">Variados</option>
+            <option value="Ignorado">Ignorado</option>
+          </select>
+        </div>
+        <div class="field full">
+          <label for="editCuenta">Cuenta</label>
+          <input type="text" id="editCuenta" list="dlCuentasEdit" />
+          <datalist id="dlCuentasEdit">
+            <option value="Cuenta Ahorro"></option>
+            <option value="Bolsillo Ahorro"></option>
+            <option value="Bolsillo Gastos"></option>
+            <option value="Efectivo"></option>
+          </datalist>
+        </div>
+        <div class="field full ignore-box" id="boxEditIgnorar" style="display:none;">
+          <label class="checkbox-label">
+            <input type="checkbox" id="chkEditIgnorar" />
+            Ignorar este gasto en balance (etiqueta "Ignorado")
+          </label>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn" id="btnCancelarEdicion">Cancelar</button>
+        <button type="button" class="btn btn-primary" id="btnGuardarEdicion">Guardar cambios</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Confirmar Eliminación -->
+  <div class="modal-backdrop" id="modalEliminar" role="dialog" aria-modal="true" aria-labelledby="modalEliminarTitulo">
+    <div class="modal-card" style="max-width: 400px;">
+      <div class="panel-header" style="margin-bottom: 8px;">
+        <h2 id="modalEliminarTitulo">Eliminar movimiento</h2>
+        <button type="button" class="btn btn-sm" id="btnCerrarEliminar" aria-label="Cerrar">✕</button>
+      </div>
+      <p id="textoConfirmarEliminar" class="subtitle" style="font-size: 13.5px; color: var(--text); margin: 0 0 12px;"></p>
+      <div class="modal-actions">
+        <button type="button" class="btn" id="btnCancelarEliminar">Cancelar</button>
+        <button type="button" class="btn btn-danger" id="btnConfirmarEliminar">Sí, eliminar</button>
+      </div>
+    </div>
+  </div>
+
+  <main class="app">
+    <!-- Topbar -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">SMR</div>
+        <div class="brand-info">
+          <div class="title-row">
+            <h1>Finanzas SMR</h1>
+            <span class="badge" id="statusBadge">Conectando...</span>
+          </div>
+          <div class="subtitle" id="countSubtitle">Sincronizando con Google Apps Script...</div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button type="button" class="btn btn-soft-green" id="btnInstalar" style="display:none;">
+          Instalar app
+        </button>
+        <button type="button" class="btn" id="btnRefresh" title="Actualizar datos">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+            <polyline points="21 3 21 9 15 9" />
+          </svg>
+          <span>Actualizar</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Aviso de diagnóstico (solo visible si el endpoint GET retorna HTML en lugar de JSON) -->
+    <div class="notice-banner" id="apiNotice" role="alert">
+      <div id="apiNoticeText"></div>
+      <button type="button" class="btn btn-sm" id="btnCerrarNotice" aria-label="Cerrar aviso">✕</button>
+    </div>
+
+    <!-- Banner de último registro -->
+    <div class="recent-banner" id="recentBanner">
+      <div class="item-main">
+        <div class="item-title" id="recentTitle">Último registro</div>
+        <div class="item-meta" id="recentMeta"></div>
+      </div>
+      <div class="item-actions">
+        <button type="button" class="btn btn-sm" id="btnEditRecent">Editar</button>
+        <button type="button" class="btn btn-sm btn-danger" id="btnDelRecent">Eliminar</button>
+        <button type="button" class="btn btn-sm" id="btnDismissRecent" aria-label="Ocultar">✕</button>
+      </div>
+    </div>
+
+    <!-- Filtros de período y casillas de exclusión -->
+    <section class="controls" aria-label="Filtros de período y reglas de balance">
+      <div class="controls-top">
+        <div class="scope-box">
+          <span class="scope-label">Período</span>
+          <div class="scope-selects">
+            <select id="selScope" aria-label="Filtrar por año">
+              <option value="ALL">Todos los años</option>
+              <option value="2026">Año 2026</option>
+              <option value="2025">Año 2025</option>
+              <option value="2024">Año 2024</option>
+              <option value="2023">Año 2023</option>
+              <option value="2022">Año 2022</option>
+              <option value="2021">Año 2021</option>
+            </select>
+            <select id="selMonth" aria-label="Filtrar por mes">
+              <option value="ALL">Todo el año</option>
+              <option value="01">Enero</option>
+              <option value="02">Febrero</option>
+              <option value="03">Marzo</option>
+              <option value="04">Abril</option>
+              <option value="05">Mayo</option>
+              <option value="06">Junio</option>
+              <option value="07">Julio</option>
+              <option value="08">Agosto</option>
+              <option value="09">Septiembre</option>
+              <option value="10">Octubre</option>
+              <option value="11">Noviembre</option>
+              <option value="12">Diciembre</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="checks-group">
+        <label class="checkbox-label">
+          <input type="checkbox" id="chkExcludeReg" checked />
+          <span>Excluir "Regulación Mobills" de ingresos operativos</span>
+        </label>
+        <label class="checkbox-label">
+          <input type="checkbox" id="chkExcludeIgnored" checked />
+          <span>Excluir gastos ignorados o Diezmo del balance</span>
+        </label>
+      </div>
+    </section>
+
+    <!-- Resumen KPI -->
+    <section class="kpi-grid" aria-label="Resumen financiero">
+      <article class="kpi">
+        <div class="kpi-top">
+          <span>INGRESOS</span>
+          <span class="tag tag-pos">+COP</span>
+        </div>
+        <div class="kpi-val pos" id="kpiIngresos">$0</div>
+        <div class="kpi-sub" id="kpiIngresosSub">0 ingresos operativos</div>
+      </article>
+
+      <article class="kpi">
+        <div class="kpi-top">
+          <span>GASTOS</span>
+          <span class="tag tag-neg">-COP</span>
+        </div>
+        <div class="kpi-val neg" id="kpiGastos">$0</div>
+        <div class="kpi-sub" id="kpiGastosSub">0 gastos</div>
+      </article>
+
+      <article class="kpi">
+        <div class="kpi-top">
+          <span>BALANCE NETO</span>
+          <span class="tag tag-net">NETO</span>
+        </div>
+        <div class="kpi-val" id="kpiNeto">$0</div>
+        <div class="kpi-sub" id="kpiNetoSub">Ingresos menos gastos</div>
+      </article>
+
+      <article class="kpi clickable" id="kpiPendCard" role="button" tabindex="0" aria-label="Ver movimientos pendientes">
+        <div class="kpi-top">
+          <span>PENDIENTES</span>
+          <span class="tag tag-pend">VER</span>
+        </div>
+        <div class="kpi-val" id="kpiPend">$0</div>
+        <div class="kpi-sub" id="kpiPendSub">0 ítems pendientes</div>
+      </article>
+    </section>
+
+    <!-- Panel 1: Registrar -->
+    <section class="panel active" id="panel-registrar" aria-label="Registrar movimiento">
+      <div class="panel-header">
+        <h2>Nuevo Movimiento</h2>
+        <span class="subtitle" id="lblTipoHint">Registra un ingreso operativo o de inversión</span>
+      </div>
+
+      <div class="form-grid">
+        <div class="field full">
+          <label>Tipo de movimiento</label>
+          <div class="type-toggle">
+            <button type="button" class="type-btn active-ing" id="btnTipoIngreso">Ingreso</button>
+            <button type="button" class="type-btn" id="btnTipoGasto">Gasto</button>
+          </div>
+        </div>
+
+        <div class="field full ignore-box" id="boxIgnorarGasto" style="display:none;">
+          <label class="checkbox-label">
+            <input type="checkbox" id="chkIgnorarGasto" />
+            <span>Ignorar este gasto en el balance</span>
+          </label>
+          <div class="ignore-hint">
+            Se guarda en Finanzas_SMR con etiqueta "Ignorado", pero no suma a Gastos ni al Balance Neto.
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="inpFecha">Fecha</label>
+          <input type="date" id="inpFecha" />
+        </div>
+
+        <div class="field">
+          <label for="selEstado">Estado</label>
+          <select id="selEstado">
+            <option value="Realizado" selected>Realizado</option>
+            <option value="Pendiente">Pendiente</option>
+          </select>
+        </div>
+
+        <div class="field full">
+          <label for="inpDesc">Descripción / Cliente</label>
+          <input type="text" id="inpDesc" list="dlSugerencias" placeholder="Ej: Gasolina, Mercado, Diezmo, Pago cuota..." autocomplete="off" />
+          <datalist id="dlSugerencias"></datalist>
+        </div>
+
+        <div class="field">
+          <label for="selCategoria">Categoría</label>
+          <select id="selCategoria"></select>
+        </div>
+
+        <div class="field">
+          <label for="selEtiqueta">Etiqueta</label>
+          <select id="selEtiqueta">
+            <option value="Responsabilidades">Responsabilidades</option>
+            <option value="Variados">Variados</option>
+            <option value="Ignorado">Ignorado</option>
+          </select>
+        </div>
+
+        <div class="field full">
+          <label for="selCuenta">Cuenta</label>
+          <select id="selCuenta">
+            <option value="Cuenta Ahorro" selected>Cuenta Ahorro</option>
+            <option value="Bolsillo Ahorro">Bolsillo Ahorro</option>
+            <option value="Bolsillo Gastos">Bolsillo Gastos</option>
+            <option value="Efectivo">Efectivo</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="amount-card">
+        <div class="amount-head">
+          <span>VALOR (COP)</span>
+          <span>Usa el teclado táctil o numérico</span>
+        </div>
+        <div class="calc-display" id="calcDisplay">$0</div>
+      </div>
+
+      <div class="quick-row">
+        <button type="button" class="quick-key" data-add="10000">+10k</button>
+        <button type="button" class="quick-key" data-add="50000">+50k</button>
+        <button type="button" class="quick-key" data-add="100000">+100k</button>
+        <button type="button" class="quick-key" data-k="000">000</button>
+      </div>
+
+      <div class="keypad">
+        <button type="button" class="key" data-k="1">1</button>
+        <button type="button" class="key" data-k="2">2</button>
+        <button type="button" class="key" data-k="3">3</button>
+        <button type="button" class="key" data-k="4">4</button>
+        <button type="button" class="key" data-k="5">5</button>
+        <button type="button" class="key" data-k="6">6</button>
+        <button type="button" class="key" data-k="7">7</button>
+        <button type="button" class="key" data-k="8">8</button>
+        <button type="button" class="key" data-k="9">9</button>
+        <button type="button" class="key key-util" data-k="C">Limpiar</button>
+        <button type="button" class="key" data-k="0">0</button>
+        <button type="button" class="key key-util" data-k="DEL" aria-label="Borrar último dígito">⌫</button>
+      </div>
+
+      <button type="button" class="btn btn-primary btn-submit" id="btnGuardar">
+        Guardar en Finanzas_SMR
+      </button>
+    </section>
+
+    <!-- Panel 2: Pendientes -->
+    <section class="panel" id="panel-pendientes" aria-label="Movimientos pendientes">
+      <div class="panel-header">
+        <h2>Movimientos Pendientes</h2>
+        <span id="pendSummaryLabel" class="subtitle">0 pendientes</span>
+      </div>
+      <div id="listaPendientes" class="list-stack"></div>
+    </section>
+
+    <!-- Panel 3: Historial -->
+    <section class="panel" id="panel-historial" aria-label="Historial de movimientos">
+      <div class="panel-header">
+        <h2>Historial</h2>
+        <span id="histCountLabel" class="subtitle">0 registros</span>
+      </div>
+
+      <div class="filter-bar">
+        <div class="filter-search">
+          <input type="search" id="inpBuscar" placeholder="Buscar descripción, categoría, cuenta o etiqueta..." aria-label="Buscar movimientos" />
+        </div>
+        <select id="selFiltroAnio" aria-label="Filtrar historial por año">
+          <option value="ALL">Todos los años</option>
+          <option value="2026">2026</option>
+          <option value="2025">2025</option>
+          <option value="2024">2024</option>
+          <option value="2023">2023</option>
+          <option value="2022">2022</option>
+          <option value="2021">2021</option>
+        </select>
+        <select id="selFiltroMes" aria-label="Filtrar historial por mes">
+          <option value="ALL">Todos los meses</option>
+          <option value="01">Enero</option>
+          <option value="02">Febrero</option>
+          <option value="03">Marzo</option>
+          <option value="04">Abril</option>
+          <option value="05">Mayo</option>
+          <option value="06">Junio</option>
+          <option value="07">Julio</option>
+          <option value="08">Agosto</option>
+          <option value="09">Septiembre</option>
+          <option value="10">Octubre</option>
+          <option value="11">Noviembre</option>
+          <option value="12">Diciembre</option>
+        </select>
+        <select id="selFiltroTipo" aria-label="Filtrar historial por tipo">
+          <option value="ALL">Todos</option>
+          <option value="Ingreso">Ingresos</option>
+          <option value="Gasto">Gastos</option>
+        </select>
+      </div>
+
+      <div id="listaHistorial" class="list-stack"></div>
+      <div id="histMoreWrap" style="margin-top: 12px; display: none; text-align: center;">
+        <button type="button" class="btn" id="btnMostrarMas">Mostrar más registros</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Barra de navegación inferior fija -->
+  <nav class="nav-bar" aria-label="Navegación principal">
+    <div class="nav-inner">
+      <button type="button" class="nav-btn active" id="tabRegistrar">
+        <span>+ Registrar</span>
+      </button>
+      <button type="button" class="nav-btn" id="tabPendientes">
+        <span>Pendientes</span>
+        <span class="nav-badge" id="navPendBadge">0</span>
+      </button>
+      <button type="button" class="nav-btn" id="tabHistorial">
+        <span>Historial</span>
+      </button>
+    </div>
+  </nav>
+
+  <script>
+    const API_URL = 'https://script.google.com/macros/s/AKfycby1RJJpNGqTyakqksHGE-7LxkLrxqqTfZM5FSzWf4LXr9Qq4Cw8qzNJzvdU_zFOFV15xg/exec';
+    const CACHE_KEY = 'finanzas_smr_movimientos_v1';
+
+    const CATS_INGRESO = [
+      'CDT',
+      'Créditos Cali',
+      'Ctas. Alto rendimiento',
+      'Grupo Recordar',
+      'Inversiónes Bolsa',
+      'Regulación Mobills',
+      'Servicios Cali',
+      'Siembra',
+      'Trabajo Extra'
+    ];
+
+    const CATS_GASTO = [
+      'Antojos',
+      'Casa Padre',
+      'Celular',
+      'Cuidado Personal',
+      'Dios',
+      'Entretenimiento',
+      'Gastos mixtos',
+      'Mascota',
+      'Mi Casa',
+      'Moto Nkd',
+      'Regalos',
+      'SC',
+      'Seguridad Social'
+    ];
+
+    const NOMBRES_MES = {
+      '01': 'Enero',
+      '02': 'Febrero',
+      '03': 'Marzo',
+      '04': 'Abril',
+      '05': 'Mayo',
+      '06': 'Junio',
+      '07': 'Julio',
+      '08': 'Agosto',
+      '09': 'Septiembre',
+      '10': 'Octubre',
+      '11': 'Noviembre',
+      '12': 'Diciembre'
+    };
+
+    let movimientos = [];
+    let tipoActual = 'Ingreso';
+    let montoActual = 0;
+    let ultimoRegistradoId = null;
+    let pendienteEliminarId = null;
+    let limiteHistorial = 120;
+    let deferredInstallPrompt = null;
+
+    function fmtCop(n) {
+      const num = Math.round(Number(n) || 0);
+      const sign = num < 0 ? '-' : '';
+      return sign + '$' + Math.abs(num).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    }
+
+    function escapeHtml(s) {
+      return String(s ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function esGastoIgnorado(m) {
+      if (String(m.tipo || '').trim().toLowerCase() !== 'gasto') return false;
+      const cat = String(m.categoria || '').trim().toLowerCase();
+      const desc = String(m.descripcion || '').trim().toLowerCase();
+      const etq = String(m.etiqueta || '').trim().toLowerCase();
+      const est = String(m.estado || '').trim().toLowerCase();
+      return (
+        etq.includes('ignorado') ||
+        etq.includes('no computable') ||
+        etq.includes('oculto') ||
+        est.includes('ignorado') ||
+        est.includes('oculto') ||
+        cat === 'dios' ||
+        desc.includes('diezmo')
+      );
+    }
+
+    function showToast(msg, isError = false) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.className = 'toast show' + (isError ? ' error' : '');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        el.classList.remove('show');
+      }, 3200);
+    }
+
+    function setStatus(text, tone = 'ok') {
+      const badge = document.getElementById('statusBadge');
+      badge.textContent = text;
+      badge.className = 'badge' + (tone === 'warn' ? ' warn' : tone === 'err' ? ' err' : '');
+    }
+
+    function showNotice(htmlText) {
+      const box = document.getElementById('apiNotice');
+      document.getElementById('apiNoticeText').innerHTML = htmlText;
+      box.classList.add('show');
+    }
+
+    function hideNotice() {
+      document.getElementById('apiNotice').classList.remove('show');
+    }
+
+    function guardarCacheLocal() {
+      try {
+        localStorage.setItem(CACHE_KEY, JSON.stringify(movimientos));
+      } catch (_) {}
+    }
+
+    function leerCacheLocal() {
+      try {
+        const raw = localStorage.getItem(CACHE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : null;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    async function apiReadMovimientos() {
+      const response = await fetch(`${API_URL}?action=list`, {
+        method: 'GET',
+        cache: 'no-store'
+      });
+
+      const text = await response.text();
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+      }
+
+      const trimmed = text.trim();
+      if (trimmed.startsWith('<')) {
+        const err = new Error('HTML_RESPONSE');
+        err.code = 'HTML_RESPONSE';
+        throw err;
+      }
+
+      const data = JSON.parse(trimmed);
+      if (data && data.ok === false) {
+        throw new Error(data.error || 'Error en lectura del endpoint');
+      }
+
+      if (Array.isArray(data)) return data;
+      if (data && Array.isArray(data.movimientos)) return data.movimientos;
+      if (data && Array.isArray(data.data)) return data.data;
+      return [];
+    }
+
+    async function apiPost(payload) {
+      const response = await fetch(API_URL, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'text/plain;charset=utf-8'
+        },
+        body: JSON.stringify(payload)
+      });
+
+      const text = await response.text();
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+      }
+
+      let data;
+      try {
+        data = JSON.parse(text);
+      } catch (_) {
+        throw new Error('Respuesta no JSON desde Google Apps Script');
+      }
+
+      if (data && data.ok === false) {
+        throw new Error(data.error || 'La operación no fue aceptada por el servidor');
+      }
+      return data || { ok: true };
+    }
+
+    function actualizarSelectAnios() {
+      const years = new Set(['2026', '2025', '2024', '2023', '2022', '2021']);
+      const currentYear = String(new Date().getFullYear());
+      years.add(currentYear);
+      movimientos.forEach((m) => {
+        const y = String(m.fecha || '').slice(0, 4);
+        if (/^\d{4}$/.test(y)) years.add(y);
+      });
+
+      const sorted = Array.from(years).sort((a, b) => Number(b) - Number(a));
+      const selScope = document.getElementById('selScope');
+      const selHist = document.getElementById('selFiltroAnio');
+      const prevScope = selScope.value || currentYear;
+      const prevHist = selHist.value || 'ALL';
+
+      selScope.innerHTML =
+        '<option value="ALL">Todo el historial</option>' +
+        sorted.map((y) => `<option value="${y}">Año ${y}</option>`).join('');
+      selScope.value = years.has(prevScope) || prevScope === 'ALL' ? prevScope : currentYear;
+
+      selHist.innerHTML =
+        '<option value="ALL">Todos los años</option>' +
+        sorted.map((y) => `<option value="${y}">${y}</option>`).join('');
+      selHist.value = years.has(prevHist) || prevHist === 'ALL' ? prevHist : 'ALL';
+    }
+
+    function poblarSugerencias() {
+      const set = new Set();
+      movimientos.slice(-800).forEach((m) => {
+        if (m.descripcion && m.descripcion.trim().length > 1) {
+          set.add(m.descripcion.trim());
+        }
+      });
+      const top = Array.from(set).slice(-140);
+      document.getElementById('dlSugerencias').innerHTML = top
+        .map((d) => `<option value="${escapeHtml(d)}"></option>`)
+        .join('');
+
+      const allCats = Array.from(new Set([...CATS_INGRESO, ...CATS_GASTO])).sort();
+      document.getElementById('dlCategoriasEdit').innerHTML = allCats
+        .map((c) => `<option value="${escapeHtml(c)}"></option>`)
+        .join('');
+    }
+
+    function setTipo(tipo) {
+      tipoActual = tipo;
+      document.getElementById('btnTipoIngreso').className =
+        'type-btn' + (tipo === 'Ingreso' ? ' active-ing' : '');
+      document.getElementById('btnTipoGasto').className =
+        'type-btn' + (tipo === 'Gasto' ? ' active-gas' : '');
+      document.getElementById('calcDisplay').className =
+        'calc-display' + (tipo === 'Gasto' ? ' gasto' : '');
+      document.getElementById('lblTipoHint').textContent =
+        tipo === 'Ingreso'
+          ? 'Registra un ingreso operativo o de inversión'
+          : 'Registra un gasto o márcalo como ignorado en balance';
+
+      const boxIgn = document.getElementById('boxIgnorarGasto');
+      boxIgn.style.display = tipo === 'Gasto' ? 'block' : 'none';
+      if (tipo !== 'Gasto') {
+        document.getElementById('chkIgnorarGasto').checked = false;
+      }
+
+      const selCat = document.getElementById('selCategoria');
+      const lista = tipo === 'Ingreso' ? CATS_INGRESO : CATS_GASTO;
+      selCat.innerHTML = lista.map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+      document.getElementById('selEtiqueta').value =
+        tipo === 'Ingreso' ? 'Responsabilidades' : 'Variados';
+    }
+
+    function aplicarCheckboxIgnorar() {
+      const chk = document.getElementById('chkIgnorarGasto');
+      const selEtq = document.getElementById('selEtiqueta');
+      if (chk && chk.checked) {
+        selEtq.value = 'Ignorado';
+      } else if (selEtq.value === 'Ignorado') {
+        selEtq.value = tipoActual === 'Ingreso' ? 'Responsabilidades' : 'Variados';
+      }
+    }
+
+    function sincronizarCheckboxDesdeEtiqueta() {
+      if (tipoActual !== 'Gasto') return;
+      document.getElementById('chkIgnorarGasto').checked =
+        document.getElementById('selEtiqueta').value === 'Ignorado';
+    }
+
+    function updateCalc() {
+      document.getElementById('calcDisplay').textContent = fmtCop(montoActual);
+    }
+
+    function handleKeyInput(k) {
+      if (k === 'C') {
+        montoActual = 0;
+      } else if (k === 'DEL') {
+        montoActual = Math.floor(montoActual / 10);
+      } else if (k === '000') {
+        if (montoActual > 0 && montoActual * 1000 <= 9999999999) {
+          montoActual = montoActual * 1000;
+        }
+      } else {
+        const next = Number(String(montoActual) + k);
+        if (next <= 9999999999) montoActual = next;
+      }
+      updateCalc();
+    }
+
+    function bindKeypad() {
+      document.querySelectorAll('[data-k]').forEach((btn) => {
+        btn.addEventListener('click', () => handleKeyInput(btn.getAttribute('data-k')));
+      });
+
+      document.querySelectorAll('[data-add]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const delta = Number(btn.getAttribute('data-add')) || 0;
+          if (montoActual + delta <= 9999999999) {
+            montoActual += delta;
+            updateCalc();
+          }
+        });
+      });
+
+      document.addEventListener('keydown', (e) => {
+        const activePanel = document.getElementById('panel-registrar').classList.contains('active');
+        const modalOpen =
+          document.getElementById('modalEditar').classList.contains('open') ||
+          document.getElementById('modalEliminar').classList.contains('open');
+        const tag = (document.activeElement && document.activeElement.tagName) || '';
+
+        if (e.key === 'Escape') {
+          cerrarModalEditar();
+          cerrarModalEliminar();
+          return;
+        }
+
+        if (!activePanel || modalOpen || ['INPUT', 'SELECT', 'TEXTAREA'].includes(tag)) return;
+
+        if (/^\d$/.test(e.key)) {
+          handleKeyInput(e.key);
+        } else if (e.key === 'Backspace') {
+          e.preventDefault();
+          handleKeyInput('DEL');
+        } else if (e.key === 'Delete') {
+          handleKeyInput('C');
+        }
+      });
+    }
+
+    function switchTab(tab) {
+      ['registrar', 'pendientes', 'historial'].forEach((t) => {
+        document.getElementById('panel-' + t).classList.toggle('active', t === tab);
+      });
+      document.getElementById('tabRegistrar').classList.toggle('active', tab === 'registrar');
+      document.getElementById('tabPendientes').classList.toggle('active', tab === 'pendientes');
+      document.getElementById('tabHistorial').classList.toggle('active', tab === 'historial');
+
+      if (tab === 'pendientes') renderPendientes();
+      if (tab === 'historial') renderHistorial();
+    }
+
+    function renderRecentBanner() {
+      const banner = document.getElementById('recentBanner');
+      if (!ultimoRegistradoId) {
+        banner.style.display = 'none';
+        return;
+      }
+      const m = movimientos.find((x) => String(x.id) === String(ultimoRegistradoId));
+      if (!m) {
+        ultimoRegistradoId = null;
+        banner.style.display = 'none';
+        return;
+      }
+      banner.style.display = 'flex';
+      document.getElementById('recentTitle').textContent =
+        `Recién guardado: ${m.descripcion} (${fmtCop(m.valor)})`;
+      document.getElementById('recentMeta').textContent =
+        `${m.fecha} · ${m.tipo} · ${m.categoria} · ${m.etiqueta || ''}`;
+    }
+
+    function renderAll() {
+      const exclReg = document.getElementById('chkExcludeReg').checked;
+      const exclIgn = document.getElementById('chkExcludeIgnored').checked;
+      const scope = document.getElementById('selScope').value;
+      const month = document.getElementById('selMonth').value;
+
+      const filtradosScope = movimientos.filter((m) => {
+        const f = String(m.fecha || '');
+        if (scope !== 'ALL' && !f.startsWith(scope + '-')) return false;
+        if (month !== 'ALL' && f.slice(5, 7) !== month) return false;
+        return true;
+      });
+
+      let sumIng = 0;
+      let cntIng = 0;
+      let sumGas = 0;
+      let cntGas = 0;
+      let ignCant = 0;
+      let ignMonto = 0;
+
+      filtradosScope.forEach((m) => {
+        const val = Number(m.valor) || 0;
+        const tipo = String(m.tipo || '').trim();
+        const ignorado = esGastoIgnorado(m);
+
+        if (ignorado) {
+          ignCant++;
+          ignMonto += val;
+        }
+
+        if (tipo === 'Ingreso') {
+          if (exclReg && String(m.categoria || '').trim() === 'Regulación Mobills') return;
+          sumIng += val;
+          cntIng++;
+        } else if (tipo === 'Gasto') {
+          if (exclIgn && ignorado) return;
+          sumGas += val;
+          cntGas++;
+        }
+      });
+
+      const pendientes = movimientos.filter(
+        (m) => String(m.estado || '').trim().toLowerCase() === 'pendiente'
+      );
+      const sumPend = pendientes.reduce((acc, m) => acc + (Number(m.valor) || 0), 0);
+      const neto = sumIng - sumGas;
+
+      let etiquetaPeriodo = 'Todo el historial';
+      if (scope !== 'ALL' && month !== 'ALL') {
+        etiquetaPeriodo = `${NOMBRES_MES[month] || month} ${scope}`;
+      } else if (scope !== 'ALL') {
+        etiquetaPeriodo = `Año ${scope}`;
+      } else if (month !== 'ALL') {
+        etiquetaPeriodo = `${NOMBRES_MES[month] || month} (Todos los años)`;
+      }
+
+      document.getElementById('countSubtitle').textContent =
+        `${movimientos.length} movimientos sincronizados`;
+      document.getElementById('kpiIngresos').textContent = fmtCop(sumIng);
+      document.getElementById('kpiIngresosSub').textContent =
+        `${cntIng} ingresos ${exclReg ? 'operativos' : 'totales'}`;
+      document.getElementById('kpiGastos').textContent = fmtCop(sumGas);
+      document.getElementById('kpiGastosSub').textContent =
+        exclIgn && ignCant > 0
+          ? `${cntGas} gastos (${ignCant} ignorados: ${fmtCop(ignMonto)})`
+          : `${cntGas} gastos`;
+
+      const kpiNeto = document.getElementById('kpiNeto');
+      kpiNeto.textContent = fmtCop(neto);
+      kpiNeto.className = 'kpi-val ' + (neto >= 0 ? 'pos' : 'neg');
+      document.getElementById('kpiNetoSub').textContent = etiquetaPeriodo;
+
+      document.getElementById('kpiPend').textContent = fmtCop(sumPend);
+      document.getElementById('kpiPendSub').textContent =
+        `${pendientes.length} ${pendientes.length === 1 ? 'ítem pendiente' : 'ítems pendientes'}`;
+      document.getElementById('navPendBadge').textContent = pendientes.length;
+
+      renderRecentBanner();
+      renderPendientes();
+      renderHistorial();
+    }
+
+    function renderPendientes() {
+      const pend = movimientos.filter(
+        (m) => String(m.estado || '').trim().toLowerCase() === 'pendiente'
+      );
+      const total = pend.reduce((acc, m) => acc + (Number(m.valor) || 0), 0);
+      document.getElementById('pendSummaryLabel').textContent =
+        `${pend.length} pendientes · ${fmtCop(total)}`;
+
+      const cont = document.getElementById('listaPendientes');
+      if (!pend.length) {
+        cont.innerHTML = '<div class="empty-state">No tienes movimientos pendientes por ahora.</div>';
+        return;
+      }
+
+      cont.innerHTML = pend
+        .map((m) => {
+          const safeId = escapeHtml(m.id);
+          const ign = esGastoIgnorado(m);
+          const badgeIgn = ign ? '<span class="pill pill-muted">Ignorado</span>' : '';
+          return `
+            <article class="list-item">
+              <div class="item-main">
+                <div class="item-title-row">
+                  <span class="item-title">${escapeHtml(m.descripcion || 'Sin descripción')}</span>
+                  ${badgeIgn}
+                </div>
+                <div class="item-meta">
+                  ${escapeHtml(m.fecha)} · ${escapeHtml(m.categoria)} · ${escapeHtml(m.cuenta || 'Sin cuenta')}
+                </div>
+              </div>
+              <div class="item-right">
+                <span class="${m.tipo === 'Ingreso' ? 'amount-pos' : 'amount-neg'}">
+                  ${m.tipo === 'Ingreso' ? '+' : '-'}${fmtCop(m.valor)}
+                </span>
+                <div class="item-actions">
+                  <button type="button" class="btn btn-sm btn-soft-green" data-action="status" data-id="${safeId}" data-next="Realizado">
+                    ✓ Realizado
+                  </button>
+                  <button type="button" class="btn btn-sm" data-action="edit" data-id="${safeId}">
+                    Editar
+                  </button>
+                  <button type="button" class="btn btn-sm btn-danger" data-action="delete" data-id="${safeId}">
+                    Eliminar
+                  </button>
+                </div>
+              </div>
+            </article>
+          `;
+        })
+        .join('');
+    }
+
+    function renderHistorial() {
+      const q = (document.getElementById('inpBuscar').value || '').trim().toLowerCase();
+      const anio = document.getElementById('selFiltroAnio').value;
+      const mes = document.getElementById('selFiltroMes').value;
+      const tipo = document.getElementById('selFiltroTipo').value;
+
+      const list = movimientos.filter((m) => {
+        const f = String(m.fecha || '');
+        if (anio !== 'ALL' && !f.startsWith(anio + '-')) return false;
+        if (mes !== 'ALL' && f.slice(5, 7) !== mes) return false;
+        if (tipo !== 'ALL' && String(m.tipo || '').trim() !== tipo) return false;
+        if (!q) return true;
+        return `${m.descripcion || ''} ${m.categoria || ''} ${m.cuenta || ''} ${m.etiqueta || ''} ${m.fecha || ''}`
+          .toLowerCase()
+          .includes(q);
+      });
+
+      const ordenados = list
+        .slice()
+        .sort((a, b) => String(b.fecha || '').localeCompare(String(a.fecha || '')));
+
+      const visibles = ordenados.slice(0, limiteHistorial);
+      document.getElementById('histCountLabel').textContent =
+        list.length > visibles.length
+          ? `Mostrando ${visibles.length} de ${list.length} registros`
+          : `${list.length} ${list.length === 1 ? 'registro' : 'registros'}`;
+
+      const moreWrap = document.getElementById('histMoreWrap');
+      moreWrap.style.display = list.length > visibles.length ? 'block' : 'none';
+
+      const cont = document.getElementById('listaHistorial');
+      if (!visibles.length) {
+        cont.innerHTML = '<div class="empty-state">No hay movimientos para este filtro.</div>';
+        return;
+      }
+
+      cont.innerHTML = visibles
+        .map((m) => {
+          const ign = esGastoIgnorado(m);
+          const esPend = String(m.estado || '').trim().toLowerCase() === 'pendiente';
+          const badgeIgn = ign ? '<span class="pill pill-muted">Ignorado en balance</span>' : '';
+          const badgePend = esPend ? '<span class="pill pill-pend">Pendiente</span>' : '';
+          const safeId = escapeHtml(m.id);
+          const nextEstado = esPend ? 'Realizado' : 'Pendiente';
+          const statusBtnLabel = esPend ? '✓ Realizado' : 'Pendiente';
+          const statusBtnClass = esPend ? 'btn-soft-green' : 'btn-soft-amber';
+
+          return `
+            <article class="list-item">
+              <div class="item-main">
+                <div class="item-title-row">
+                  <span class="item-title">${escapeHtml(m.descripcion || 'Sin descripción')}</span>
+                  ${badgeIgn}
+                  ${badgePend}
+                </div>
+                <div class="item-meta">
+                  ${escapeHtml(m.fecha)} · ${escapeHtml(m.categoria)} · ${escapeHtml(m.cuenta || '')}${m.etiqueta ? ' · ' + escapeHtml(m.etiqueta) : ''}
+                </div>
+              </div>
+              <div class="item-right">
+                <span class="${m.tipo === 'Ingreso' ? 'amount-pos' : 'amount-neg'}">
+                  ${m.tipo === 'Ingreso' ? '+' : '-'}${fmtCop(m.valor)}
+                </span>
+                <div class="item-actions">
+                  <button type="button" class="btn btn-sm ${statusBtnClass}" data-action="status" data-id="${safeId}" data-next="${nextEstado}">
+                    ${statusBtnLabel}
+                  </button>
+                  <button type="button" class="btn btn-sm" data-action="edit" data-id="${safeId}">
+                    Editar
+                  </button>
+                  <button type="button" class="btn btn-sm btn-danger" data-action="delete" data-id="${safeId}">
+                    Eliminar
+                  </button>
+                </div>
+              </div>
+            </article>
+          `;
+        })
+        .join('');
+    }
+
+    function abrirModalEditar(id) {
+      const m = movimientos.find((x) => String(x.id) === String(id));
+      if (!m) return showToast('No se encontró el movimiento.', true);
+
+      document.getElementById('editId').value = m.id;
+      document.getElementById('editFecha').value = String(m.fecha || '').slice(0, 10);
+      document.getElementById('editTipo').value = m.tipo || 'Gasto';
+      document.getElementById('editDesc').value = m.descripcion || '';
+      document.getElementById('editCategoria').value = m.categoria || '';
+      document.getElementById('editValor').value = Math.abs(Number(m.valor) || 0);
+      document.getElementById('editEstado').value = m.estado || 'Realizado';
+      document.getElementById('editEtiqueta').value = m.etiqueta || 'Variados';
+      document.getElementById('editCuenta').value = m.cuenta || 'Cuenta Ahorro';
+
+      actualizarVisibilidadEditIgnorar();
+      document.getElementById('modalEditar').classList.add('open');
+    }
+
+    function actualizarVisibilidadEditIgnorar() {
+      const esGasto = document.getElementById('editTipo').value === 'Gasto';
+      document.getElementById('boxEditIgnorar').style.display = esGasto ? 'block' : 'none';
+      document.getElementById('chkEditIgnorar').checked =
+        esGasto && document.getElementById('editEtiqueta').value === 'Ignorado';
+    }
+
+    function cerrarModalEditar() {
+      document.getElementById('modalEditar').classList.remove('open');
+    }
+
+    async function guardarEdicion() {
+      const id = document.getElementById('editId').value;
+      const tipo = document.getElementById('editTipo').value;
+      let etiqueta = document.getElementById('editEtiqueta').value;
+      if (tipo === 'Gasto' && document.getElementById('chkEditIgnorar').checked) {
+        etiqueta = 'Ignorado';
+      }
+
+      const editado = {
+        id,
+        fecha: document.getElementById('editFecha').value,
+        tipo,
+        descripcion: document.getElementById('editDesc').value.trim(),
+        categoria: document.getElementById('editCategoria').value.trim(),
+        valor: Math.abs(Number(document.getElementById('editValor').value) || 0),
+        estado: document.getElementById('editEstado').value,
+        etiqueta,
+        cuenta: document.getElementById('editCuenta').value.trim() || 'Cuenta Ahorro'
+      };
+
+      if (!editado.fecha) return showToast('Selecciona una fecha válida.', true);
+      if (!editado.valor || editado.valor <= 0) return showToast('Ingresa un valor mayor a $0.', true);
+
+      const btn = document.getElementById('btnGuardarEdicion');
+      btn.disabled = true;
+      btn.textContent = 'Guardando...';
+
+      try {
+        await apiPost({ action: 'edit', movimiento: editado });
+        movimientos = movimientos.map((m) =>
+          String(m.id) === String(id) ? Object.assign({}, m, editado) : m
+        );
+        guardarCacheLocal();
+        cerrarModalEditar();
+        renderAll();
+        showToast('Movimiento actualizado');
+      } catch (err) {
+        showToast('Error al editar: ' + err.message, true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Guardar cambios';
+      }
+    }
+
+    function abrirModalEliminar(id) {
+      const m = movimientos.find((x) => String(x.id) === String(id));
+      pendienteEliminarId = id;
+      const nombre = m ? `"${m.descripcion || m.categoria}" (${fmtCop(m.valor)})` : id;
+      document.getElementById('textoConfirmarEliminar').textContent =
+        `¿Seguro que deseas eliminar ${nombre} de Finanzas_SMR? Esta acción no se puede deshacer.`;
+      document.getElementById('modalEliminar').classList.add('open');
+    }
+
+    function cerrarModalEliminar() {
+      pendienteEliminarId = null;
+      document.getElementById('modalEliminar').classList.remove('open');
+    }
+
+    async function confirmarEliminar() {
+      if (!pendienteEliminarId) return;
+      const id = pendienteEliminarId;
+      const btn = document.getElementById('btnConfirmarEliminar');
+      btn.disabled = true;
+      btn.textContent = 'Eliminando...';
+
+      try {
+        await apiPost({ action: 'delete', id });
+        movimientos = movimientos.filter((x) => String(x.id) !== String(id));
+        if (String(ultimoRegistradoId) === String(id)) ultimoRegistradoId = null;
+        guardarCacheLocal();
+        cerrarModalEliminar();
+        renderAll();
+        showToast('Movimiento eliminado');
+      } catch (err) {
+        showToast('Error al eliminar: ' + err.message, true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Sí, eliminar';
+      }
+    }
+
+    async function cambiarEstadoMovimiento(id, nuevoEstado) {
+      try {
+        await apiPost({ action: 'toggleStatus', id, estado: nuevoEstado });
+        movimientos = movimientos.map((m) =>
+          String(m.id) === String(id) ? Object.assign({}, m, { estado: nuevoEstado }) : m
+        );
+        guardarCacheLocal();
+        renderAll();
+        showToast(`Estado actualizado a ${nuevoEstado}`);
+      } catch (err) {
+        showToast('Error al cambiar estado: ' + err.message, true);
+      }
+    }
+
+    async function guardarMovimiento() {
+      const fecha = document.getElementById('inpFecha').value;
+      const categoria = document.getElementById('selCategoria').value;
+      const descripcion = document.getElementById('inpDesc').value.trim();
+      const cuenta = document.getElementById('selCuenta').value;
+      const estado = document.getElementById('selEstado').value;
+      let etiqueta = document.getElementById('selEtiqueta').value;
+      const ignorarEnBalance =
+        tipoActual === 'Gasto' && document.getElementById('chkIgnorarGasto').checked;
+
+      if (ignorarEnBalance) {
+        etiqueta = 'Ignorado';
+      }
+
+      if (!fecha) return showToast('Selecciona una fecha.', true);
+      if (!montoActual || montoActual <= 0) return showToast('Ingresa un monto mayor a $0.', true);
+
+      const btn = document.getElementById('btnGuardar');
+      btn.disabled = true;
+      btn.textContent = 'Guardando...';
+
+      const mov = {
+        fecha,
+        tipo: tipoActual,
+        categoria,
+        descripcion: descripcion || categoria,
+        cuenta,
+        valor: montoActual,
+        estado,
+        etiqueta
+      };
+
+      try {
+        const resp = await apiPost({ action: 'add', movimiento: mov });
+        mov.id = resp && resp.id ? resp.id : 'MOV-' + Date.now();
+        ultimoRegistradoId = mov.id;
+        movimientos.push(mov);
+        guardarCacheLocal();
+
+        montoActual = 0;
+        updateCalc();
+        document.getElementById('inpDesc').value = '';
+        document.getElementById('chkIgnorarGasto').checked = false;
+        aplicarCheckboxIgnorar();
+        actualizarSelectAnios();
+        poblarSugerencias();
+        renderAll();
+        showToast(
+          ignorarEnBalance
+            ? 'Gasto guardado como ignorado en balance'
+            : 'Guardado en Finanzas_SMR'
+        );
+      } catch (err) {
+        showToast('Error al guardar: ' + err.message, true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Guardar en Finanzas_SMR';
+      }
+    }
+
+    async function cargarDatos() {
+      const refreshBtn = document.getElementById('btnRefresh');
+      refreshBtn.classList.add('btn-icon-spin');
+      refreshBtn.disabled = true;
+      setStatus('Sincronizando...', 'ok');
+
+      try {
+        const data = await apiReadMovimientos();
+        movimientos = data;
+        guardarCacheLocal();
+        hideNotice();
+        setStatus('● Conectado', 'ok');
+        actualizarSelectAnios();
+        poblarSugerencias();
+        renderAll();
+      } catch (err) {
+        const cached = leerCacheLocal();
+        if (cached && cached.length) {
+          movimientos = cached;
+          actualizarSelectAnios();
+          poblarSugerencias();
+          renderAll();
+        } else {
+          renderAll();
+        }
+
+        if (err && err.code === 'HTML_RESPONSE') {
+          setStatus('GET sin JSON', 'warn');
+          showNotice(
+            '<strong>Lectura GET pendiente en Apps Script:</strong> El endpoint devolvió HTML en lugar de JSON para <code>?action=list</code>. Las operaciones POST (agregar, editar, eliminar y cambiar estado) ya están conectadas; habilita <code>if (e &amp;&amp; e.parameter &amp;&amp; e.parameter.action === "list")</code> en <code>doGet(e)</code> para sincronizar el historial.'
+          );
+        } else {
+          setStatus(cached ? 'Modo caché' : 'Error de conexión', cached ? 'warn' : 'err');
+          showToast('No se pudo sincronizar: ' + err.message, true);
+        }
+      } finally {
+        refreshBtn.classList.remove('btn-icon-spin');
+        refreshBtn.disabled = false;
+      }
+    }
+
+    function bindListDelegation(containerId) {
+      document.getElementById(containerId).addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+        const action = btn.getAttribute('data-action');
+        const id = btn.getAttribute('data-id');
+        if (!id) return;
+
+        if (action === 'edit') {
+          abrirModalEditar(id);
+        } else if (action === 'delete') {
+          abrirModalEliminar(id);
+        } else if (action === 'status') {
+          const next = btn.getAttribute('data-next') || 'Realizado';
+          cambiarEstadoMovimiento(id, next);
+        }
+      });
+    }
+
+    function registerServiceWorker() {
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        });
+      }
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        const btnInstalar = document.getElementById('btnInstalar');
+        btnInstalar.style.display = 'inline-flex';
+      });
+
+      document.getElementById('btnInstalar').addEventListener('click', async () => {
+        if (!deferredInstallPrompt) return;
+        deferredInstallPrompt.prompt();
+        await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+        document.getElementById('btnInstalar').style.display = 'none';
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const hoy = new Date();
+      const yyyy = String(hoy.getFullYear());
+      const mm = String(hoy.getMonth() + 1).padStart(2, '0');
+      const dd = String(hoy.getDate()).padStart(2, '0');
+
+      document.getElementById('inpFecha').value = `${yyyy}-${mm}-${dd}`;
+      actualizarSelectAnios();
+      document.getElementById('selScope').value = yyyy;
+      document.getElementById('selMonth').value = mm;
+
+      setTipo('Ingreso');
+      updateCalc();
+      bindKeypad();
+      bindListDelegation('listaPendientes');
+      bindListDelegation('listaHistorial');
+      registerServiceWorker();
+
+      document.getElementById('btnTipoIngreso').addEventListener('click', () => setTipo('Ingreso'));
+      document.getElementById('btnTipoGasto').addEventListener('click', () => setTipo('Gasto'));
+      document.getElementById('chkIgnorarGasto').addEventListener('change', aplicarCheckboxIgnorar);
+      document.getElementById('selEtiqueta').addEventListener('change', sincronizarCheckboxDesdeEtiqueta);
+
+      document.getElementById('btnGuardar').addEventListener('click', guardarMovimiento);
+      document.getElementById('btnRefresh').addEventListener('click', cargarDatos);
+      document.getElementById('btnCerrarNotice').addEventListener('click', hideNotice);
+
+      document.getElementById('chkExcludeReg').addEventListener('change', renderAll);
+      document.getElementById('chkExcludeIgnored').addEventListener('change', renderAll);
+      document.getElementById('selScope').addEventListener('change', renderAll);
+      document.getElementById('selMonth').addEventListener('change', renderAll);
+
+      const resetAndRenderHist = () => {
+        limiteHistorial = 120;
+        renderHistorial();
+      };
+      document.getElementById('inpBuscar').addEventListener('input', resetAndRenderHist);
+      document.getElementById('selFiltroAnio').addEventListener('change', resetAndRenderHist);
+      document.getElementById('selFiltroMes').addEventListener('change', resetAndRenderHist);
+      document.getElementById('selFiltroTipo').addEventListener('change', resetAndRenderHist);
+      document.getElementById('btnMostrarMas').addEventListener('click', () => {
+        limiteHistorial += 120;
+        renderHistorial();
+      });
+
+      // Modal Editar
+      document.getElementById('btnCerrarModal').addEventListener('click', cerrarModalEditar);
+      document.getElementById('btnCancelarEdicion').addEventListener('click', cerrarModalEditar);
+      document.getElementById('btnGuardarEdicion').addEventListener('click', guardarEdicion);
+      document.getElementById('modalEditar').addEventListener('click', (e) => {
+        if (e.target.id === 'modalEditar') cerrarModalEditar();
+      });
+      document.getElementById('editTipo').addEventListener('change', actualizarVisibilidadEditIgnorar);
+      document.getElementById('editEtiqueta').addEventListener('change', actualizarVisibilidadEditIgnorar);
+      document.getElementById('chkEditIgnorar').addEventListener('change', (e) => {
+        if (e.target.checked) {
+          document.getElementById('editEtiqueta').value = 'Ignorado';
+        } else if (document.getElementById('editEtiqueta').value === 'Ignorado') {
+          document.getElementById('editEtiqueta').value = 'Variados';
+        }
+      });
+
+      // Modal Eliminar
+      document.getElementById('btnCerrarEliminar').addEventListener('click', cerrarModalEliminar);
+      document.getElementById('btnCancelarEliminar').addEventListener('click', cerrarModalEliminar);
+      document.getElementById('btnConfirmarEliminar').addEventListener('click', confirmarEliminar);
+      document.getElementById('modalEliminar').addEventListener('click', (e) => {
+        if (e.target.id === 'modalEliminar') cerrarModalEliminar();
+      });
+
+      // Banner reciente
+      document.getElementById('btnEditRecent').addEventListener('click', () => {
+        if (ultimoRegistradoId) abrirModalEditar(ultimoRegistradoId);
+      });
+      document.getElementById('btnDelRecent').addEventListener('click', () => {
+        if (ultimoRegistradoId) abrirModalEliminar(ultimoRegistradoId);
+      });
+      document.getElementById('btnDismissRecent').addEventListener('click', () => {
+        ultimoRegistradoId = null;
+        renderRecentBanner();
+      });
+
+      // Navegación inferior + KPI pendientes
+      document.getElementById('tabRegistrar').addEventListener('click', () => switchTab('registrar'));
+      document.getElementById('tabPendientes').addEventListener('click', () => switchTab('pendientes'));
+      document.getElementById('tabHistorial').addEventListener('click', () => switchTab('historial'));
+
+      const kpiPendCard = document.getElementById('kpiPendCard');
+      kpiPendCard.addEventListener('click', () => switchTab('pendientes'));
+      kpiPendCard.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          switchTab('pendientes');
+        }
+      });
+
+      cargarDatos();
+    });
+  </script>
+</body>
+</html>
