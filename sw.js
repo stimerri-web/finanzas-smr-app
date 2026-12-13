@@ -1,10 +1,15 @@
-const CACHE_NAME = 'finanzas-smr-v5';
+const CACHE_NAME = 'finanzas-smr-v6';
 const STATIC_ASSETS = [
   './',
   './index.html',
-  './manifest.json',
-  './icons/icon-192.png',
-  './icons/icon-512.png'
+  './manifest.json?v=2',
+  './icons/icon-192.png?v=2',
+  './icons/icon-512.png?v=2',
+  './icons/icon-maskable-192.png?v=2',
+  './icons/icon-maskable-512.png?v=2',
+  './icons/apple-touch-icon.png?v=2',
+  './icons/favicon-32.png?v=2',
+  './icons/favicon-16.png?v=2'
 ];
 
 self.addEventListener('install', (event) => {
@@ -40,8 +45,13 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  // Network-first (bypassing stale HTTP max-age cache) for HTML documents, with cache fallback offline
-  if (request.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname.endsWith('/')) {
+  // Network-first (bypassing stale HTTP max-age cache) for HTML and manifest so app & icon updates apply immediately
+  if (
+    request.mode === 'navigate' ||
+    url.pathname.endsWith('.html') ||
+    url.pathname.endsWith('/') ||
+    url.pathname.endsWith('manifest.json')
+  ) {
     event.respondWith(
       fetch(request, { cache: 'no-cache' })
         .then((response) => {
@@ -56,7 +66,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Cache-first for static assets (manifest, icons)
+  // Cache-first for versioned static assets (icons)
   event.respondWith(
     caches.match(request).then((cached) => {
       if (cached) return cached;
