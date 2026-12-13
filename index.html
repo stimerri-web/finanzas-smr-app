@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Finanzas SMR</title>
   <meta name="description" content="Finanzas SMR — Control financiero personal de ingresos, gastos, pendientes y balance neto." />
-  <meta name="theme-color" content="#0b0f0d" />
+  <meta name="theme-color" content="#0b0f0d" id="metaThemeColor" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Finanzas SMR" />
@@ -18,9 +18,22 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
 
+  <script>
+    (function () {
+      try {
+        if (localStorage.getItem('finanzas_smr_theme_v1') === 'light') {
+          document.documentElement.setAttribute('data-theme', 'light');
+          var meta = document.getElementById('metaThemeColor');
+          if (meta) meta.setAttribute('content', '#f4f7f5');
+        }
+      } catch (_) {}
+    })();
+  </script>
+
   <style>
     :root {
       --bg: #0b0f0d;
+      --bg-glow: rgba(34, 197, 94, 0.09);
       --surface: #111814;
       --surface-2: #17211c;
       --surface-3: #1d2b24;
@@ -44,15 +57,60 @@
       --amber-text: #fbbf24;
       --amber-soft: rgba(245, 158, 11, 0.13);
       --amber-border: rgba(245, 158, 11, 0.36);
+      --amber-hint: #fde68a;
 
       --blue-text: #60a5fa;
       --blue-soft: rgba(59, 130, 246, 0.14);
+
+      --nav-bg: rgba(14, 20, 17, 0.92);
+      --backdrop-bg: rgba(4, 7, 5, 0.78);
+      --check-tick: #06120b;
 
       --radius-lg: 18px;
       --radius-md: 12px;
       --radius-sm: 9px;
       --shadow-card: 0 6px 24px rgba(0, 0, 0, 0.28);
       --shadow-modal: 0 20px 60px rgba(0, 0, 0, 0.65);
+    }
+
+    :root[data-theme="light"] {
+      color-scheme: light;
+      --bg: #f4f7f5;
+      --bg-glow: rgba(22, 163, 74, 0.08);
+      --surface: #ffffff;
+      --surface-2: #f1f5f3;
+      --surface-3: #e5ede8;
+      --border: rgba(15, 36, 26, 0.11);
+      --border-strong: rgba(15, 36, 26, 0.22);
+      --text: #0f1f17;
+      --muted: #4b6357;
+      --subtle: #6b8075;
+
+      --green: #16a34a;
+      --green-bright: #15803d;
+      --green-soft: rgba(22, 163, 74, 0.11);
+      --green-border: rgba(22, 163, 74, 0.34);
+
+      --red: #dc2626;
+      --red-text: #dc2626;
+      --red-soft: rgba(220, 38, 38, 0.09);
+      --red-border: rgba(220, 38, 38, 0.28);
+
+      --amber: #d97706;
+      --amber-text: #b45309;
+      --amber-soft: rgba(217, 119, 6, 0.11);
+      --amber-border: rgba(217, 119, 6, 0.34);
+      --amber-hint: #92400e;
+
+      --blue-text: #1d4ed8;
+      --blue-soft: rgba(37, 99, 235, 0.10);
+
+      --nav-bg: rgba(255, 255, 255, 0.94);
+      --backdrop-bg: rgba(15, 31, 23, 0.45);
+      --check-tick: #ffffff;
+
+      --shadow-card: 0 4px 18px rgba(15, 31, 23, 0.06);
+      --shadow-modal: 0 20px 50px rgba(15, 31, 23, 0.2);
     }
 
     * {
@@ -69,13 +127,14 @@
       margin: 0;
       font-family: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background-color: var(--bg);
-      background-image: radial-gradient(ellipse 85% 42% at 50% -14%, rgba(34, 197, 94, 0.09), transparent 70%);
+      background-image: radial-gradient(ellipse 85% 42% at 50% -14%, var(--bg-glow), transparent 70%);
       background-attachment: fixed;
       color: var(--text);
       min-height: 100vh;
       padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
       line-height: 1.45;
       -webkit-font-smoothing: antialiased;
+      transition: background-color 0.2s ease, color 0.2s ease;
     }
 
     button, select, input {
@@ -283,7 +342,7 @@
       padding: 11px 13px;
       margin-bottom: 12px;
       font-size: 12.5px;
-      color: #fde68a;
+      color: var(--amber-hint);
     }
 
     .notice-banner.show {
@@ -307,11 +366,11 @@
     .controls {
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 10px;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
-      padding: 14px 15px;
+      padding: 13px 15px;
       margin-bottom: 12px;
       box-shadow: var(--shadow-card);
     }
@@ -349,12 +408,74 @@
       min-width: 240px;
     }
 
+    /* Collapsible Exclusions */
+    .excl-details {
+      border-top: 1px solid var(--border);
+      padding-top: 9px;
+    }
+
+    .excl-summary {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      user-select: none;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--muted);
+      padding: 3px 2px;
+      transition: color 0.15s ease;
+    }
+
+    .excl-summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .excl-summary:hover {
+      color: var(--text);
+    }
+
+    .excl-summary-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .excl-count-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--green-soft);
+      color: var(--green-bright);
+      border: 1px solid rgba(34, 197, 94, 0.24);
+    }
+
+    .excl-count-pill.none {
+      background: var(--surface-2);
+      color: var(--muted);
+      border-color: var(--border);
+    }
+
+    .excl-chevron {
+      width: 16px;
+      height: 16px;
+      color: var(--muted);
+      transition: transform 0.18s ease;
+      flex-shrink: 0;
+    }
+
+    .excl-details[open] .excl-chevron {
+      transform: rotate(180deg);
+    }
+
     .checks-group {
       display: grid;
       grid-template-columns: 1fr;
-      gap: 8px;
+      gap: 9px;
       padding-top: 10px;
-      border-top: 1px solid var(--border);
     }
 
     .checkbox-label {
@@ -388,7 +509,7 @@
       content: "";
       width: 5px;
       height: 9px;
-      border: solid #06120b;
+      border: solid var(--check-tick);
       border-width: 0 2.2px 2.2px 0;
       transform: rotate(45deg) scale(0);
       margin-bottom: 2px;
@@ -418,8 +539,8 @@
 
     .ignore-hint {
       font-size: 11.5px;
-      color: #fde68a;
-      opacity: 0.88;
+      color: var(--amber-hint);
+      opacity: 0.92;
       margin: 4px 0 0 27px;
       font-weight: 500;
     }
@@ -850,13 +971,306 @@
       border-radius: 14px;
     }
 
+    /* Icon-only / Compact Toolbar Buttons */
+    .btn-icon {
+      min-width: 36px;
+      height: 36px;
+      padding: 0 9px;
+      border-radius: 11px;
+    }
+
+    .btn-icon.active-toggle {
+      background: var(--green-soft);
+      border-color: var(--green-border);
+      color: var(--green-bright);
+    }
+
+    /* Dynamic Period Breakdown (Ingresos / Gastos / Gastos variables) */
+    .breakdown-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px 15px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .breakdown-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 11px;
+    }
+
+    .breakdown-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .breakdown-title-wrap h2 {
+      margin: 0;
+      font-size: 14.5px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    .breakdown-total {
+      font-size: 17px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+    }
+
+    .breakdown-total.pos { color: var(--green-bright); }
+    .breakdown-total.neg { color: var(--red-text); }
+    .breakdown-total.var { color: var(--amber-text); }
+
+    .breakdown-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: var(--bg);
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin-bottom: 11px;
+    }
+
+    .breakdown-tab {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      padding: 7px 6px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      outline: none;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .breakdown-tab:focus-visible {
+      outline: 2px solid var(--green-bright);
+      outline-offset: 1px;
+    }
+
+    .breakdown-tab:hover {
+      color: var(--text);
+    }
+
+    .breakdown-tab.active-ing {
+      background: var(--green-soft);
+      border-color: var(--green-border);
+      color: var(--green-bright);
+    }
+
+    .breakdown-tab.active-gas {
+      background: var(--red-soft);
+      border-color: var(--red-border);
+      color: var(--red-text);
+    }
+
+    .breakdown-tab.active-var {
+      background: var(--amber-soft);
+      border-color: var(--amber-border);
+      color: var(--amber-text);
+    }
+
+    .breakdown-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 11px;
+    }
+
+    .meta-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .meta-chip strong {
+      color: var(--text);
+    }
+
+    .meta-chip.clickable {
+      cursor: pointer;
+    }
+
+    .meta-chip.clickable:hover {
+      border-color: var(--amber-border);
+      color: var(--amber-text);
+    }
+
+    .breakdown-bars {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .cat-row {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      padding: 9px 11px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      text-align: left;
+      width: 100%;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .cat-row:hover {
+      border-color: var(--border-strong);
+      background: var(--surface-3);
+    }
+
+    .cat-row-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13px;
+    }
+
+    .cat-name {
+      font-weight: 700;
+      color: var(--text);
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .cat-count {
+      font-size: 11.5px;
+      color: var(--muted);
+      font-weight: 600;
+      margin-left: 5px;
+    }
+
+    .cat-val-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .cat-pct {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .cat-val {
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .cat-track {
+      width: 100%;
+      height: 5px;
+      border-radius: 999px;
+      background: var(--bg);
+      overflow: hidden;
+    }
+
+    .cat-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .cat-fill.ing { background: var(--green-bright); }
+    .cat-fill.gas { background: var(--red-text); }
+    .cat-fill.var { background: var(--amber); }
+
+    .breakdown-recent {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    .breakdown-recent-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 7px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .mini-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .mini-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12.5px;
+      padding: 6px 9px;
+      border-radius: 9px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+    }
+
+    .mini-row-left {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .mini-row-meta {
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 500;
+      margin-left: 5px;
+    }
+
+    .kpi.clickable-ing:hover {
+      border-color: var(--green-border);
+      transform: translateY(-1px);
+    }
+
+    .kpi.clickable-gas:hover {
+      border-color: var(--red-border);
+      transform: translateY(-1px);
+    }
+
     /* Bottom Navigation Bar */
     .nav-bar {
       position: fixed;
       left: 0;
       right: 0;
       bottom: 0;
-      background: rgba(14, 20, 17, 0.92);
+      background: var(--nav-bg);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
       border-top: 1px solid var(--border);
@@ -911,7 +1325,7 @@
       font-size: 11px;
       font-weight: 800;
       font-variant-numeric: tabular-nums;
-      background: rgba(245, 158, 11, 0.2);
+      background: var(--amber-soft);
       color: var(--amber-text);
     }
 
@@ -924,7 +1338,7 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(4, 7, 5, 0.78);
+      background: var(--backdrop-bg);
       backdrop-filter: blur(4px);
       display: none;
       align-items: center;
@@ -980,7 +1394,7 @@
       pointer-events: none;
       max-width: calc(100vw - 28px);
       text-align: center;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.32);
       transition: opacity 0.18s ease, transform 0.18s ease;
     }
 
@@ -991,7 +1405,7 @@
 
     .toast.error {
       border-color: var(--red-border);
-      color: #fecaca;
+      color: var(--red-text);
     }
 
     /* Responsive Breakpoints */
@@ -1091,7 +1505,7 @@
           <label for="editValor">Valor (COP)</label>
           <input type="number" id="editValor" min="0" step="1" inputmode="numeric" />
         </div>
-        <div class="field">
+        <div class="field" id="fieldEditEstado">
           <label for="editEstado">Estado</label>
           <select id="editEstado">
             <option value="Realizado">Realizado</option>
@@ -1099,7 +1513,7 @@
             <option value="Conciliado">Conciliado</option>
           </select>
         </div>
-        <div class="field">
+        <div class="field" id="fieldEditEtiqueta">
           <label for="editEtiqueta">Etiqueta</label>
           <select id="editEtiqueta">
             <option value="Responsabilidades">Responsabilidades</option>
@@ -1160,6 +1574,34 @@
         </div>
       </div>
       <div class="topbar-actions">
+        <button type="button" class="btn btn-icon" id="btnTogglePrivacy" title="Ocultar o mostrar montos" aria-label="Ocultar valores principales" aria-pressed="false">
+          <svg id="iconEyeOpen" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" />
+            <circle cx="12" cy="12" r="3" />
+          </svg>
+          <svg id="iconEyeClosed" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none;">
+            <path d="M17.94 17.94A10.94 10.94 0 0 1 12 19c-6.5 0-10-7-10-7a21.8 21.8 0 0 1 5.06-5.94" />
+            <path d="M9.9 4.24A10.94 10.94 0 0 1 12 5c6.5 0 10 7 10 7a21.8 21.8 0 0 1-3.17 4.49" />
+            <path d="M14.12 14.12a3 3 0 1 1-4.24-4.24" />
+            <line x1="2" y1="2" x2="22" y2="22" />
+          </svg>
+        </button>
+        <button type="button" class="btn btn-icon" id="btnToggleTheme" title="Cambiar a modo blanco" aria-label="Alternar modo claro y oscuro" aria-pressed="false">
+          <svg id="iconSun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2" />
+            <path d="M12 20v2" />
+            <path d="m4.93 4.93 1.41 1.41" />
+            <path d="m17.66 17.66 1.41 1.41" />
+            <path d="M2 12h2" />
+            <path d="M20 12h2" />
+            <path d="m6.34 17.66-1.41 1.41" />
+            <path d="m19.07 4.93-1.41 1.41" />
+          </svg>
+          <svg id="iconMoon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none;">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+          </svg>
+        </button>
         <button type="button" class="btn btn-soft-green" id="btnInstalar" style="display:none;">
           Instalar app
         </button>
@@ -1192,7 +1634,7 @@
       </div>
     </div>
 
-    <!-- Filtros de período y casillas de exclusión -->
+    <!-- Filtros de período y opciones de exclusión plegables -->
     <section class="controls" aria-label="Filtros de período y reglas de balance">
       <div class="controls-top">
         <div class="scope-box">
@@ -1226,21 +1668,32 @@
         </div>
       </div>
 
-      <div class="checks-group">
-        <label class="checkbox-label">
-          <input type="checkbox" id="chkExcludeReg" checked />
-          <span>Excluir "Regulación Mobills" de ingresos operativos</span>
-        </label>
-        <label class="checkbox-label">
-          <input type="checkbox" id="chkExcludeIgnored" checked />
-          <span>Excluir gastos ignorados o Diezmo del balance</span>
-        </label>
-      </div>
+      <details class="excl-details" id="exclDetails">
+        <summary class="excl-summary">
+          <span class="excl-summary-left">
+            <span>Opciones de exclusión</span>
+            <span class="excl-count-pill" id="exclCountPill">2 activas</span>
+          </span>
+          <svg class="excl-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="6 9 12 15 18 9" />
+          </svg>
+        </summary>
+        <div class="checks-group">
+          <label class="checkbox-label">
+            <input type="checkbox" id="chkExcludeReg" checked />
+            <span>Excluir "Regulación Mobills" de ingresos operativos</span>
+          </label>
+          <label class="checkbox-label">
+            <input type="checkbox" id="chkExcludeIgnored" checked />
+            <span>Excluir gastos ignorados o Diezmo del balance</span>
+          </label>
+        </div>
+      </details>
     </section>
 
     <!-- Resumen KPI -->
     <section class="kpi-grid" aria-label="Resumen financiero">
-      <article class="kpi">
+      <article class="kpi clickable clickable-ing" id="kpiIngCard" role="button" tabindex="0" aria-label="Ver desglose de ingresos">
         <div class="kpi-top">
           <span>INGRESOS</span>
           <span class="tag tag-pos">+COP</span>
@@ -1249,7 +1702,7 @@
         <div class="kpi-sub" id="kpiIngresosSub">0 ingresos operativos</div>
       </article>
 
-      <article class="kpi">
+      <article class="kpi clickable clickable-gas" id="kpiGasCard" role="button" tabindex="0" aria-label="Ver desglose de gastos">
         <div class="kpi-top">
           <span>GASTOS</span>
           <span class="tag tag-neg">-COP</span>
@@ -1275,6 +1728,38 @@
         <div class="kpi-val" id="kpiPend">$0</div>
         <div class="kpi-sub" id="kpiPendSub">0 ítems pendientes</div>
       </article>
+    </section>
+
+    <!-- Vista dinámica del período (Ingresos / Gastos / Gastos variables) -->
+    <section class="breakdown-card" id="breakdownCard" aria-label="Desglose dinámico del período">
+      <div class="breakdown-head">
+        <div class="breakdown-title-wrap">
+          <h2 id="breakdownTitle">Desglose de Ingresos</h2>
+          <span class="pill pill-muted" id="breakdownPeriodLabel">Período</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span class="breakdown-total pos" id="breakdownTotal">$0</span>
+          <button type="button" class="btn btn-sm" id="btnToggleBreakdown" aria-expanded="true" title="Ocultar o expandir desglose">Ocultar</button>
+        </div>
+      </div>
+
+      <div id="breakdownBody">
+        <div class="breakdown-tabs" role="tablist" aria-label="Tipo de desglose">
+          <button type="button" class="breakdown-tab active-ing" id="btabIngresos" data-bmode="ingresos" role="tab" aria-selected="true">Ingresos</button>
+          <button type="button" class="breakdown-tab" id="btabGastos" data-bmode="gastos" role="tab" aria-selected="false">Gastos</button>
+          <button type="button" class="breakdown-tab" id="btabVariables" data-bmode="variables" role="tab" aria-selected="false" aria-label="Gastos variables">Variables</button>
+        </div>
+
+        <div class="breakdown-meta" id="breakdownMeta"></div>
+        <div class="breakdown-bars" id="breakdownList"></div>
+        <div class="breakdown-recent" id="breakdownRecentWrap" style="display:none;">
+          <div class="breakdown-recent-head">
+            <span id="breakdownRecentTitle">Movimientos del período</span>
+            <button type="button" class="btn btn-sm" id="btnVerEnHistorial">Ver en Historial</button>
+          </div>
+          <div class="mini-list" id="breakdownRecentList"></div>
+        </div>
+      </div>
     </section>
 
     <!-- Panel 1: Registrar -->
@@ -1323,16 +1808,16 @@
           <datalist id="dlSugerencias"></datalist>
         </div>
 
-        <div class="field">
+        <div class="field full" id="fieldCategoria">
           <label for="selCategoria">Categoría</label>
           <select id="selCategoria"></select>
         </div>
 
-        <div class="field">
+        <div class="field" id="fieldEtiqueta" style="display:none;">
           <label for="selEtiqueta">Etiqueta</label>
           <select id="selEtiqueta">
-            <option value="Responsabilidades">Responsabilidades</option>
             <option value="Variados">Variados</option>
+            <option value="Responsabilidades">Responsabilidades</option>
             <option value="Ignorado">Ignorado</option>
           </select>
         </div>
@@ -1379,7 +1864,7 @@
       </div>
 
       <button type="button" class="btn btn-primary btn-submit" id="btnGuardar">
-        Guardar en Finanzas_SMR
+        Guardar
       </button>
     </section>
 
@@ -1460,6 +1945,8 @@
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycby1RJJpNGqTyakqksHGE-7LxkLrxqqTfZM5FSzWf4LXr9Qq4Cw8qzNJzvdU_zFOFV15xg/exec';
     const CACHE_KEY = 'finanzas_smr_movimientos_v1';
+    const THEME_KEY = 'finanzas_smr_theme_v1';
+    const PRIVACY_KEY = 'finanzas_smr_privacy_v1';
 
     const CATS_INGRESO = [
       'CDT',
@@ -1512,11 +1999,18 @@
     let limiteHistorial = 120;
     let deferredInstallPrompt = null;
     let syncRequestSeq = 0;
+    let ocultarValores = false;
+    let breakdownMode = 'ingresos';
+    let breakdownOpen = true;
 
     function fmtCop(n) {
       const num = Math.round(Number(n) || 0);
       const sign = num < 0 ? '-' : '';
       return sign + '$' + Math.abs(num).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    }
+
+    function fmtVisibleCop(n) {
+      return ocultarValores ? '••••••' : fmtCop(n);
     }
 
     function escapeHtml(s) {
@@ -1563,6 +2057,72 @@
         cat === 'dios' ||
         desc.includes('diezmo')
       );
+    }
+
+    function esGastoVariable(m) {
+      if (String(m.tipo || '').trim().toLowerCase() !== 'gasto') return false;
+      const etq = String(m.etiqueta || '').trim().toLowerCase();
+      return etq !== 'responsabilidades';
+    }
+
+    function aplicarPrivacidadUI() {
+      const btn = document.getElementById('btnTogglePrivacy');
+      const openIcon = document.getElementById('iconEyeOpen');
+      const closedIcon = document.getElementById('iconEyeClosed');
+      btn.setAttribute('aria-pressed', String(ocultarValores));
+      btn.setAttribute('aria-label', ocultarValores ? 'Mostrar valores principales' : 'Ocultar valores principales');
+      btn.setAttribute('title', ocultarValores ? 'Mostrar montos' : 'Ocultar montos');
+      btn.classList.toggle('active-toggle', ocultarValores);
+      openIcon.style.display = ocultarValores ? 'none' : 'block';
+      closedIcon.style.display = ocultarValores ? 'block' : 'none';
+    }
+
+    function togglePrivacidad() {
+      ocultarValores = !ocultarValores;
+      try {
+        localStorage.setItem(PRIVACY_KEY, ocultarValores ? '1' : '0');
+      } catch (_) {}
+      aplicarPrivacidadUI();
+      renderAll();
+    }
+
+    function aplicarTemaUI(tema) {
+      const isLight = tema === 'light';
+      if (isLight) {
+        document.documentElement.setAttribute('data-theme', 'light');
+      } else {
+        document.documentElement.removeAttribute('data-theme');
+      }
+      const meta = document.getElementById('metaThemeColor');
+      if (meta) meta.setAttribute('content', isLight ? '#f4f7f5' : '#0b0f0d');
+
+      const btn = document.getElementById('btnToggleTheme');
+      const sun = document.getElementById('iconSun');
+      const moon = document.getElementById('iconMoon');
+      btn.setAttribute('aria-pressed', String(isLight));
+      btn.setAttribute('title', isLight ? 'Cambiar a modo oscuro' : 'Cambiar a modo blanco');
+      btn.setAttribute('aria-label', isLight ? 'Cambiar a modo oscuro' : 'Cambiar a modo blanco');
+      btn.classList.toggle('active-toggle', isLight);
+      sun.style.display = isLight ? 'none' : 'block';
+      moon.style.display = isLight ? 'block' : 'none';
+    }
+
+    function toggleTema() {
+      const isCurrentlyLight = document.documentElement.getAttribute('data-theme') === 'light';
+      const next = isCurrentlyLight ? 'dark' : 'light';
+      try {
+        localStorage.setItem(THEME_KEY, next);
+      } catch (_) {}
+      aplicarTemaUI(next);
+    }
+
+    function actualizarResumenExclusiones() {
+      const exclReg = document.getElementById('chkExcludeReg').checked;
+      const exclIgn = document.getElementById('chkExcludeIgnored').checked;
+      const activas = (exclReg ? 1 : 0) + (exclIgn ? 1 : 0);
+      const pill = document.getElementById('exclCountPill');
+      pill.textContent = activas === 1 ? '1 activa' : `${activas} activas`;
+      pill.classList.toggle('none', activas === 0);
     }
 
     function showToast(msg, isError = false) {
@@ -1709,46 +2269,84 @@
         .join('');
     }
 
-    function setTipo(tipo) {
+    function setBreakdownMode(mode) {
+      if (!['ingresos', 'gastos', 'variables'].includes(mode)) return;
+      breakdownMode = mode;
+      const bIng = document.getElementById('btabIngresos');
+      const bGas = document.getElementById('btabGastos');
+      const bVar = document.getElementById('btabVariables');
+
+      bIng.className = 'breakdown-tab' + (mode === 'ingresos' ? ' active-ing' : '');
+      bGas.className = 'breakdown-tab' + (mode === 'gastos' ? ' active-gas' : '');
+      bVar.className = 'breakdown-tab' + (mode === 'variables' ? ' active-var' : '');
+
+      bIng.setAttribute('aria-selected', String(mode === 'ingresos'));
+      bGas.setAttribute('aria-selected', String(mode === 'gastos'));
+      bVar.setAttribute('aria-selected', String(mode === 'variables'));
+
+      renderAll();
+    }
+
+    function setTipo(tipo, opts = {}) {
+      const syncBreakdown = opts.syncBreakdown !== false;
       tipoActual = tipo;
+      const esGasto = tipo === 'Gasto';
+
       document.getElementById('btnTipoIngreso').className =
-        'type-btn' + (tipo === 'Ingreso' ? ' active-ing' : '');
+        'type-btn' + (!esGasto ? ' active-ing' : '');
       document.getElementById('btnTipoGasto').className =
-        'type-btn' + (tipo === 'Gasto' ? ' active-gas' : '');
+        'type-btn' + (esGasto ? ' active-gas' : '');
       document.getElementById('calcDisplay').className =
-        'calc-display' + (tipo === 'Gasto' ? ' gasto' : '');
+        'calc-display' + (esGasto ? ' gasto' : '');
       document.getElementById('lblTipoHint').textContent =
-        tipo === 'Ingreso'
+        !esGasto
           ? 'Registra un ingreso operativo o de inversión'
           : 'Registra un gasto o márcalo como ignorado en balance';
 
       const boxIgn = document.getElementById('boxIgnorarGasto');
-      boxIgn.style.display = tipo === 'Gasto' ? 'block' : 'none';
-      if (tipo !== 'Gasto') {
+      const fieldEtq = document.getElementById('fieldEtiqueta');
+      const fieldCat = document.getElementById('fieldCategoria');
+
+      boxIgn.style.display = esGasto ? 'block' : 'none';
+      fieldEtq.style.display = esGasto ? 'flex' : 'none';
+      fieldCat.classList.toggle('full', !esGasto);
+
+      if (!esGasto) {
         document.getElementById('chkIgnorarGasto').checked = false;
       }
 
       const selCat = document.getElementById('selCategoria');
-      const lista = tipo === 'Ingreso' ? CATS_INGRESO : CATS_GASTO;
+      const lista = !esGasto ? CATS_INGRESO : CATS_GASTO;
       selCat.innerHTML = lista.map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
-      document.getElementById('selEtiqueta').value =
-        tipo === 'Ingreso' ? 'Responsabilidades' : 'Variados';
+      if (esGasto) {
+        document.getElementById('selEtiqueta').value = 'Variados';
+      }
+
+      if (syncBreakdown) {
+        setBreakdownMode(esGasto ? 'gastos' : 'ingresos');
+      }
     }
 
     function aplicarCheckboxIgnorar() {
+      if (tipoActual !== 'Gasto') return;
       const chk = document.getElementById('chkIgnorarGasto');
       const selEtq = document.getElementById('selEtiqueta');
       if (chk && chk.checked) {
         selEtq.value = 'Ignorado';
       } else if (selEtq.value === 'Ignorado') {
-        selEtq.value = tipoActual === 'Ingreso' ? 'Responsabilidades' : 'Variados';
+        selEtq.value = 'Variados';
       }
     }
 
     function sincronizarCheckboxDesdeEtiqueta() {
       if (tipoActual !== 'Gasto') return;
-      document.getElementById('chkIgnorarGasto').checked =
-        document.getElementById('selEtiqueta').value === 'Ignorado';
+      const val = document.getElementById('selEtiqueta').value;
+      document.getElementById('chkIgnorarGasto').checked = val === 'Ignorado';
+      if (val === 'Variados') {
+        setBreakdownMode('variables');
+      } else if (val === 'Responsabilidades') {
+        setBreakdownMode('gastos');
+      }
     }
 
     function updateCalc() {
@@ -1824,6 +2422,18 @@
       if (tab === 'historial') renderHistorial();
     }
 
+    function abrirEnHistorial({ tipo = 'ALL', query = '' } = {}) {
+      const scope = document.getElementById('selScope').value;
+      const month = document.getElementById('selMonth').value;
+      document.getElementById('selFiltroAnio').value = scope;
+      document.getElementById('selFiltroMes').value = month;
+      document.getElementById('selFiltroTipo').value = tipo;
+      document.getElementById('inpBuscar').value = query;
+      limiteHistorial = 120;
+      switchTab('historial');
+      document.getElementById('panel-historial').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
     function renderRecentBanner() {
       const banner = document.getElementById('recentBanner');
       if (!ultimoRegistradoId) {
@@ -1838,9 +2448,155 @@
       }
       banner.style.display = 'flex';
       document.getElementById('recentTitle').textContent =
-        `Recién guardado: ${m.descripcion} (${fmtCop(m.valor)})`;
+        `Recién guardado: ${m.descripcion} (${fmtVisibleCop(m.valor)})`;
       document.getElementById('recentMeta').textContent =
-        `${m.fecha} · ${m.tipo} · ${m.categoria} · ${m.etiqueta || ''}`;
+        [m.fecha, m.tipo, m.categoria, m.etiqueta].filter(Boolean).join(' · ');
+    }
+
+    function renderBreakdown(ctx) {
+      const {
+        ingList,
+        gasList,
+        varList,
+        fijosSum,
+        fijosCnt,
+        varSum,
+        varCnt,
+        ignCant,
+        ignMonto,
+        regCant,
+        regMonto,
+        sumIng,
+        sumGas,
+        exclReg,
+        exclIgn,
+        etiquetaPeriodo
+      } = ctx;
+
+      const titleEl = document.getElementById('breakdownTitle');
+      const periodEl = document.getElementById('breakdownPeriodLabel');
+      const totalEl = document.getElementById('breakdownTotal');
+      const metaEl = document.getElementById('breakdownMeta');
+      const listEl = document.getElementById('breakdownList');
+      const recentWrap = document.getElementById('breakdownRecentWrap');
+      const recentTitle = document.getElementById('breakdownRecentTitle');
+      const recentList = document.getElementById('breakdownRecentList');
+
+      periodEl.textContent = etiquetaPeriodo;
+
+      let activeItems = ingList;
+      let activeTotal = sumIng;
+      let fillClass = 'ing';
+      let valColorClass = 'pos';
+
+      if (breakdownMode === 'ingresos') {
+        titleEl.textContent = 'Ingresos del período';
+        activeItems = ingList;
+        activeTotal = sumIng;
+        fillClass = 'ing';
+        valColorClass = 'pos';
+        metaEl.innerHTML =
+          `<span class="meta-chip">Registros: <strong>${ingList.length}</strong></span>` +
+          (exclReg && regCant > 0
+            ? `<span class="meta-chip">Regulación excluida: <strong>${fmtVisibleCop(regMonto)}</strong></span>`
+            : `<span class="meta-chip">Modo: <strong>${exclReg ? 'Operativos' : 'Totales'}</strong></span>`);
+      } else if (breakdownMode === 'gastos') {
+        titleEl.textContent = 'Gastos del período';
+        activeItems = gasList;
+        activeTotal = sumGas;
+        fillClass = 'gas';
+        valColorClass = 'neg';
+        const pctVar = sumGas > 0 ? Math.round((varSum / sumGas) * 100) : 0;
+        metaEl.innerHTML =
+          `<span class="meta-chip">Fijos (Resp.): <strong>${fmtVisibleCop(fijosSum)}</strong> (${fijosCnt})</span>` +
+          `<button type="button" class="meta-chip clickable" id="chipJumpVariables">Variables: <strong>${fmtVisibleCop(varSum)}</strong> (${pctVar}%)</button>` +
+          (exclIgn && ignCant > 0
+            ? `<span class="meta-chip">Ignorados: <strong>${fmtVisibleCop(ignMonto)}</strong> (${ignCant})</span>`
+            : '');
+      } else {
+        titleEl.textContent = 'Gastos variables del período';
+        activeItems = varList;
+        activeTotal = varSum;
+        fillClass = 'var';
+        valColorClass = 'neg';
+        const pctOfGas = sumGas > 0 ? Math.round((varSum / sumGas) * 100) : 0;
+        metaEl.innerHTML =
+          `<span class="meta-chip">Variables (Variados): <strong>${varCnt}</strong> movs</span>` +
+          `<span class="meta-chip">Peso sobre gastos: <strong>${pctOfGas}%</strong></span>` +
+          `<span class="meta-chip">Fijos aparte: <strong>${fmtVisibleCop(fijosSum)}</strong></span>`;
+      }
+
+      totalEl.textContent = fmtVisibleCop(activeTotal);
+      totalEl.className = 'breakdown-total ' + valColorClass;
+
+      const chipJump = document.getElementById('chipJumpVariables');
+      if (chipJump) {
+        chipJump.addEventListener('click', () => setBreakdownMode('variables'));
+      }
+
+      if (!activeItems.length) {
+        listEl.innerHTML =
+          `<div class="empty-state" style="padding:16px;">No hay movimientos registrados en esta vista para ${escapeHtml(etiquetaPeriodo)}.</div>`;
+        recentWrap.style.display = 'none';
+        return;
+      }
+
+      const byCat = new Map();
+      activeItems.forEach((m) => {
+        const cat = String(m.categoria || 'Sin categoría').trim() || 'Sin categoría';
+        const cur = byCat.get(cat) || { cat, total: 0, count: 0 };
+        cur.total += Number(m.valor) || 0;
+        cur.count += 1;
+        byCat.set(cat, cur);
+      });
+
+      const sortedCats = Array.from(byCat.values()).sort((a, b) => b.total - a.total);
+      const maxVal = sortedCats[0] ? sortedCats[0].total : 1;
+
+      listEl.innerHTML = sortedCats
+        .map((c) => {
+          const pct = activeTotal > 0 ? Math.round((c.total / activeTotal) * 100) : 0;
+          const barW = maxVal > 0 ? Math.max(4, Math.round((c.total / maxVal) * 100)) : 0;
+          return `
+            <button type="button" class="cat-row" data-bcat="${escapeHtml(c.cat)}">
+              <div class="cat-row-top">
+                <span class="cat-name">${escapeHtml(c.cat)}<span class="cat-count">(${c.count})</span></span>
+                <span class="cat-val-wrap">
+                  <span class="cat-pct">${pct}%</span>
+                  <span class="cat-val ${valColorClass === 'pos' ? 'amount-pos' : 'amount-neg'}" style="font-size:13px;">${fmtVisibleCop(c.total)}</span>
+                </span>
+              </div>
+              <div class="cat-track">
+                <div class="cat-fill ${fillClass}" style="width:${barW}%;"></div>
+              </div>
+            </button>
+          `;
+        })
+        .join('');
+
+      const recientes = activeItems
+        .slice()
+        .sort((a, b) => String(b.fecha || '').localeCompare(String(a.fecha || '')))
+        .slice(0, 5);
+
+      recentWrap.style.display = 'block';
+      recentTitle.textContent = `Últimos ${recientes.length} de ${activeItems.length} en ${etiquetaPeriodo}`;
+      recentList.innerHTML = recientes
+        .map((m) => {
+          const isIng = m.tipo === 'Ingreso';
+          return `
+            <div class="mini-row">
+              <span class="mini-row-left">
+                ${escapeHtml(m.descripcion || m.categoria || 'Sin descripción')}
+                <span class="mini-row-meta">${escapeHtml(m.fecha)} · ${escapeHtml(m.categoria || '')}</span>
+              </span>
+              <span class="${isIng ? 'amount-pos' : 'amount-neg'}" style="font-size:12.5px;">
+                ${isIng ? '+' : '-'}${fmtVisibleCop(m.valor)}
+              </span>
+            </div>
+          `;
+        })
+        .join('');
     }
 
     function renderAll() {
@@ -1848,6 +2604,8 @@
       const exclIgn = document.getElementById('chkExcludeIgnored').checked;
       const scope = document.getElementById('selScope').value;
       const month = document.getElementById('selMonth').value;
+
+      actualizarResumenExclusiones();
 
       const filtradosScope = movimientos.filter((m) => {
         const f = String(m.fecha || '');
@@ -1862,6 +2620,16 @@
       let cntGas = 0;
       let ignCant = 0;
       let ignMonto = 0;
+      let regCant = 0;
+      let regMonto = 0;
+      let fijosSum = 0;
+      let fijosCnt = 0;
+      let varSum = 0;
+      let varCnt = 0;
+
+      const ingList = [];
+      const gasList = [];
+      const varList = [];
 
       filtradosScope.forEach((m) => {
         const val = Number(m.valor) || 0;
@@ -1874,13 +2642,27 @@
         }
 
         if (tipo === 'Ingreso') {
-          if (exclReg && String(m.categoria || '').trim() === 'Regulación Mobills') return;
+          if (String(m.categoria || '').trim() === 'Regulación Mobills') {
+            regCant++;
+            regMonto += val;
+            if (exclReg) return;
+          }
           sumIng += val;
           cntIng++;
+          ingList.push(m);
         } else if (tipo === 'Gasto') {
           if (exclIgn && ignorado) return;
           sumGas += val;
           cntGas++;
+          gasList.push(m);
+          if (esGastoVariable(m)) {
+            varSum += val;
+            varCnt++;
+            varList.push(m);
+          } else {
+            fijosSum += val;
+            fijosCnt++;
+          }
         }
       });
 
@@ -1899,25 +2681,43 @@
 
       document.getElementById('countSubtitle').textContent =
         `${movimientos.length} movimientos sincronizados`;
-      document.getElementById('kpiIngresos').textContent = fmtCop(sumIng);
+      document.getElementById('kpiIngresos').textContent = fmtVisibleCop(sumIng);
       document.getElementById('kpiIngresosSub').textContent =
         `${cntIng} ingresos ${exclReg ? 'operativos' : 'totales'}`;
-      document.getElementById('kpiGastos').textContent = fmtCop(sumGas);
+      document.getElementById('kpiGastos').textContent = fmtVisibleCop(sumGas);
       document.getElementById('kpiGastosSub').textContent =
         exclIgn && ignCant > 0
-          ? `${cntGas} gastos (${ignCant} ignorados: ${fmtCop(ignMonto)})`
+          ? `${cntGas} gastos (${ignCant} ignorados: ${fmtVisibleCop(ignMonto)})`
           : `${cntGas} gastos`;
 
       const kpiNeto = document.getElementById('kpiNeto');
-      kpiNeto.textContent = fmtCop(neto);
+      kpiNeto.textContent = fmtVisibleCop(neto);
       kpiNeto.className = 'kpi-val ' + (neto >= 0 ? 'pos' : 'neg');
       document.getElementById('kpiNetoSub').textContent = etiquetaPeriodo;
 
-      document.getElementById('kpiPend').textContent = fmtCop(sumPend);
+      document.getElementById('kpiPend').textContent = fmtVisibleCop(sumPend);
       document.getElementById('kpiPendSub').textContent =
         `${pendientes.length} ${pendientes.length === 1 ? 'ítem pendiente' : 'ítems pendientes'}`;
       document.getElementById('navPendBadge').textContent = pendientes.length;
 
+      renderBreakdown({
+        ingList,
+        gasList,
+        varList,
+        fijosSum,
+        fijosCnt,
+        varSum,
+        varCnt,
+        ignCant,
+        ignMonto,
+        regCant,
+        regMonto,
+        sumIng,
+        sumGas,
+        exclReg,
+        exclIgn,
+        etiquetaPeriodo
+      });
       renderRecentBanner();
       renderPendientes();
       renderHistorial();
@@ -1927,7 +2727,7 @@
       const pend = movimientos.filter(esPendiente);
       const total = pend.reduce((acc, m) => acc + (Number(m.valor) || 0), 0);
       document.getElementById('pendSummaryLabel').textContent =
-        `${pend.length} ${pend.length === 1 ? 'pendiente' : 'pendientes'} · ${fmtCop(total)}`;
+        `${pend.length} ${pend.length === 1 ? 'pendiente' : 'pendientes'} · ${fmtVisibleCop(total)}`;
 
       const cont = document.getElementById('listaPendientes');
       if (!pend.length) {
@@ -2087,6 +2887,8 @@
     function actualizarVisibilidadEditIgnorar() {
       const esGasto = document.getElementById('editTipo').value === 'Gasto';
       document.getElementById('boxEditIgnorar').style.display = esGasto ? 'block' : 'none';
+      document.getElementById('fieldEditEtiqueta').style.display = esGasto ? 'flex' : 'none';
+      document.getElementById('fieldEditEstado').classList.toggle('full', !esGasto);
       document.getElementById('chkEditIgnorar').checked =
         esGasto && document.getElementById('editEtiqueta').value === 'Ignorado';
     }
@@ -2098,7 +2900,7 @@
     async function guardarEdicion() {
       const id = document.getElementById('editId').value;
       const tipo = document.getElementById('editTipo').value;
-      let etiqueta = document.getElementById('editEtiqueta').value;
+      let etiqueta = tipo === 'Gasto' ? document.getElementById('editEtiqueta').value : '';
       if (tipo === 'Gasto' && document.getElementById('chkEditIgnorar').checked) {
         etiqueta = 'Ignorado';
       }
@@ -2212,9 +3014,10 @@
       const descripcion = document.getElementById('inpDesc').value.trim();
       const cuenta = document.getElementById('selCuenta').value;
       const estado = normalizarEstado(document.getElementById('selEstado').value);
-      let etiqueta = document.getElementById('selEtiqueta').value;
+      const esGasto = tipoActual === 'Gasto';
+      let etiqueta = esGasto ? document.getElementById('selEtiqueta').value : '';
       const ignorarEnBalance =
-        tipoActual === 'Gasto' && document.getElementById('chkIgnorarGasto').checked;
+        esGasto && document.getElementById('chkIgnorarGasto').checked;
 
       if (ignorarEnBalance) {
         etiqueta = 'Ignorado';
@@ -2257,13 +3060,13 @@
         showToast(
           ignorarEnBalance
             ? 'Gasto guardado como ignorado en balance'
-            : 'Guardado en Finanzas_SMR'
+            : 'Movimiento guardado'
         );
       } catch (err) {
         showToast('Error al guardar: ' + err.message, true);
       } finally {
         btn.disabled = false;
-        btn.textContent = 'Guardar en Finanzas_SMR';
+        btn.textContent = 'Guardar';
       }
     }
 
@@ -2360,6 +3163,19 @@
     }
 
     document.addEventListener('DOMContentLoaded', () => {
+      try {
+        ocultarValores = localStorage.getItem(PRIVACY_KEY) === '1';
+      } catch (_) {
+        ocultarValores = false;
+      }
+      aplicarPrivacidadUI();
+
+      let savedTheme = 'dark';
+      try {
+        if (localStorage.getItem(THEME_KEY) === 'light') savedTheme = 'light';
+      } catch (_) {}
+      aplicarTemaUI(savedTheme);
+
       const hoy = new Date();
       const yyyy = String(hoy.getFullYear());
       const mm = String(hoy.getMonth() + 1).padStart(2, '0');
@@ -2370,12 +3186,15 @@
       document.getElementById('selScope').value = yyyy;
       document.getElementById('selMonth').value = mm;
 
-      setTipo('Ingreso');
+      setTipo('Ingreso', { syncBreakdown: false });
       updateCalc();
       bindKeypad();
       bindListDelegation('listaPendientes');
       bindListDelegation('listaHistorial');
       registerServiceWorker();
+
+      document.getElementById('btnTogglePrivacy').addEventListener('click', togglePrivacidad);
+      document.getElementById('btnToggleTheme').addEventListener('click', toggleTema);
 
       document.getElementById('btnTipoIngreso').addEventListener('click', () => setTipo('Ingreso'));
       document.getElementById('btnTipoGasto').addEventListener('click', () => setTipo('Gasto'));
@@ -2383,13 +3202,54 @@
       document.getElementById('selEtiqueta').addEventListener('change', sincronizarCheckboxDesdeEtiqueta);
 
       document.getElementById('btnGuardar').addEventListener('click', guardarMovimiento);
-      document.getElementById('btnRefresh').addEventListener('click', cargarDatos);
+      document.getElementById('btnRefresh').addEventListener('click', () => cargarDatos());
       document.getElementById('btnCerrarNotice').addEventListener('click', hideNotice);
 
       document.getElementById('chkExcludeReg').addEventListener('change', renderAll);
       document.getElementById('chkExcludeIgnored').addEventListener('change', renderAll);
       document.getElementById('selScope').addEventListener('change', renderAll);
       document.getElementById('selMonth').addEventListener('change', renderAll);
+
+      // Desglose dinámico (Ingresos / Gastos / Gastos variables)
+      const expandirDesglose = () => {
+        if (!breakdownOpen) {
+          breakdownOpen = true;
+          document.getElementById('breakdownBody').style.display = 'block';
+          const btnToggle = document.getElementById('btnToggleBreakdown');
+          btnToggle.textContent = 'Ocultar';
+          btnToggle.setAttribute('aria-expanded', 'true');
+        }
+      };
+
+      document.getElementById('btabIngresos').addEventListener('click', () => setBreakdownMode('ingresos'));
+      document.getElementById('btabGastos').addEventListener('click', () => setBreakdownMode('gastos'));
+      document.getElementById('btabVariables').addEventListener('click', () => setBreakdownMode('variables'));
+
+      document.getElementById('btnToggleBreakdown').addEventListener('click', () => {
+        breakdownOpen = !breakdownOpen;
+        document.getElementById('breakdownBody').style.display = breakdownOpen ? 'block' : 'none';
+        const btnToggle = document.getElementById('btnToggleBreakdown');
+        btnToggle.textContent = breakdownOpen ? 'Ocultar' : 'Mostrar';
+        btnToggle.setAttribute('aria-expanded', String(breakdownOpen));
+      });
+
+      document.getElementById('breakdownList').addEventListener('click', (e) => {
+        const row = e.target.closest('button.cat-row[data-bcat]');
+        if (!row) return;
+        const cat = row.getAttribute('data-bcat') || '';
+        const tipo = breakdownMode === 'ingresos' ? 'Ingreso' : 'Gasto';
+        abrirEnHistorial({ tipo, query: cat });
+      });
+
+      document.getElementById('btnVerEnHistorial').addEventListener('click', () => {
+        if (breakdownMode === 'ingresos') {
+          abrirEnHistorial({ tipo: 'Ingreso', query: '' });
+        } else if (breakdownMode === 'variables') {
+          abrirEnHistorial({ tipo: 'Gasto', query: 'Variados' });
+        } else {
+          abrirEnHistorial({ tipo: 'Gasto', query: '' });
+        }
+      });
 
       const resetAndRenderHist = () => {
         limiteHistorial = 120;
@@ -2441,19 +3301,31 @@
         renderRecentBanner();
       });
 
-      // Navegación inferior + KPI pendientes
+      // Navegación inferior + KPI cards clicables
       document.getElementById('tabRegistrar').addEventListener('click', () => switchTab('registrar'));
       document.getElementById('tabPendientes').addEventListener('click', () => switchTab('pendientes'));
       document.getElementById('tabHistorial').addEventListener('click', () => switchTab('historial'));
 
-      const kpiPendCard = document.getElementById('kpiPendCard');
-      kpiPendCard.addEventListener('click', () => switchTab('pendientes'));
-      kpiPendCard.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          switchTab('pendientes');
-        }
+      const bindCardAction = (elId, fn) => {
+        const el = document.getElementById(elId);
+        el.addEventListener('click', fn);
+        el.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            fn();
+          }
+        });
+      };
+
+      bindCardAction('kpiIngCard', () => {
+        expandirDesglose();
+        setBreakdownMode('ingresos');
       });
+      bindCardAction('kpiGasCard', () => {
+        expandirDesglose();
+        setBreakdownMode('gastos');
+      });
+      bindCardAction('kpiPendCard', () => switchTab('pendientes'));
 
       cargarDatos();
     });
