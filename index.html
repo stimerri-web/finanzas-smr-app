@@ -1560,6 +1560,23 @@
       min-height: 44px;
     }
 
+    .field-error-msg {
+      display: none;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--red-text);
+      margin-top: 2px;
+    }
+
+    .field-error-msg.show {
+      display: block;
+    }
+
+    #panel-registrar input.input-error {
+      border-color: var(--red-text);
+      box-shadow: 0 0 0 2px var(--red-soft);
+    }
+
     /* Historial Search & Collapsible Filters */
     .hist-search-wrap {
       margin-bottom: 8px;
@@ -2443,6 +2460,7 @@
               <input type="text" id="inpDesc" placeholder="Ej: Gasolina, Mercado, Pago cuota..." autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="acDropdown" />
               <div class="ac-dropdown" id="acDropdown" role="listbox" aria-label="Sugerencias previas"></div>
             </div>
+            <span class="field-error-msg" id="descErrorMsg" role="alert">Pon una descripción</span>
           </div>
 
           <!-- En Ingreso: Categoría (50%) + Cuenta (50%); en Gasto: Categoría + Etiqueta y Cuenta abajo -->
@@ -3201,11 +3219,37 @@
       });
     }
 
+    function limpiarErrorDescripcion() {
+      const inp = document.getElementById('inpDesc');
+      const err = document.getElementById('descErrorMsg');
+      if (inp) {
+        inp.classList.remove('input-error');
+        inp.removeAttribute('aria-invalid');
+      }
+      if (err) err.classList.remove('show');
+    }
+
+    function mostrarErrorDescripcion() {
+      const inp = document.getElementById('inpDesc');
+      const err = document.getElementById('descErrorMsg');
+      if (err) err.classList.add('show');
+      if (inp) {
+        inp.classList.add('input-error');
+        inp.setAttribute('aria-invalid', 'true');
+        try {
+          inp.focus();
+        } catch (_) {}
+      }
+      haptic(15);
+      showToast('Pon una descripción', true);
+    }
+
     function seleccionarSugerencia(idx) {
       const entry = acMatches[idx];
       if (!entry) return;
       haptic(8);
       document.getElementById('inpDesc').value = entry.descripcion;
+      limpiarErrorDescripcion();
       lastAutoAppliedKey = entry.key;
       aplicarAutocompletado(entry);
       closeAutocomplete();
@@ -3216,7 +3260,9 @@
       const raw = inp.value || '';
       const qNorm = normalizarTexto(raw).trim();
 
-      if (!qNorm) {
+      if (qNorm) {
+        limpiarErrorDescripcion();
+      } else {
         lastAutoAppliedKey = '';
         closeAutocomplete();
         return;
@@ -3294,6 +3340,7 @@
       const esGasto = tipo === 'Gasto';
 
       closeAutocomplete();
+      limpiarErrorDescripcion();
       lastAutoAppliedKey = '';
 
       document.getElementById('btnTipoIngreso').className =
@@ -4337,6 +4384,11 @@
 
       if (!fecha) return showToast('Selecciona una fecha.', true);
       if (!montoActual || montoActual <= 0) return showToast('Ingresa un monto mayor a $0.', true);
+      if (!descripcion) {
+        mostrarErrorDescripcion();
+        return;
+      }
+      limpiarErrorDescripcion();
 
       haptic(12);
 
@@ -4345,7 +4397,7 @@
         fecha,
         tipo: tipoActual,
         categoria,
-        descripcion: descripcion || categoria,
+        descripcion,
         cuenta,
         valor: montoActual,
         estado,
