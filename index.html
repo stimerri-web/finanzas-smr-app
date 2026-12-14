@@ -565,7 +565,12 @@
       background: var(--amber-soft);
       border: 1px solid var(--amber-border);
       border-radius: var(--radius-md);
-      padding: 10px 12px;
+      padding: 7px 10px;
+    }
+
+    .ignore-box .checkbox-label {
+      font-size: 12px;
+      gap: 8px;
     }
 
     .ignore-box .checkbox-label input[type="checkbox"]:checked {
@@ -1065,8 +1070,8 @@
       background: var(--bg);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 11px 14px;
-      margin-bottom: 8px;
+      padding: 9px 13px;
+      margin-bottom: 7px;
       cursor: text;
       transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
@@ -1214,30 +1219,30 @@
 
     /* Quick Category Chips */
     .quick-cats-wrap {
-      margin-bottom: 10px;
+      margin-bottom: 8px;
     }
 
     .quick-cats-label {
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 700;
       color: var(--muted);
-      margin-bottom: 6px;
+      margin-bottom: 4px;
       display: block;
     }
 
     .quick-cats {
       display: flex;
       flex-wrap: wrap;
-      gap: 6px;
+      gap: 5px;
     }
 
     .cat-chip {
       border: 1px solid var(--border);
       background: var(--surface-2);
       color: var(--text);
-      padding: 6px 11px;
+      padding: 5px 10px;
       border-radius: 999px;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 700;
       cursor: pointer;
       transition: all 0.14s ease;
@@ -1268,28 +1273,79 @@
     .form-stack {
       display: flex;
       flex-direction: column;
-      gap: 10px;
-      margin-bottom: 12px;
+      gap: 8px;
+      margin-bottom: 10px;
     }
 
     .form-row-2col {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 9px;
+      gap: 8px;
     }
 
     .cat-cuenta-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 9px;
+      gap: 8px;
     }
 
-    .cat-cuenta-grid.is-ingreso #fieldEtiqueta {
+    .cat-cuenta-grid.is-ingreso #fieldEtiqueta,
+    .cat-cuenta-grid.is-ingreso #rowCuentaPill {
       display: none;
+    }
+
+    .cat-cuenta-grid.is-gasto #rowCuentaPill {
+      grid-column: 1 / -1;
     }
 
     .cat-cuenta-grid.is-gasto #fieldCuenta {
       grid-column: 1 / -1;
+    }
+
+    .cat-cuenta-grid.is-gasto:not(.cuenta-open) #fieldCuenta {
+      display: none;
+    }
+
+    /* Compact Cuenta Pill in Gasto */
+    .cuenta-pill-row {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+    }
+
+    .cuenta-pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 600;
+      line-height: 1.25;
+      cursor: pointer;
+      transition: border-color 0.14s ease, background-color 0.14s ease, transform 0.1s ease;
+    }
+
+    .cuenta-pill-btn strong {
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    .cuenta-pill-action {
+      color: var(--green-bright);
+      font-weight: 700;
+    }
+
+    .cuenta-pill-btn:hover {
+      border-color: var(--border-strong);
+      background: var(--surface-3);
+    }
+
+    .cuenta-pill-btn:active {
+      transform: scale(0.98);
     }
 
     .form-grid {
@@ -1302,7 +1358,7 @@
     .field {
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 3px;
       min-width: 0;
     }
 
@@ -1429,6 +1485,63 @@
       font-size: 15px;
       border-radius: 13px;
       min-height: 48px;
+    }
+
+    /* Compact vertical rhythm inside + Registrar so Guardar fits above nav-bar without scroll */
+    #panel-registrar .panel-card {
+      padding: 11px 13px;
+    }
+
+    #panel-registrar .type-toggle {
+      margin-bottom: 7px;
+    }
+
+    #panel-registrar .type-btn {
+      padding: 7px 10px;
+    }
+
+    #panel-registrar .amount-hero {
+      padding: 7px 12px;
+      margin-bottom: 6px;
+    }
+
+    #panel-registrar .calc-currency,
+    #panel-registrar .calc-sizer::after,
+    #panel-registrar input.calc-display {
+      font-size: 30px;
+    }
+
+    #panel-registrar .quick-row {
+      margin-bottom: 8px;
+    }
+
+    #panel-registrar .quick-key {
+      padding: 6.5px 4px;
+    }
+
+    #panel-registrar .quick-cats-wrap {
+      margin-bottom: 7px;
+    }
+
+    #panel-registrar .form-stack {
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    #panel-registrar .field select,
+    #panel-registrar .field input[type="text"],
+    #panel-registrar .field input[type="date"] {
+      padding: 7.5px 10px;
+      font-size: 13px;
+    }
+
+    #panel-registrar .ignore-box {
+      padding: 6px 10px;
+    }
+
+    #panel-registrar .btn-submit {
+      padding: 10px 16px;
+      min-height: 44px;
     }
 
     /* Historial Search & Collapsible Filters */
@@ -2332,6 +2445,14 @@
               </select>
             </div>
 
+            <div class="cuenta-pill-row" id="rowCuentaPill">
+              <button type="button" class="cuenta-pill-btn" id="btnToggleCuentaGasto" aria-expanded="false" aria-controls="fieldCuenta">
+                <span>Cuenta: <strong id="lblCuentaPill">Cuenta Ahorro</strong></span>
+                <span aria-hidden="true">·</span>
+                <span class="cuenta-pill-action" id="lblCuentaAction">Cambiar</span>
+              </button>
+            </div>
+
             <div class="field" id="fieldCuenta">
               <label for="selCuenta">Cuenta</label>
               <select id="selCuenta">
@@ -2980,7 +3101,11 @@
       }
 
       if (entry.cuenta && seleccionarValorSelect(selCuenta, entry.cuenta)) {
+        actualizarPillCuenta();
         flashAutofill(selCuenta);
+        if (tipoActual === 'Gasto') {
+          flashAutofill(document.getElementById('btnToggleCuentaGasto'));
+        }
       }
 
       if (tipoActual === 'Gasto') {
@@ -3129,6 +3254,24 @@
       }
     }
 
+    function actualizarPillCuenta() {
+      const selCuenta = document.getElementById('selCuenta');
+      const lbl = document.getElementById('lblCuentaPill');
+      if (selCuenta && lbl) {
+        lbl.textContent = selCuenta.value || 'Cuenta Ahorro';
+      }
+    }
+
+    function setCuentaGastoAbierta(open) {
+      const grid = document.getElementById('gridCatCuenta');
+      const btn = document.getElementById('btnToggleCuentaGasto');
+      const act = document.getElementById('lblCuentaAction');
+      const isOpen = Boolean(open);
+      if (grid) grid.classList.toggle('cuenta-open', isOpen);
+      if (btn) btn.setAttribute('aria-expanded', String(isOpen));
+      if (act) act.textContent = isOpen ? 'Listo' : 'Cambiar';
+    }
+
     function setTipo(tipo, opts = {}) {
       const syncBreakdown = opts.syncBreakdown !== false;
       tipoActual = tipo;
@@ -3153,6 +3296,8 @@
       boxIgn.style.display = esGasto ? 'block' : 'none';
       gridCatCuenta.classList.toggle('is-gasto', esGasto);
       gridCatCuenta.classList.toggle('is-ingreso', !esGasto);
+      setCuentaGastoAbierta(false);
+      actualizarPillCuenta();
 
       if (!esGasto) {
         document.getElementById('chkIgnorarGasto').checked = false;
@@ -4503,6 +4648,21 @@
       });
       document.getElementById('chkIgnorarGasto').addEventListener('change', aplicarCheckboxIgnorar);
       document.getElementById('selEtiqueta').addEventListener('change', sincronizarCheckboxDesdeEtiqueta);
+      document.getElementById('btnToggleCuentaGasto').addEventListener('click', () => {
+        const grid = document.getElementById('gridCatCuenta');
+        const nextOpen = !grid.classList.contains('cuenta-open');
+        setCuentaGastoAbierta(nextOpen);
+        if (nextOpen) {
+          const sel = document.getElementById('selCuenta');
+          if (sel) sel.focus();
+        }
+      });
+      document.getElementById('selCuenta').addEventListener('change', () => {
+        actualizarPillCuenta();
+        if (tipoActual === 'Gasto') {
+          setCuentaGastoAbierta(false);
+        }
+      });
       document.getElementById('inpFecha').addEventListener('change', sincronizarEstadoPorFecha);
       document.getElementById('inpFecha').addEventListener('input', sincronizarEstadoPorFecha);
       document.getElementById('selEstado').addEventListener('change', () => {
