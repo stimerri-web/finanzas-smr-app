@@ -855,8 +855,14 @@
     .meta-chip strong { color: var(--text); }
     .meta-chip.accent-var { background: var(--amber-soft); border-color: var(--amber-border); color: var(--amber-text); }
     .meta-chip.accent-var strong { color: var(--amber-text); }
-    .meta-chip.clickable { cursor: pointer; }
+    .meta-chip.clickable {
+      cursor: pointer;
+      transition: border-color 0.14s ease, color 0.14s ease, background-color 0.14s ease, transform 0.1s ease;
+    }
     .meta-chip.clickable:hover { border-color: var(--amber-border); color: var(--amber-text); }
+    .meta-chip.clickable:active { transform: scale(0.97); }
+    .meta-chip.clickable-fijos:hover { border-color: var(--red-border); color: var(--red-text); background: var(--red-soft); }
+    .meta-chip.clickable-fijos:hover strong { color: var(--red-text); }
 
     .breakdown-bars {
       display: flex;
@@ -3332,7 +3338,7 @@
         valAmountClass = 'amount-neg';
         const pctVar = sumGas > 0 ? Math.round((varSum / sumGas) * 100) : 0;
         metaEl.innerHTML =
-          `<span class="meta-chip">Fijos (Resp.): <strong>${fmtVisibleCop(fijosSum)}</strong> (${fijosCnt})</span>` +
+          `<button type="button" class="meta-chip clickable clickable-fijos" id="chipJumpFijos" title="Ver gastos fijos en Historial">Fijos (Resp.): <strong>${fmtVisibleCop(fijosSum)}</strong> (${fijosCnt})</button>` +
           `<button type="button" class="meta-chip clickable" id="chipJumpVariables">Variables: <strong>${fmtVisibleCop(varSum)}</strong> (${pctVar}%)</button>` +
           (exclIgn && ignCant > 0
             ? `<span class="meta-chip">Ignorados: <strong>${fmtVisibleCop(ignMonto)}</strong> (${ignCant})</span>`
@@ -3347,6 +3353,14 @@
           `<span class="meta-chip accent-var">Subtotal variables: <strong>${fmtVisibleCop(varSum)}</strong> (${varCnt})</span>` +
           `<span class="meta-chip">Peso en gastos: <strong>${pctOfGas}%</strong></span>` +
           `<span class="meta-chip">Barras: <strong>% sobre variables</strong></span>`;
+      }
+
+      const chipFijos = document.getElementById('chipJumpFijos');
+      if (chipFijos) {
+        chipFijos.addEventListener('click', () => {
+          haptic(10);
+          abrirEnHistorial({ tipo: 'Gasto', query: 'Responsabilidades' });
+        });
       }
 
       const chipJump = document.getElementById('chipJumpVariables');
