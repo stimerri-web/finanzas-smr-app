@@ -1067,6 +1067,18 @@
       border-radius: 14px;
       padding: 11px 14px;
       margin-bottom: 8px;
+      cursor: text;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .amount-hero:focus-within {
+      border-color: var(--green-border);
+      box-shadow: 0 0 0 3px var(--green-soft);
+    }
+
+    .amount-hero.gasto:focus-within {
+      border-color: var(--red-border);
+      box-shadow: 0 0 0 3px var(--red-soft);
     }
 
     .amount-head {
@@ -1080,66 +1092,75 @@
       margin-bottom: 2px;
     }
 
-    .calc-display {
+    .amount-head label {
+      cursor: text;
+    }
+
+    input.calc-display {
+      width: 100%;
+      padding: 0;
+      margin: 0;
+      border: none;
+      border-radius: 0;
+      background: transparent;
+      box-shadow: none;
       font-size: 34px;
       font-weight: 800;
       letter-spacing: -0.03em;
       font-variant-numeric: tabular-nums;
       text-align: right;
       color: var(--green-bright);
+      caret-color: var(--green-bright);
       line-height: 1.15;
       transition: color 0.15s ease;
     }
 
-    .calc-display.gasto {
+    input.calc-display:focus {
+      outline: none;
+      border: none;
+      box-shadow: none;
+    }
+
+    input.calc-display::placeholder {
+      color: var(--green-bright);
+      opacity: 0.42;
+    }
+
+    input.calc-display.gasto {
       color: var(--red-text);
+      caret-color: var(--red-text);
+    }
+
+    input.calc-display.gasto::placeholder {
+      color: var(--red-text);
+      opacity: 0.42;
     }
 
     .quick-row {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
-      margin-bottom: 7px;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 5px;
+      margin-bottom: 12px;
     }
 
     .quick-key {
-      padding: 7px 6px;
+      padding: 8px 4px;
       border-radius: 10px;
       border: 1px solid var(--border);
       background: var(--surface-2);
       color: var(--muted);
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 700;
       cursor: pointer;
+      white-space: nowrap;
       transition: all 0.12s ease;
     }
 
     .quick-key:hover { border-color: var(--green-border); color: var(--text); }
     .quick-key:active { background: var(--green-soft); color: var(--green-bright); transform: scale(0.97); }
-
-    .keypad {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      margin-bottom: 12px;
-    }
-
-    .key {
-      min-height: 44px;
-      padding: 9px;
-      border-radius: 11px;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      font-size: 18px;
-      font-weight: 700;
-      font-variant-numeric: tabular-nums;
-      cursor: pointer;
-      transition: background-color 0.1s ease, border-color 0.12s ease, transform 0.08s ease;
-    }
-
-    .key:hover { background: var(--surface-3); border-color: var(--border-strong); }
-    .key:active { background: var(--green-soft); border-color: var(--green-bright); transform: scale(0.96); }
-    .key-util { color: var(--muted); font-size: 14px; }
+    .quick-key-clear { color: var(--muted); }
+    .quick-key-clear:hover { border-color: var(--red-border); color: var(--red-text); }
+    .quick-key-clear:active { background: var(--red-soft); color: var(--red-text); }
 
     /* Quick Category Chips */
     .quick-cats-wrap {
@@ -2194,12 +2215,25 @@
           <button type="button" class="type-btn" id="btnTipoGasto">Gasto</button>
         </div>
 
-        <div class="amount-hero">
+        <div class="amount-hero" id="amountHero">
           <div class="amount-head">
-            <span>MONTO (COP)</span>
+            <label for="calcDisplay">MONTO (COP)</label>
             <span id="lblTipoHint">Ingreso</span>
           </div>
-          <div class="calc-display" id="calcDisplay">$0</div>
+          <input
+            type="text"
+            id="calcDisplay"
+            class="calc-display"
+            inputmode="numeric"
+            pattern="[0-9.]*"
+            autocomplete="off"
+            autocorrect="off"
+            spellcheck="false"
+            enterkeyhint="next"
+            placeholder="$0"
+            value="$0"
+            aria-label="Monto en pesos colombianos"
+          />
         </div>
 
         <div class="quick-row">
@@ -2207,21 +2241,7 @@
           <button type="button" class="quick-key" data-add="50000">+50k</button>
           <button type="button" class="quick-key" data-add="100000">+100k</button>
           <button type="button" class="quick-key" data-k="000">000</button>
-        </div>
-
-        <div class="keypad">
-          <button type="button" class="key" data-k="1">1</button>
-          <button type="button" class="key" data-k="2">2</button>
-          <button type="button" class="key" data-k="3">3</button>
-          <button type="button" class="key" data-k="4">4</button>
-          <button type="button" class="key" data-k="5">5</button>
-          <button type="button" class="key" data-k="6">6</button>
-          <button type="button" class="key" data-k="7">7</button>
-          <button type="button" class="key" data-k="8">8</button>
-          <button type="button" class="key" data-k="9">9</button>
-          <button type="button" class="key key-util" data-k="C">Limpiar</button>
-          <button type="button" class="key" data-k="0">0</button>
-          <button type="button" class="key key-util" data-k="DEL" aria-label="Borrar último dígito">⌫</button>
+          <button type="button" class="quick-key quick-key-clear" data-k="C">Limpiar</button>
         </div>
 
         <!-- 2. Chips rápidos de categorías frecuentes (1 toque) -->
@@ -3067,6 +3087,8 @@
         'type-btn' + (esGasto ? ' active-gas' : '');
       document.getElementById('calcDisplay').className =
         'calc-display' + (esGasto ? ' gasto' : '');
+      const amountHero = document.getElementById('amountHero');
+      if (amountHero) amountHero.classList.toggle('gasto', esGasto);
       document.getElementById('lblTipoHint').textContent = esGasto ? 'Gasto' : 'Ingreso';
 
       const boxIgn = document.getElementById('boxIgnorarGasto');
@@ -3118,28 +3140,130 @@
       }
     }
 
-    function updateCalc() {
-      document.getElementById('calcDisplay').textContent = fmtCop(montoActual);
+    function updateCalc({ keepEmptyIfZero = false } = {}) {
+      const inp = document.getElementById('calcDisplay');
+      if (!inp) return;
+      const isFocused = document.activeElement === inp;
+      if (montoActual === 0 && (keepEmptyIfZero || isFocused)) {
+        inp.value = '';
+      } else {
+        inp.value = fmtCop(montoActual);
+      }
+      if (isFocused) {
+        try {
+          const len = inp.value.length;
+          inp.setSelectionRange(len, len);
+        } catch (_) {}
+      }
+    }
+
+    function enfocarMonto() {
+      const inp = document.getElementById('calcDisplay');
+      if (!inp) return;
+      try {
+        inp.focus({ preventScroll: true });
+        if (montoActual === 0) {
+          inp.value = '';
+        } else {
+          const len = inp.value.length;
+          inp.setSelectionRange(len, len);
+        }
+      } catch (_) {}
+    }
+
+    function handleAmountInput(e) {
+      const inp = e.target;
+      const raw = inp.value || '';
+      const selStart = typeof inp.selectionStart === 'number' ? inp.selectionStart : raw.length;
+      const digitsBefore = raw.slice(0, selStart).replace(/\D/g, '').length;
+      const digitsAll = raw.replace(/\D/g, '').slice(0, 10);
+
+      if (!digitsAll) {
+        montoActual = 0;
+        inp.value = '';
+        return;
+      }
+
+      const num = Number(digitsAll);
+      montoActual = Number.isFinite(num) ? Math.min(num, 9999999999) : 0;
+      const formatted = fmtCop(montoActual);
+      inp.value = formatted;
+
+      try {
+        if (digitsBefore <= 0) {
+          const pos = formatted.length > 0 ? 1 : 0;
+          inp.setSelectionRange(pos, pos);
+        } else {
+          let seen = 0;
+          let nextPos = formatted.length;
+          for (let i = 0; i < formatted.length; i++) {
+            if (/\d/.test(formatted[i])) {
+              seen++;
+              if (seen === digitsBefore) {
+                nextPos = i + 1;
+                break;
+              }
+            }
+          }
+          inp.setSelectionRange(nextPos, nextPos);
+        }
+      } catch (_) {}
     }
 
     function handleKeyInput(k) {
       haptic(10);
       if (k === 'C') {
         montoActual = 0;
-      } else if (k === 'DEL') {
-        montoActual = Math.floor(montoActual / 10);
       } else if (k === '000') {
         if (montoActual > 0 && montoActual * 1000 <= 9999999999) {
           montoActual = montoActual * 1000;
         }
-      } else {
-        const next = Number(String(montoActual) + k);
-        if (next <= 9999999999) montoActual = next;
       }
       updateCalc();
     }
 
     function bindKeypad() {
+      const inpMonto = document.getElementById('calcDisplay');
+      const amountHero = document.getElementById('amountHero');
+
+      if (inpMonto) {
+        inpMonto.addEventListener('input', handleAmountInput);
+        inpMonto.addEventListener('focus', () => {
+          if (montoActual === 0) {
+            inpMonto.value = '';
+          } else {
+            try {
+              const len = inpMonto.value.length;
+              inpMonto.setSelectionRange(len, len);
+            } catch (_) {}
+          }
+        });
+        inpMonto.addEventListener('blur', () => {
+          if (montoActual === 0) {
+            inpMonto.value = fmtCop(0);
+          }
+        });
+        inpMonto.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            const desc = document.getElementById('inpDesc');
+            if (desc) desc.focus();
+          }
+        });
+      }
+
+      if (amountHero) {
+        amountHero.addEventListener('click', (e) => {
+          if (e.target !== inpMonto) {
+            enfocarMonto();
+          }
+        });
+      }
+
+      document.querySelectorAll('.quick-key').forEach((btn) => {
+        btn.addEventListener('mousedown', (e) => e.preventDefault());
+      });
+
       document.querySelectorAll('[data-k]').forEach((btn) => {
         btn.addEventListener('click', () => handleKeyInput(btn.getAttribute('data-k')));
       });
@@ -3156,28 +3280,10 @@
       });
 
       document.addEventListener('keydown', (e) => {
-        const activePanel = activeTab === 'registrar';
-        const modalOpen =
-          document.getElementById('modalEditar').classList.contains('open') ||
-          document.getElementById('modalEliminar').classList.contains('open');
-        const tag = (document.activeElement && document.activeElement.tagName) || '';
-
         if (e.key === 'Escape') {
           closeAutocomplete();
           cerrarModalEditar();
           cerrarModalEliminar();
-          return;
-        }
-
-        if (!activePanel || modalOpen || ['INPUT', 'SELECT', 'TEXTAREA'].includes(tag)) return;
-
-        if (/^\d$/.test(e.key)) {
-          handleKeyInput(e.key);
-        } else if (e.key === 'Backspace') {
-          e.preventDefault();
-          handleKeyInput('DEL');
-        } else if (e.key === 'Delete') {
-          handleKeyInput('C');
         }
       });
     }
@@ -3216,9 +3322,13 @@
         btn.classList.toggle('active', btn.getAttribute('data-tab') === tab);
       });
 
+      window.scrollTo({ top: 0, behavior: 'instant' });
+
       if (tab === 'resumen') renderResumen();
-      else if (tab === 'registrar') renderRecentBanner();
-      else if (tab === 'pendientes') renderPendientes();
+      else if (tab === 'registrar') {
+        renderRecentBanner();
+        enfocarMonto();
+      } else if (tab === 'pendientes') renderPendientes();
       else if (tab === 'historial') {
         if (prevTab !== 'historial' && !opts.preserveFilters) {
           aplicarFechaActualEnHistorial();
@@ -3226,7 +3336,6 @@
         }
         renderHistorial();
       }
-      window.scrollTo({ top: 0, behavior: 'instant' });
     }
 
     function abrirEnHistorial({ tipo = 'ALL', query = '' } = {}) {
