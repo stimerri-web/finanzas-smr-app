@@ -1393,6 +1393,100 @@
       border-top: 1px solid var(--border);
     }
 
+    /* Historial Dynamic Filtered Totals Bar */
+    .hist-totals-bar {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 11px;
+      margin-bottom: 10px;
+      transition: background-color 0.16s ease, border-color 0.16s ease;
+    }
+
+    .hist-totals-bar.mode-ing {
+      background: var(--green-soft);
+      border-color: var(--green-border);
+    }
+
+    .hist-totals-bar.mode-gas {
+      background: var(--red-soft);
+      border-color: var(--red-border);
+    }
+
+    .hist-totals-single {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .hist-totals-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .hist-totals-bar.mode-ing .hist-totals-label {
+      color: var(--text);
+    }
+
+    .hist-totals-bar.mode-gas .hist-totals-label {
+      color: var(--text);
+    }
+
+    .hist-totals-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .hist-total-cell {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+      padding: 2px 4px;
+      border-right: 1px solid var(--border);
+    }
+
+    .hist-total-cell:first-child {
+      padding-left: 0;
+    }
+
+    .hist-total-cell:last-child {
+      border-right: none;
+      padding-right: 0;
+    }
+
+    .hist-total-cell-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: 0.01em;
+    }
+
+    .hist-total-val {
+      font-size: clamp(11px, 3.1vw, 13.5px);
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .hist-totals-single .hist-total-val {
+      font-size: 14.5px;
+    }
+
+    .hist-total-val.pos {
+      color: var(--green-bright);
+    }
+
+    .hist-total-val.neg {
+      color: var(--red-text);
+    }
+
     /* Digital Bank Compact Cards (Historial & Pendientes) */
     .list-stack {
       display: flex;
@@ -2266,6 +2360,8 @@
             </select>
           </div>
         </details>
+
+        <div class="hist-totals-bar" id="histTotalsBar" aria-live="polite" style="display: none;"></div>
 
         <div id="listaHistorial" class="list-stack"></div>
         <div id="histMoreWrap" style="margin-top: 12px; display: none; text-align: center;">
@@ -3538,6 +3634,71 @@
         .join('');
     }
 
+    function renderHistorialTotals(list, tipo) {
+      const bar = document.getElementById('histTotalsBar');
+      if (!bar) return;
+
+      if (!list || !list.length) {
+        bar.style.display = 'none';
+        bar.className = 'hist-totals-bar';
+        bar.innerHTML = '';
+        return;
+      }
+
+      let totalIng = 0;
+      let totalGas = 0;
+      for (let i = 0; i < list.length; i++) {
+        const m = list[i];
+        const val = Math.abs(Number(m.valor) || 0);
+        const t = String(m.tipo || '').trim();
+        if (t === 'Ingreso') totalIng += val;
+        else if (t === 'Gasto') totalGas += val;
+      }
+
+      const fmtIng = ocultarValores ? '••••' : `+${fmtCop(totalIng)}`;
+      const fmtGas = ocultarValores ? '••••' : `-${fmtCop(totalGas)}`;
+
+      bar.style.display = 'block';
+
+      if (tipo === 'Ingreso') {
+        bar.className = 'hist-totals-bar mode-ing';
+        bar.innerHTML = `
+          <div class="hist-totals-single">
+            <span class="hist-totals-label">Total Ingresos:</span>
+            <span class="hist-total-val pos">${fmtIng}</span>
+          </div>
+        `;
+      } else if (tipo === 'Gasto') {
+        bar.className = 'hist-totals-bar mode-gas';
+        bar.innerHTML = `
+          <div class="hist-totals-single">
+            <span class="hist-totals-label">Total Gastos:</span>
+            <span class="hist-total-val neg">${fmtGas}</span>
+          </div>
+        `;
+      } else {
+        const neto = totalIng - totalGas;
+        const fmtNeto = ocultarValores ? '••••' : fmtCop(neto);
+        bar.className = 'hist-totals-bar mode-all';
+        bar.innerHTML = `
+          <div class="hist-totals-grid">
+            <div class="hist-total-cell">
+              <span class="hist-total-cell-label">Ingresos</span>
+              <span class="hist-total-val pos">${fmtIng}</span>
+            </div>
+            <div class="hist-total-cell">
+              <span class="hist-total-cell-label">Gastos</span>
+              <span class="hist-total-val neg">${fmtGas}</span>
+            </div>
+            <div class="hist-total-cell">
+              <span class="hist-total-cell-label">Neto</span>
+              <span class="hist-total-val ${neto >= 0 ? 'pos' : 'neg'}">${fmtNeto}</span>
+            </div>
+          </div>
+        `;
+      }
+    }
+
     function renderHistorial() {
       const qRaw = (document.getElementById('inpBuscar').value || '').trim();
       const q = normalizarTexto(qRaw);
@@ -3562,6 +3723,8 @@
         if (tipo !== 'ALL' && String(m.tipo || '').trim() !== tipo) return false;
         return coincideTexto(m);
       });
+
+      renderHistorialTotals(list, tipo);
 
       const ordenados = list
         .slice()
