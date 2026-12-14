@@ -1096,9 +1096,59 @@
       cursor: text;
     }
 
-    input.calc-display {
+    .amount-input-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: flex-end;
+      gap: 2px;
       width: 100%;
-      padding: 0;
+    }
+
+    .calc-currency {
+      font-size: 34px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      color: var(--green-bright);
+      user-select: none;
+      flex-shrink: 0;
+      transition: color 0.15s ease, opacity 0.15s ease;
+    }
+
+    .amount-hero.gasto .calc-currency {
+      color: var(--red-text);
+    }
+
+    .amount-hero.is-empty .calc-currency {
+      opacity: 0.48;
+    }
+
+    .calc-sizer {
+      display: inline-grid;
+      align-items: baseline;
+      justify-items: end;
+      max-width: calc(100% - 26px);
+    }
+
+    .calc-sizer::after {
+      content: attr(data-val);
+      grid-area: 1 / 1;
+      visibility: hidden;
+      white-space: pre;
+      font-size: 34px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.15;
+      padding: 0 2px 0 0;
+      min-width: 1ch;
+    }
+
+    input.calc-display {
+      grid-area: 1 / 1;
+      width: 0;
+      min-width: 100%;
+      padding: 0 2px 0 0;
       margin: 0;
       border: none;
       border-radius: 0;
@@ -2215,25 +2265,31 @@
           <button type="button" class="type-btn" id="btnTipoGasto">Gasto</button>
         </div>
 
-        <div class="amount-hero" id="amountHero">
+        <div class="amount-hero is-empty" id="amountHero">
           <div class="amount-head">
             <label for="calcDisplay">MONTO (COP)</label>
             <span id="lblTipoHint">Ingreso</span>
           </div>
-          <input
-            type="text"
-            id="calcDisplay"
-            class="calc-display"
-            inputmode="numeric"
-            pattern="[0-9.]*"
-            autocomplete="off"
-            autocorrect="off"
-            spellcheck="false"
-            enterkeyhint="next"
-            placeholder="$0"
-            value="$0"
-            aria-label="Monto en pesos colombianos"
-          />
+          <div class="amount-input-row">
+            <span class="calc-currency" aria-hidden="true">$</span>
+            <span class="calc-sizer" id="calcSizer" data-val="0">
+              <input
+                type="text"
+                id="calcDisplay"
+                class="calc-display"
+                size="1"
+                inputmode="numeric"
+                pattern="[0-9.]*"
+                autocomplete="off"
+                autocorrect="off"
+                spellcheck="false"
+                enterkeyhint="next"
+                placeholder="0"
+                value=""
+                aria-label="Monto en pesos colombianos"
+              />
+            </span>
+          </div>
         </div>
 
         <div class="quick-row">
@@ -3140,21 +3196,40 @@
       }
     }
 
-    function updateCalc({ keepEmptyIfZero = false } = {}) {
-      const inp = document.getElementById('calcDisplay');
+    function fmtMiles(n) {
+      const num = Math.round(Math.abs(Number(n) || 0));
+      return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    }
+
+    function moverCursorAlFinal(inp) {
       if (!inp) return;
-      const isFocused = document.activeElement === inp;
-      if (montoActual === 0 && (keepEmptyIfZero || isFocused)) {
-        inp.value = '';
-      } else {
-        inp.value = fmtCop(montoActual);
-      }
-      if (isFocused) {
+      const apply = () => {
+        if (document.activeElement !== inp) return;
         try {
           const len = inp.value.length;
           inp.setSelectionRange(len, len);
         } catch (_) {}
+      };
+      apply();
+      if (typeof requestAnimationFrame === 'function') {
+        requestAnimationFrame(apply);
       }
+    }
+
+    function sincronizarVisualMonto(formatted) {
+      const sizer = document.getElementById('calcSizer');
+      const hero = document.getElementById('amountHero');
+      if (sizer) sizer.dataset.val = formatted || '0';
+      if (hero) hero.classList.toggle('is-empty', !formatted);
+    }
+
+    function updateCalc() {
+      const inp = document.getElementById('calcDisplay');
+      if (!inp) return;
+      const formatted = montoActual > 0 ? fmtMiles(montoActual) : '';
+      inp.value = formatted;
+      sincronizarVisualMonto(formatted);
+      moverCursorAlFinal(inp);
     }
 
     function enfocarMonto() {
@@ -3162,52 +3237,28 @@
       if (!inp) return;
       try {
         inp.focus({ preventScroll: true });
-        if (montoActual === 0) {
-          inp.value = '';
-        } else {
-          const len = inp.value.length;
-          inp.setSelectionRange(len, len);
-        }
       } catch (_) {}
+      moverCursorAlFinal(inp);
     }
 
     function handleAmountInput(e) {
       const inp = e.target;
-      const raw = inp.value || '';
-      const selStart = typeof inp.selectionStart === 'number' ? inp.selectionStart : raw.length;
-      const digitsBefore = raw.slice(0, selStart).replace(/\D/g, '').length;
-      const digitsAll = raw.replace(/\D/g, '').slice(0, 10);
+      const digitsAll = String(inp.value || '').replace(/\D/g, '').slice(0, 10);
 
       if (!digitsAll) {
         montoActual = 0;
         inp.value = '';
+        sincronizarVisualMonto('');
+        moverCursorAlFinal(inp);
         return;
       }
 
       const num = Number(digitsAll);
       montoActual = Number.isFinite(num) ? Math.min(num, 9999999999) : 0;
-      const formatted = fmtCop(montoActual);
+      const formatted = montoActual > 0 ? fmtMiles(montoActual) : '';
       inp.value = formatted;
-
-      try {
-        if (digitsBefore <= 0) {
-          const pos = formatted.length > 0 ? 1 : 0;
-          inp.setSelectionRange(pos, pos);
-        } else {
-          let seen = 0;
-          let nextPos = formatted.length;
-          for (let i = 0; i < formatted.length; i++) {
-            if (/\d/.test(formatted[i])) {
-              seen++;
-              if (seen === digitsBefore) {
-                nextPos = i + 1;
-                break;
-              }
-            }
-          }
-          inp.setSelectionRange(nextPos, nextPos);
-        }
-      } catch (_) {}
+      sincronizarVisualMonto(formatted);
+      moverCursorAlFinal(inp);
     }
 
     function handleKeyInput(k) {
@@ -3228,21 +3279,8 @@
 
       if (inpMonto) {
         inpMonto.addEventListener('input', handleAmountInput);
-        inpMonto.addEventListener('focus', () => {
-          if (montoActual === 0) {
-            inpMonto.value = '';
-          } else {
-            try {
-              const len = inpMonto.value.length;
-              inpMonto.setSelectionRange(len, len);
-            } catch (_) {}
-          }
-        });
-        inpMonto.addEventListener('blur', () => {
-          if (montoActual === 0) {
-            inpMonto.value = fmtCop(0);
-          }
-        });
+        inpMonto.addEventListener('focus', () => moverCursorAlFinal(inpMonto));
+        inpMonto.addEventListener('click', () => moverCursorAlFinal(inpMonto));
         inpMonto.addEventListener('keydown', (e) => {
           if (e.key === 'Enter') {
             e.preventDefault();
