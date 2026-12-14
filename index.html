@@ -978,30 +978,46 @@
 
     .mini-row {
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      font-size: 12.5px;
-      padding: 6px 9px;
-      border-radius: 9px;
+      flex-direction: column;
+      gap: 2px;
+      padding: 8px 10px;
+      border-radius: 10px;
       background: var(--bg);
       border: 1px solid var(--border);
     }
 
-    .mini-row-left {
+    .mini-row-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
       min-width: 0;
+    }
+
+    .mini-row-title {
+      min-width: 0;
+      flex: 1;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
+      font-size: 12.5px;
+      font-weight: 700;
       color: var(--text);
-      font-weight: 600;
+    }
+
+    .mini-row-amount {
+      font-size: 12.5px;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .mini-row-meta {
       color: var(--muted);
       font-size: 11px;
       font-weight: 500;
-      margin-left: 5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     /* Section Card Container */
@@ -3629,9 +3645,10 @@
         fillClass = 'gas';
         valAmountClass = 'amount-neg';
         const pctVar = sumGas > 0 ? Math.round((varSum / sumGas) * 100) : 0;
+        const pctFijos = sumGas > 0 ? (fijosSum > 0 ? Math.max(0, 100 - pctVar) : 0) : 0;
         metaEl.innerHTML =
-          `<button type="button" class="meta-chip clickable clickable-fijos" id="chipJumpFijos" title="Ver gastos fijos en Historial">Fijos (Resp.): <strong>${fmtVisibleCop(fijosSum)}</strong> (${fijosCnt})</button>` +
-          `<button type="button" class="meta-chip clickable" id="chipJumpVariables">Variables: <strong>${fmtVisibleCop(varSum)}</strong> (${pctVar}%)</button>` +
+          `<button type="button" class="meta-chip clickable clickable-fijos" id="chipJumpFijos" title="Ver gastos fijos en Historial">Fijos (Resp.): <strong>${fmtVisibleCop(fijosSum)}</strong> · ${pctFijos}% (${fijosCnt})</button>` +
+          `<button type="button" class="meta-chip clickable" id="chipJumpVariables">Variables: <strong>${fmtVisibleCop(varSum)}</strong> · ${pctVar}% (${varCnt})</button>` +
           (exclIgn && ignCant > 0
             ? `<span class="meta-chip">Ignorados: <strong>${fmtVisibleCop(ignMonto)}</strong> (${ignCant})</span>`
             : '');
@@ -3642,9 +3659,8 @@
         valAmountClass = 'amount-var';
         const pctOfGas = sumGas > 0 ? Math.round((varSum / sumGas) * 100) : 0;
         metaEl.innerHTML =
-          `<span class="meta-chip accent-var">Subtotal variables: <strong>${fmtVisibleCop(varSum)}</strong> (${varCnt})</span>` +
-          `<span class="meta-chip">Peso en gastos: <strong>${pctOfGas}%</strong></span>` +
-          `<span class="meta-chip">Barras: <strong>% sobre variables</strong></span>`;
+          `<span class="meta-chip accent-var">Variables: <strong>${fmtVisibleCop(varSum)}</strong> (${varCnt})</span>` +
+          `<span class="meta-chip"><strong>${pctOfGas}%</strong> del gasto</span>`;
       }
 
       const chipFijos = document.getElementById('chipJumpFijos');
@@ -3721,13 +3737,13 @@
           const isIng = m.tipo === 'Ingreso';
           return `
             <div class="mini-row">
-              <span class="mini-row-left">
-                ${escapeHtml(m.descripcion || m.categoria || 'Sin descripción')}
-                <span class="mini-row-meta">${escapeHtml(m.fecha)} · ${escapeHtml(m.categoria || '')}</span>
-              </span>
-              <span class="${isIng ? 'amount-pos' : 'amount-neg'}" style="font-size:12.5px;">
-                ${isIng ? '+' : '-'}${fmtVisibleCop(m.valor)}
-              </span>
+              <div class="mini-row-top">
+                <span class="mini-row-title">${escapeHtml(m.descripcion || m.categoria || 'Sin descripción')}</span>
+                <span class="${isIng ? 'amount-pos' : 'amount-neg'} mini-row-amount">
+                  ${isIng ? '+' : '-'}${fmtVisibleCop(m.valor)}
+                </span>
+              </div>
+              <div class="mini-row-meta">${escapeHtml(m.fecha)} · ${escapeHtml(m.categoria || '')}</div>
             </div>
           `;
         })
