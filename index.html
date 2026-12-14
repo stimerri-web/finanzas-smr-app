@@ -2329,7 +2329,7 @@
             </svg>
           </summary>
           <div class="hist-filters-grid">
-            <select id="selFiltroAnio" aria-label="Filtrar historial por año">
+            <select id="selFiltroAnio" aria-label="Filtrar historial por año" autocomplete="off">
               <option value="ALL">Todos los años</option>
               <option value="2026">2026</option>
               <option value="2025">2025</option>
@@ -2338,7 +2338,7 @@
               <option value="2022">2022</option>
               <option value="2021">2021</option>
             </select>
-            <select id="selFiltroMes" aria-label="Filtrar historial por mes">
+            <select id="selFiltroMes" aria-label="Filtrar historial por mes" autocomplete="off">
               <option value="ALL">Todos los meses</option>
               <option value="01">Enero</option>
               <option value="02">Febrero</option>
@@ -3176,9 +3176,32 @@
       });
     }
 
-    function switchTab(tab) {
+    function aplicarFechaActualEnHistorial() {
+      const hoy = new Date();
+      const yyyy = String(hoy.getFullYear());
+      const mm = String(hoy.getMonth() + 1).padStart(2, '0');
+      const selAnio = document.getElementById('selFiltroAnio');
+      const selMes = document.getElementById('selFiltroMes');
+
+      if (selAnio) {
+        if (!Array.from(selAnio.options).some((o) => o.value === yyyy)) {
+          const opt = document.createElement('option');
+          opt.value = yyyy;
+          opt.textContent = yyyy;
+          selAnio.insertBefore(opt, selAnio.options[1] || null);
+        }
+        selAnio.value = yyyy;
+      }
+      if (selMes) {
+        selMes.value = mm;
+      }
+      actualizarResumenFiltrosHistorial();
+    }
+
+    function switchTab(tab, opts = {}) {
       if (!['resumen', 'registrar', 'pendientes', 'historial'].includes(tab)) return;
       closeAutocomplete();
+      const prevTab = activeTab;
       activeTab = tab;
       ['resumen', 'registrar', 'pendientes', 'historial'].forEach((t) => {
         document.getElementById('panel-' + t).classList.toggle('active', t === tab);
@@ -3190,7 +3213,13 @@
       if (tab === 'resumen') renderResumen();
       else if (tab === 'registrar') renderRecentBanner();
       else if (tab === 'pendientes') renderPendientes();
-      else if (tab === 'historial') renderHistorial();
+      else if (tab === 'historial') {
+        if (prevTab !== 'historial' && !opts.preserveFilters) {
+          aplicarFechaActualEnHistorial();
+          limiteHistorial = HISTORIAL_PAGE_SIZE;
+        }
+        renderHistorial();
+      }
       window.scrollTo({ top: 0, behavior: 'instant' });
     }
 
@@ -3203,7 +3232,7 @@
       document.getElementById('inpBuscar').value = query;
       expandedHistId = null;
       limiteHistorial = HISTORIAL_PAGE_SIZE;
-      switchTab('historial');
+      switchTab('historial', { preserveFilters: true });
     }
 
     function renderRecentBanner() {
@@ -4231,10 +4260,8 @@
       actualizarSelectAnios();
       document.getElementById('selScope').value = yyyy;
       document.getElementById('selMonth').value = mm;
-      document.getElementById('selFiltroAnio').value = yyyy;
-      document.getElementById('selFiltroMes').value = mm;
       document.getElementById('selFiltroTipo').value = 'ALL';
-      actualizarResumenFiltrosHistorial();
+      aplicarFechaActualEnHistorial();
 
       setTipo('Ingreso', { syncBreakdown: false });
       updateCalc();
