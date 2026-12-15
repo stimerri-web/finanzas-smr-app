@@ -2345,7 +2345,7 @@
                 <span>PENDIENTES</span>
               </div>
               <div class="kpi-val" id="kpiPend" style="margin-bottom:2px;">$0</div>
-              <div class="kpi-sub" id="kpiPendSub">0 ítems pendientes</div>
+              <div class="kpi-sub" id="kpiPendSub">Al día</div>
             </div>
             <span class="tag tag-pend">VER ›</span>
           </div>
@@ -3810,6 +3810,19 @@
       badge.classList.toggle('zero', pendCount === 0);
     }
 
+    function formatearResumenPendientes(pendCobrar, pendPagar) {
+      if (pendCobrar > 0 && pendPagar > 0) {
+        return `${pendCobrar} por cobrar · ${pendPagar} por pagar`;
+      }
+      if (pendCobrar > 0) {
+        return `${pendCobrar} por cobrar`;
+      }
+      if (pendPagar > 0) {
+        return `${pendPagar} por pagar`;
+      }
+      return 'Al día';
+    }
+
     function renderResumen() {
       const exclReg = document.getElementById('chkExcludeReg').checked;
       const exclIgn = document.getElementById('chkExcludeIgnored').checked;
@@ -3824,7 +3837,7 @@
       let regCant = 0, regMonto = 0;
       let fijosSum = 0, fijosCnt = 0;
       let varSum = 0, varCnt = 0;
-      let pendCount = 0, sumPend = 0;
+      let pendCobrar = 0, pendPagar = 0, sumPend = 0;
 
       const ingList = [];
       const gasList = [];
@@ -3837,7 +3850,9 @@
         const estadoMov = normalizarEstado(m.estado);
 
         if (estadoMov === 'Pendiente') {
-          pendCount++;
+          const tipoPend = String(m.tipo || '').trim().toLowerCase();
+          if (tipoPend === 'ingreso') pendCobrar++;
+          else if (tipoPend === 'gasto') pendPagar++;
           sumPend += val;
           continue;
         }
@@ -3912,7 +3927,7 @@
 
       document.getElementById('kpiPend').textContent = fmtVisibleCop(sumPend);
       document.getElementById('kpiPendSub').textContent =
-        `${pendCount} ${pendCount === 1 ? 'ítem pendiente' : 'ítems pendientes'}`;
+        formatearResumenPendientes(pendCobrar, pendPagar);
 
       renderBreakdown({
         ingList, gasList, varList,
