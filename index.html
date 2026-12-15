@@ -1026,6 +1026,19 @@
       font-weight: 600;
     }
 
+    .budget-total-preview {
+      margin-top: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .budget-total-preview strong {
+      color: var(--green-bright);
+      font-weight: 800;
+    }
+
     .breakdown-tabs {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -2446,11 +2459,12 @@
           <input type="text" id="inpBaseVar" inputmode="numeric" pattern="[0-9.]*" autocomplete="off" placeholder="1.300.000" />
         </div>
         <div class="field">
-          <label for="inpCupoMesVar">Cupo Variables — <span id="lblBudgetMes">Diciembre 2026</span> (COP)</label>
-          <input type="text" id="inpCupoMesVar" inputmode="numeric" pattern="[0-9.]*" autocomplete="off" placeholder="1.943.566" />
+          <label for="inpSobranteMesVar">Sobrante mes anterior — <span id="lblBudgetMes">Diciembre 2026</span> (COP)</label>
+          <input type="text" id="inpSobranteMesVar" inputmode="numeric" pattern="[0-9.]*" autocomplete="off" placeholder="0" />
+          <div class="budget-total-preview" id="lblBudgetCupoPreview">Cupo total del mes: <strong>$1.943.566</strong></div>
           <div class="budget-reset-row">
-            <span class="budget-hint" id="lblBudgetMesHint">Ajuste manual para este mes</span>
-            <button type="button" class="btn btn-sm" id="btnResetCupoMes">Reiniciar a base $1.3M</button>
+            <span class="budget-hint" id="lblBudgetMesHint">Sobrante manual activo</span>
+            <button type="button" class="btn btn-sm" id="btnResetCupoMes">Volver a automático</button>
           </div>
         </div>
       </div>
@@ -2991,7 +3005,7 @@
     const DEFAULT_BUDGET_CONFIG = {
       topeResponsabilidades: 1257000,
       baseVariables: 1300000,
-      cupoVariablesOverrides: { '2026-12': 1943566 }
+      sobranteVariablesOverrides: { '2026-12': 643566 }
     };
 
     const HISTORIAL_PAGE_SIZE = 60;
@@ -3019,44 +3033,95 @@
     let estadoEditadoManualmente = false;
     let budgetConfig = cargarBudgetConfig();
     let budgetModalTargetYM = '';
+    let sobranteMesEditadoEnModal = false;
+    let resetAutoConfirmPending = false;
+    let resetAutoConfirmTimer = null;
     let fijosFaltantesActuales = [];
+    let budgetCacheEpoch = 0;
+    let budgetCalcCache = {
+      movimientosRef: null,
+      movimientosLen: -1,
+      epoch: -1,
+      varMonthSum: new Map(),
+      cupoMes: new Map(),
+      fijosFaltantes: new Map()
+    };
+
+    function invalidarBudgetCalcCache() {
+      budgetCacheEpoch++;
+    }
+
+    function ensureBudgetCalcCache() {
+      if (
+        budgetCalcCache.movimientosRef !== movimientos ||
+        budgetCalcCache.movimientosLen !== movimientos.length ||
+        budgetCalcCache.epoch !== budgetCacheEpoch
+      ) {
+        budgetCalcCache.movimientosRef = movimientos;
+        budgetCalcCache.movimientosLen = movimientos.length;
+        budgetCalcCache.epoch = budgetCacheEpoch;
+        budgetCalcCache.varMonthSum.clear();
+        budgetCalcCache.cupoMes.clear();
+        budgetCalcCache.fijosFaltantes.clear();
+      }
+      return budgetCalcCache;
+    }
 
     function cargarBudgetConfig() {
       const fallback = {
         topeResponsabilidades: DEFAULT_BUDGET_CONFIG.topeResponsabilidades,
         baseVariables: DEFAULT_BUDGET_CONFIG.baseVariables,
-        cupoVariablesOverrides: Object.assign({}, DEFAULT_BUDGET_CONFIG.cupoVariablesOverrides),
-        migratedDec2026Cupo: true
+        sobranteVariablesOverrides: Object.assign({}, DEFAULT_BUDGET_CONFIG.sobranteVariablesOverrides)
       };
       try {
         const raw = localStorage.getItem(BUDGET_KEY);
         if (!raw) return fallback;
         const parsed = JSON.parse(raw);
         if (!parsed || typeof parsed !== 'object') return fallback;
-        const topeResp = Number(parsed.topeResponsabilidades);
-        const baseVar = Number(parsed.baseVariables);
-        const overrides = {};
-        if (parsed.cupoVariablesOverrides && typeof parsed.cupoVariablesOverrides === 'object') {
-          Object.keys(parsed.cupoVariablesOverrides).forEach((k) => {
+
+        const topeRespNum = Number(parsed.topeResponsabilidades);
+        const baseVarNum = Number(parsed.baseVariables);
+        const topeResp = Number.isFinite(topeRespNum) && topeRespNum >= 0
+          ? Math.round(topeRespNum)
+          : fallback.topeResponsabilidades;
+        const baseVar = Number.isFinite(baseVarNum) && baseVarNum >= 0
+          ? Math.round(baseVarNum)
+          : fallback.baseVariables;
+
+        const sobranteOverrides = {};
+        if (parsed.sobranteVariablesOverrides && typeof parsed.sobranteVariablesOverrides === 'object') {
+          Object.keys(parsed.sobranteVariablesOverrides).forEach((k) => {
             if (/^\d{4}-\d{2}$/.test(k)) {
-              const v = Number(parsed.cupoVariablesOverrides[k]);
-              if (Number.isFinite(v) && v >= 0) overrides[k] = Math.round(v);
+              const v = Number(parsed.sobranteVariablesOverrides[k]);
+              if (Number.isFinite(v) && v >= 0) sobranteOverrides[k] = Math.round(v);
             }
           });
         }
-        let migratedDec2026Cupo = Boolean(parsed.migratedDec2026Cupo);
+
         let needsPersist = false;
-        if (!migratedDec2026Cupo && overrides['2026-12'] === 1514263) {
-          overrides['2026-12'] = 1943566;
-          migratedDec2026Cupo = true;
+        if (Object.prototype.hasOwnProperty.call(parsed, 'cupoVariablesOverrides')) {
+          if (parsed.cupoVariablesOverrides && typeof parsed.cupoVariablesOverrides === 'object') {
+            Object.keys(parsed.cupoVariablesOverrides).forEach((k) => {
+              if (/^\d{4}-\d{2}$/.test(k) && !Object.prototype.hasOwnProperty.call(sobranteOverrides, k)) {
+                let oldCupo = Number(parsed.cupoVariablesOverrides[k]);
+                if (Number.isFinite(oldCupo) && oldCupo >= 0) {
+                  if (!parsed.migratedDec2026Cupo && k === '2026-12' && Math.round(oldCupo) === 1514263) {
+                    oldCupo = 1943566;
+                  }
+                  sobranteOverrides[k] = Math.max(0, Math.round(oldCupo - baseVar));
+                }
+              }
+            });
+          }
           needsPersist = true;
         }
+
         const config = {
-          topeResponsabilidades: Number.isFinite(topeResp) && topeResp >= 0 ? Math.round(topeResp) : fallback.topeResponsabilidades,
-          baseVariables: Number.isFinite(baseVar) && baseVar >= 0 ? Math.round(baseVar) : fallback.baseVariables,
-          cupoVariablesOverrides: overrides,
-          migratedDec2026Cupo
+          topeResponsabilidades: topeResp,
+          baseVariables: baseVar,
+          sobranteVariablesOverrides: sobranteOverrides
         };
+
         if (needsPersist) {
           try {
             localStorage.setItem(BUDGET_KEY, JSON.stringify(config));
@@ -3069,8 +3134,13 @@
     }
 
     function guardarBudgetConfig() {
+      invalidarBudgetCalcCache();
       try {
-        localStorage.setItem(BUDGET_KEY, JSON.stringify(budgetConfig));
+        localStorage.setItem(BUDGET_KEY, JSON.stringify({
+          topeResponsabilidades: budgetConfig.topeResponsabilidades,
+          baseVariables: budgetConfig.baseVariables,
+          sobranteVariablesOverrides: budgetConfig.sobranteVariablesOverrides || {}
+        }));
       } catch (_) {}
     }
 
@@ -3081,7 +3151,7 @@
       return Number.isFinite(num) ? Math.min(Math.round(num), 9999999999) : 0;
     }
 
-    function formatearInputMiles(inp) {
+    function formatearInputMiles(inp, { allowZero = false } = {}) {
       if (!inp) return 0;
       const raw = String(inp.value || '');
       const selEnd = typeof inp.selectionEnd === 'number' ? inp.selectionEnd : raw.length;
@@ -3095,7 +3165,7 @@
 
       const num = Number(digitsAll);
       const clean = Number.isFinite(num) ? Math.min(Math.round(num), 9999999999) : 0;
-      const formatted = clean > 0 ? fmtMiles(clean) : '';
+      const formatted = clean > 0 ? fmtMiles(clean) : (allowZero ? '0' : '');
       inp.value = formatted;
 
       if (document.activeElement === inp) {
@@ -3146,6 +3216,10 @@
 
     function obtenerGastoVariablesMes(ym, exclIgn) {
       if (!ym) return 0;
+      const cache = ensureBudgetCalcCache();
+      const key = `${ym}|${exclIgn ? 1 : 0}`;
+      if (cache.varMonthSum.has(key)) return cache.varMonthSum.get(key);
+
       const prefix = ym + '-';
       let sum = 0;
       for (let i = 0; i < movimientos.length; i++) {
@@ -3159,66 +3233,71 @@
           sum += Number(m.valor) || 0;
         }
       }
+      cache.varMonthSum.set(key, sum);
       return sum;
     }
 
     function calcularCupoVariablesMes(ym, exclIgn) {
+      const cache = ensureBudgetCalcCache();
+      const key = `${ym}|${exclIgn ? 1 : 0}`;
+      if (cache.cupoMes.has(key)) return cache.cupoMes.get(key);
+
       const base = Math.max(0, Math.round(Number(budgetConfig.baseVariables) || 1300000));
-      const overrides = budgetConfig.cupoVariablesOverrides || {};
-      const prevYM = sumarMesesYM(ym, -1);
-      const prevVarSum = prevYM ? obtenerGastoVariablesMes(prevYM, exclIgn) : 0;
+      const overrides = budgetConfig.sobranteVariablesOverrides || {};
+      let result;
 
       if (Object.prototype.hasOwnProperty.call(overrides, ym) && Number.isFinite(Number(overrides[ym]))) {
-        const cupo = Math.max(0, Math.round(Number(overrides[ym])));
-        return {
-          cupo,
+        const sobrante = Math.max(0, Math.round(Number(overrides[ym])));
+        result = {
+          cupo: base + sobrante,
           base,
-          sobrante: Math.max(0, cupo - base),
-          esManual: true,
-          prevYM,
-          prevVarSum
+          sobrante,
+          esManual: true
         };
-      }
+      } else {
+        const earlierKeys = Object.keys(overrides)
+          .filter((k) => /^\d{4}-\d{2}$/.test(k) && k < ym)
+          .sort();
 
-      const earlierKeys = Object.keys(overrides)
-        .filter((k) => /^\d{4}-\d{2}$/.test(k) && k < ym)
-        .sort();
-
-      if (earlierKeys.length > 0) {
-        const anchorYM = earlierKeys[earlierKeys.length - 1];
-        let curYM = anchorYM;
-        let curCupo = Math.max(0, Math.round(Number(overrides[anchorYM])));
-        let lastSobrante = Math.max(0, curCupo - base);
-        let steps = 0;
-        while (curYM < ym && steps < 48) {
-          const gastoCur = obtenerGastoVariablesMes(curYM, exclIgn);
-          lastSobrante = Math.max(0, curCupo - gastoCur);
-          curCupo = base + lastSobrante;
-          curYM = sumarMesesYM(curYM, 1);
-          steps++;
+        if (earlierKeys.length > 0) {
+          const anchorYM = earlierKeys[earlierKeys.length - 1];
+          let curYM = anchorYM;
+          let curSobrante = Math.max(0, Math.round(Number(overrides[anchorYM])));
+          let curCupo = base + curSobrante;
+          let steps = 0;
+          while (curYM < ym && steps < 48) {
+            const gastoCur = obtenerGastoVariablesMes(curYM, exclIgn);
+            curSobrante = Math.max(0, curCupo - gastoCur);
+            curCupo = base + curSobrante;
+            curYM = sumarMesesYM(curYM, 1);
+            steps++;
+          }
+          result = {
+            cupo: curCupo,
+            base,
+            sobrante: curSobrante,
+            esManual: false
+          };
+        } else {
+          result = {
+            cupo: base,
+            base,
+            sobrante: 0,
+            esManual: false
+          };
         }
-        return {
-          cupo: curCupo,
-          base,
-          sobrante: lastSobrante,
-          esManual: false,
-          prevYM,
-          prevVarSum
-        };
       }
 
-      return {
-        cupo: base,
-        base,
-        sobrante: 0,
-        esManual: false,
-        prevYM,
-        prevVarSum
-      };
+      cache.cupoMes.set(key, result);
+      return result;
     }
 
     function detectarFijosFaltantes(ym, exclIgn) {
       if (!ym) return [];
+      const cache = ensureBudgetCalcCache();
+      const key = `${ym}|${exclIgn ? 1 : 0}`;
+      if (cache.fijosFaltantes.has(key)) return cache.fijosFaltantes.get(key);
+
       const prevYM = sumarMesesYM(ym, -1);
       if (!prevYM) return [];
 
@@ -3266,7 +3345,9 @@
         }
       });
 
-      return missing.sort((a, b) => b.valor - a.valor);
+      missing.sort((a, b) => b.valor - a.valor);
+      cache.fijosFaltantes.set(key, missing);
+      return missing;
     }
 
     function prellenarRegistroHoy({ tipo = 'Gasto', valor = 0, categoria = '', etiqueta = '', descripcion = '', cuenta = 'Cuenta Ahorro', ignorado = false } = {}) {
@@ -3325,12 +3406,37 @@
       showToast('Movimiento duplicado con fecha de hoy');
     }
 
-    function formatearMillonCorto(val) {
-      const n = Math.round(Number(val) || 0);
-      if (n >= 1000000 && n % 100000 === 0) {
-        return '$' + (n / 1000000).toFixed(n % 1000000 === 0 ? 0 : 1) + 'M';
+    function actualizarPreviewCupoBudget() {
+      const baseVal = parseMilesInput(document.getElementById('inpBaseVar').value);
+      const sobranteVal = parseMilesInput(document.getElementById('inpSobranteMesVar').value);
+      const total = baseVal + sobranteVal;
+      const previewEl = document.getElementById('lblBudgetCupoPreview');
+      if (previewEl) {
+        previewEl.innerHTML = `Cupo total del mes: <strong>${fmtCop(total)}</strong>`;
       }
-      return fmtCop(n);
+    }
+
+    function resetConfirmAutoBtn() {
+      clearTimeout(resetAutoConfirmTimer);
+      resetAutoConfirmTimer = null;
+      resetAutoConfirmPending = false;
+      const btn = document.getElementById('btnResetCupoMes');
+      if (btn) {
+        btn.textContent = 'Volver a automático';
+        btn.classList.remove('btn-danger');
+      }
+    }
+
+    function actualizarEstadoManualBudgetUI(esManual) {
+      const hintEl = document.getElementById('lblBudgetMesHint');
+      const btnEl = document.getElementById('btnResetCupoMes');
+      resetConfirmAutoBtn();
+      if (hintEl) {
+        hintEl.textContent = esManual ? 'Sobrante manual activo' : 'Cálculo automático activo';
+      }
+      if (btnEl) {
+        btnEl.style.display = esManual ? 'inline-flex' : 'none';
+      }
     }
 
     function abrirModalBudget() {
@@ -3338,42 +3444,75 @@
       const month = document.getElementById('selMonth').value;
       const exclIgn = document.getElementById('chkExcludeIgnored').checked;
       budgetModalTargetYM = (scope !== 'ALL' && month !== 'ALL') ? `${scope}-${month}` : obtenerMesActualLocal();
+      sobranteMesEditadoEnModal = false;
 
       const infoMes = calcularCupoVariablesMes(budgetModalTargetYM, exclIgn);
       document.getElementById('inpTopeResp').value = fmtMiles(budgetConfig.topeResponsabilidades);
       document.getElementById('inpBaseVar').value = fmtMiles(budgetConfig.baseVariables);
-      document.getElementById('inpCupoMesVar').value = fmtMiles(infoMes.cupo);
+      document.getElementById('inpSobranteMesVar').value = infoMes.sobrante > 0 ? fmtMiles(infoMes.sobrante) : '0';
       document.getElementById('lblBudgetMes').textContent = etiquetaMesYM(budgetModalTargetYM);
-      document.getElementById('lblBudgetMesHint').textContent = infoMes.esManual
-        ? 'Cupo manual activo para este mes'
-        : infoMes.sobrante > 0
-          ? `Calculado: base + ${fmtCop(infoMes.sobrante)} arrastre`
-          : 'Calculado desde base mínima';
-      document.getElementById('btnResetCupoMes').textContent =
-        `Reiniciar a base ${formatearMillonCorto(budgetConfig.baseVariables)}`;
+      actualizarPreviewCupoBudget();
+      actualizarEstadoManualBudgetUI(infoMes.esManual);
 
       document.getElementById('modalBudget').classList.add('open');
     }
 
     function cerrarModalBudget() {
+      resetConfirmAutoBtn();
       document.getElementById('modalBudget').classList.remove('open');
+    }
+
+    function manejarResetAutoBudget() {
+      const btn = document.getElementById('btnResetCupoMes');
+      if (!btn || !budgetModalTargetYM) return;
+
+      if (!resetAutoConfirmPending) {
+        resetAutoConfirmPending = true;
+        btn.textContent = '¿Seguro? Toca de nuevo';
+        btn.classList.add('btn-danger');
+        haptic(10);
+        clearTimeout(resetAutoConfirmTimer);
+        resetAutoConfirmTimer = setTimeout(() => {
+          resetConfirmAutoBtn();
+        }, 3000);
+        return;
+      }
+
+      resetConfirmAutoBtn();
+      if (budgetConfig.sobranteVariablesOverrides) {
+        delete budgetConfig.sobranteVariablesOverrides[budgetModalTargetYM];
+      }
+      sobranteMesEditadoEnModal = false;
+      guardarBudgetConfig();
+
+      const exclIgn = document.getElementById('chkExcludeIgnored').checked;
+      const infoAuto = calcularCupoVariablesMes(budgetModalTargetYM, exclIgn);
+      document.getElementById('inpSobranteMesVar').value = infoAuto.sobrante > 0 ? fmtMiles(infoAuto.sobrante) : '0';
+      actualizarPreviewCupoBudget();
+      actualizarEstadoManualBudgetUI(false);
+      renderResumen();
+      haptic(12);
+      showToast('Cálculo automático activado para este mes');
     }
 
     function guardarBudgetModal() {
       const topeResp = parseMilesInput(document.getElementById('inpTopeResp').value);
       const baseVar = parseMilesInput(document.getElementById('inpBaseVar').value);
-      const cupoMesVal = parseMilesInput(document.getElementById('inpCupoMesVar').value);
+      const sobranteVal = parseMilesInput(document.getElementById('inpSobranteMesVar').value);
 
-      if (topeResp <= 0 || baseVar <= 0 || cupoMesVal <= 0) {
-        return showToast('Ingresa montos mayores a $0.', true);
+      if (topeResp <= 0 || baseVar <= 0) {
+        return showToast('Ingresa montos mayores a $0 para Tope y Base.', true);
       }
 
       budgetConfig.topeResponsabilidades = topeResp;
       budgetConfig.baseVariables = baseVar;
-      budgetConfig.migratedDec2026Cupo = true;
-      if (!budgetConfig.cupoVariablesOverrides) budgetConfig.cupoVariablesOverrides = {};
-      if (budgetModalTargetYM) {
-        budgetConfig.cupoVariablesOverrides[budgetModalTargetYM] = cupoMesVal;
+      if (!budgetConfig.sobranteVariablesOverrides) budgetConfig.sobranteVariablesOverrides = {};
+      const yaEraManual = Boolean(
+        budgetModalTargetYM &&
+        Object.prototype.hasOwnProperty.call(budgetConfig.sobranteVariablesOverrides, budgetModalTargetYM)
+      );
+      if (budgetModalTargetYM && (sobranteMesEditadoEnModal || yaEraManual)) {
+        budgetConfig.sobranteVariablesOverrides[budgetModalTargetYM] = Math.max(0, sobranteVal);
       }
 
       guardarBudgetConfig();
@@ -3672,6 +3811,7 @@
     }
 
     function reconstruirIndicesAutocompletado() {
+      invalidarBudgetCalcCache();
       const mapIng = new Map();
       const mapGas = new Map();
 
@@ -5408,6 +5548,161 @@
       });
     }
 
+    const TAB_ORDER = ['resumen', 'registrar', 'pendientes', 'historial'];
+    let exitConfirmActive = false;
+    let exitConfirmTimer = null;
+    let allowRealExit = false;
+
+    function hayModalAbierto() {
+      return Boolean(
+        document.getElementById('modalBudget').classList.contains('open') ||
+        document.getElementById('modalEditar').classList.contains('open') ||
+        document.getElementById('modalEliminar').classList.contains('open')
+      );
+    }
+
+    function cerrarModalAbierto() {
+      if (document.getElementById('modalBudget').classList.contains('open')) {
+        cerrarModalBudget();
+        return true;
+      }
+      if (document.getElementById('modalEditar').classList.contains('open')) {
+        cerrarModalEditar();
+        return true;
+      }
+      if (document.getElementById('modalEliminar').classList.contains('open')) {
+        cerrarModalEliminar();
+        return true;
+      }
+      return false;
+    }
+
+    function bindHorizontalTabSwipe() {
+      const appMain = document.querySelector('main.app');
+      if (!appMain) return;
+
+      let tracking = false;
+      let startX = 0;
+      let startY = 0;
+      let startTime = 0;
+
+      const tieneScrollHorizontal = (el) => {
+        let cur = el;
+        while (cur && cur !== appMain && cur !== document.body) {
+          if (cur.scrollWidth > cur.clientWidth + 4) {
+            const ox = window.getComputedStyle(cur).overflowX;
+            if (ox === 'auto' || ox === 'scroll') return true;
+          }
+          cur = cur.parentElement;
+        }
+        return false;
+      };
+
+      appMain.addEventListener('touchstart', (e) => {
+        tracking = false;
+        if (!e.touches || e.touches.length !== 1) return;
+        if (hayModalAbierto()) return;
+
+        const touch = e.touches[0];
+        const x = touch.clientX;
+        const vw = window.innerWidth || document.documentElement.clientWidth || 360;
+        if (x < 28 || x > vw - 28) return;
+
+        const rawTarget = e.target;
+        const targetEl = rawTarget && rawTarget.nodeType === 1 ? rawTarget : rawTarget && rawTarget.parentElement;
+        if (targetEl && targetEl.closest('input, select, textarea, [contenteditable="true"]')) return;
+        if (targetEl && tieneScrollHorizontal(targetEl)) return;
+
+        tracking = true;
+        startX = x;
+        startY = touch.clientY;
+        startTime = Date.now();
+      }, { passive: true });
+
+      appMain.addEventListener('touchcancel', () => {
+        tracking = false;
+      }, { passive: true });
+
+      appMain.addEventListener('touchend', (e) => {
+        if (!tracking) return;
+        tracking = false;
+        if (!e.changedTouches || e.changedTouches.length !== 1) return;
+        if (hayModalAbierto()) return;
+        if (Date.now() - startTime > 800) return;
+
+        const touch = e.changedTouches[0];
+        const deltaX = touch.clientX - startX;
+        const deltaY = touch.clientY - startY;
+
+        if (Math.abs(deltaX) <= 60) return;
+        if (Math.abs(deltaX) <= Math.abs(deltaY) * 1.5) return;
+
+        const idx = TAB_ORDER.indexOf(activeTab);
+        if (idx === -1) return;
+
+        const nextIdx = deltaX < 0 ? idx + 1 : idx - 1;
+        if (nextIdx < 0 || nextIdx >= TAB_ORDER.length) return;
+
+        haptic(8);
+        switchTab(TAB_ORDER[nextIdx], { skipFocus: true });
+      }, { passive: true });
+    }
+
+    function bindBackGestureProtection() {
+      if (!window.history || typeof window.history.pushState !== 'function') return;
+      try {
+        window.history.replaceState({ smrBase: true }, '');
+        window.history.pushState({ smrGuard: true }, '');
+      } catch (_) {
+        return;
+      }
+
+      const rearmarGuard = () => {
+        try {
+          window.history.pushState({ smrGuard: true }, '');
+        } catch (_) {}
+      };
+
+      const limpiarConfirmSalida = () => {
+        clearTimeout(exitConfirmTimer);
+        exitConfirmTimer = null;
+        exitConfirmActive = false;
+      };
+
+      window.addEventListener('popstate', () => {
+        if (allowRealExit) return;
+
+        if (cerrarModalAbierto()) {
+          limpiarConfirmSalida();
+          rearmarGuard();
+          return;
+        }
+
+        if (activeTab !== 'resumen') {
+          limpiarConfirmSalida();
+          switchTab('resumen');
+          rearmarGuard();
+          return;
+        }
+
+        if (!exitConfirmActive) {
+          exitConfirmActive = true;
+          showToast('Desliza de nuevo para salir');
+          clearTimeout(exitConfirmTimer);
+          exitConfirmTimer = setTimeout(() => {
+            exitConfirmActive = false;
+            exitConfirmTimer = null;
+          }, 2500);
+          rearmarGuard();
+          return;
+        }
+
+        limpiarConfirmSalida();
+        allowRealExit = true;
+        window.history.back();
+      });
+    }
+
     document.addEventListener('DOMContentLoaded', () => {
       try {
         ocultarValores = localStorage.getItem(PRIVACY_KEY) === '1';
@@ -5600,19 +5895,15 @@
         formatearInputMiles(e.target);
       });
       document.getElementById('inpBaseVar').addEventListener('input', (e) => {
-        const v = formatearInputMiles(e.target);
-        document.getElementById('btnResetCupoMes').textContent =
-          `Reiniciar a base ${formatearMillonCorto(v || 1300000)}`;
-      });
-      document.getElementById('inpCupoMesVar').addEventListener('input', (e) => {
         formatearInputMiles(e.target);
+        actualizarPreviewCupoBudget();
       });
-      document.getElementById('btnResetCupoMes').addEventListener('click', () => {
-        const baseVal = parseMilesInput(document.getElementById('inpBaseVar').value) || budgetConfig.baseVariables || 1300000;
-        document.getElementById('inpCupoMesVar').value = fmtMiles(baseVal);
-        document.getElementById('lblBudgetMesHint').textContent = 'Reiniciado a la base mínima';
-        haptic(8);
+      document.getElementById('inpSobranteMesVar').addEventListener('input', (e) => {
+        sobranteMesEditadoEnModal = true;
+        formatearInputMiles(e.target, { allowZero: true });
+        actualizarPreviewCupoBudget();
       });
+      document.getElementById('btnResetCupoMes').addEventListener('click', manejarResetAutoBudget);
 
       document.getElementById('btnVerEnHistorial').addEventListener('click', () => {
         abrirEnHistorial({ tipo: breakdownMode === 'ingresos' ? 'Ingreso' : 'Gasto', query: '' });
@@ -5706,6 +5997,9 @@
         setBreakdownMode('gastos');
       });
       bindCardAction('kpiPendCard', () => switchTab('pendientes'));
+
+      bindHorizontalTabSwipe();
+      bindBackGestureProtection();
 
       // 2. Sincronización en segundo plano con Apps Script
       cargarDatos({ silent: hasCache });
