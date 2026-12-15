@@ -744,6 +744,16 @@
       gap: 10px;
     }
 
+    .kpi-budget-sub {
+      margin-top: 4px;
+      padding-top: 4px;
+      border-top: 1px solid var(--border);
+      font-size: 10.5px;
+      color: var(--muted);
+      line-height: 1.25;
+      font-variant-numeric: tabular-nums;
+    }
+
     /* Collapsible Period Breakdown */
     .breakdown-details {
       background: var(--surface);
@@ -782,6 +792,39 @@
       font-size: 13px;
       font-weight: 800;
       color: var(--text);
+      min-width: 0;
+    }
+
+    .breakdown-summary-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .btn-budget-gear {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      padding: 0;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      cursor: pointer;
+      transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn-budget-gear:hover {
+      border-color: var(--green-border);
+      color: var(--text);
+      background: var(--surface-3);
+    }
+
+    .btn-budget-gear:active {
+      transform: scale(0.94);
     }
 
     .breakdown-chevron {
@@ -796,6 +839,187 @@
       padding-top: 11px;
       margin-top: 10px;
       border-top: 1px solid var(--border);
+    }
+
+    /* Radar de Responsabilidades & Cupo de Variables */
+    .radar-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 11px;
+      margin-bottom: 10px;
+    }
+
+    .radar-card.mode-var {
+      border-color: rgba(245, 158, 11, 0.28);
+    }
+
+    .radar-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .radar-head strong {
+      color: var(--text);
+    }
+
+    .radar-right-stat {
+      color: var(--text);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .radar-track {
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      overflow: hidden;
+    }
+
+    .radar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.3s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease;
+    }
+
+    .radar-fill.ok { background: var(--green-bright); }
+    .radar-fill.warn { background: var(--amber); }
+    .radar-fill.danger { background: var(--red); }
+    .radar-fill.fijos { background: var(--blue-text); }
+
+    .radar-sub {
+      margin-top: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .radar-foot {
+      margin-top: 7px;
+      padding-top: 7px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .radar-libre {
+      color: var(--text);
+    }
+
+    .radar-libre.over {
+      color: var(--red-text);
+    }
+
+    .cmp-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .cmp-pill.good {
+      background: var(--green-soft);
+      border: 1px solid var(--green-border);
+      color: var(--green-bright);
+    }
+
+    .cmp-pill.bad {
+      background: var(--red-soft);
+      border: 1px solid var(--red-border);
+      color: var(--red-text);
+    }
+
+    .missing-fijos-wrap {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .missing-fijos-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--amber-text);
+    }
+
+    .missing-fijos-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .missing-fijo-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      max-width: 100%;
+      padding: 4px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--amber-border);
+      background: var(--amber-soft);
+      color: var(--text);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.1s ease, background-color 0.14s ease, border-color 0.14s ease;
+    }
+
+    .missing-fijo-chip:hover {
+      border-color: var(--amber);
+    }
+
+    .missing-fijo-chip:active {
+      transform: scale(0.97);
+    }
+
+    .missing-fijo-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 145px;
+    }
+
+    .missing-fijo-cta {
+      color: var(--green-bright);
+      white-space: nowrap;
+    }
+
+    .budget-reset-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 4px;
+      flex-wrap: wrap;
+    }
+
+    .budget-hint {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 600;
     }
 
     .breakdown-tabs {
@@ -2163,7 +2387,8 @@
           </label>
         </div>
       </div>
-      <div class="modal-actions">
+      <div class="modal-actions" style="flex-wrap: wrap;">
+        <button type="button" class="btn btn-soft-green" id="btnDuplicarHoy" style="margin-right: auto;">Duplicar hoy</button>
         <button type="button" class="btn" id="btnCancelarEdicion">Cancelar</button>
         <button type="button" class="btn btn-primary" id="btnGuardarEdicion">Guardar cambios</button>
       </div>
@@ -2181,6 +2406,38 @@
       <div class="modal-actions">
         <button type="button" class="btn" id="btnCancelarEliminar">Cancelar</button>
         <button type="button" class="btn btn-danger" id="btnConfirmarEliminar">Sí, eliminar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Configurar Topes Mensuales (localStorage) -->
+  <div class="modal-backdrop" id="modalBudget" role="dialog" aria-modal="true" aria-labelledby="modalBudgetTitulo">
+    <div class="modal-card" style="max-width: 420px;">
+      <div class="panel-header" style="margin-bottom: 10px;">
+        <h2 id="modalBudgetTitulo">Configurar topes</h2>
+        <button type="button" class="btn btn-sm" id="btnCerrarBudget" aria-label="Cerrar">✕</button>
+      </div>
+      <div class="form-stack" style="margin-bottom: 10px;">
+        <div class="field">
+          <label for="inpTopeResp">Tope mensual de Responsabilidades (COP)</label>
+          <input type="number" id="inpTopeResp" min="0" step="1000" inputmode="numeric" />
+        </div>
+        <div class="field">
+          <label for="inpBaseVar">Base mínima mensual de Variables (COP)</label>
+          <input type="number" id="inpBaseVar" min="0" step="1000" inputmode="numeric" />
+        </div>
+        <div class="field">
+          <label for="inpCupoMesVar">Cupo Variables — <span id="lblBudgetMes">Diciembre 2026</span> (COP)</label>
+          <input type="number" id="inpCupoMesVar" min="0" step="1000" inputmode="numeric" />
+          <div class="budget-reset-row">
+            <span class="budget-hint" id="lblBudgetMesHint">Ajuste manual para este mes</span>
+            <button type="button" class="btn btn-sm" id="btnResetCupoMes">Reiniciar a base $1.3M</button>
+          </div>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn" id="btnCancelarBudget">Cancelar</button>
+        <button type="button" class="btn btn-primary" id="btnGuardarBudget">Guardar topes</button>
       </div>
     </div>
   </div>
@@ -2317,6 +2574,7 @@
           </div>
           <div class="kpi-val neg" id="kpiGastos">$0</div>
           <div class="kpi-sub" id="kpiGastosSub">0 gastos</div>
+          <div class="kpi-sub kpi-budget-sub" id="kpiGastosBudget" style="display:none;"></div>
         </article>
 
         <article class="kpi span-2" id="kpiNetoCard">
@@ -2359,9 +2617,17 @@
             <span>Desglose por categorías</span>
             <span class="pill pill-muted" id="breakdownPeriodLabel">Período</span>
           </span>
-          <svg class="breakdown-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <polyline points="6 9 12 15 18 9" />
-          </svg>
+          <span class="breakdown-summary-right">
+            <button type="button" class="btn-budget-gear" id="btnConfigBudget" title="Configurar topes mensuales" aria-label="Configurar topes mensuales">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="3" />
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" />
+              </svg>
+            </button>
+            <svg class="breakdown-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9" />
+            </svg>
+          </span>
         </summary>
 
         <div class="breakdown-body" id="breakdownBody">
@@ -2372,6 +2638,7 @@
           </div>
 
           <div class="breakdown-meta" id="breakdownMeta"></div>
+          <div id="breakdownRadar"></div>
           <div class="breakdown-bars" id="breakdownList"></div>
           <div class="breakdown-recent" id="breakdownRecentWrap" style="display:none;">
             <div class="breakdown-recent-head">
@@ -2696,6 +2963,19 @@
       '09': 'Septiembre', '10': 'Octubre', '11': 'Noviembre', '12': 'Diciembre'
     };
 
+    const NOMBRES_MES_CORTO = {
+      '01': 'Ene', '02': 'Feb', '03': 'Mar', '04': 'Abr',
+      '05': 'May', '06': 'Jun', '07': 'Jul', '08': 'Ago',
+      '09': 'Sep', '10': 'Oct', '11': 'Nov', '12': 'Dic'
+    };
+
+    const BUDGET_KEY = 'finanzas_smr_budget_v1';
+    const DEFAULT_BUDGET_CONFIG = {
+      topeResponsabilidades: 1257000,
+      baseVariables: 1300000,
+      cupoVariablesOverrides: { '2026-12': 1514263 }
+    };
+
     const HISTORIAL_PAGE_SIZE = 60;
     const AC_MAX_RESULTS = 5;
 
@@ -2719,6 +2999,47 @@
     let breakdownMode = 'ingresos';
     let searchDebounceTimer = null;
     let estadoEditadoManualmente = false;
+    let budgetConfig = cargarBudgetConfig();
+    let budgetModalTargetYM = '';
+    let fijosFaltantesActuales = [];
+
+    function cargarBudgetConfig() {
+      const fallback = {
+        topeResponsabilidades: DEFAULT_BUDGET_CONFIG.topeResponsabilidades,
+        baseVariables: DEFAULT_BUDGET_CONFIG.baseVariables,
+        cupoVariablesOverrides: Object.assign({}, DEFAULT_BUDGET_CONFIG.cupoVariablesOverrides)
+      };
+      try {
+        const raw = localStorage.getItem(BUDGET_KEY);
+        if (!raw) return fallback;
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== 'object') return fallback;
+        const topeResp = Number(parsed.topeResponsabilidades);
+        const baseVar = Number(parsed.baseVariables);
+        const overrides = {};
+        if (parsed.cupoVariablesOverrides && typeof parsed.cupoVariablesOverrides === 'object') {
+          Object.keys(parsed.cupoVariablesOverrides).forEach((k) => {
+            if (/^\d{4}-\d{2}$/.test(k)) {
+              const v = Number(parsed.cupoVariablesOverrides[k]);
+              if (Number.isFinite(v) && v >= 0) overrides[k] = Math.round(v);
+            }
+          });
+        }
+        return {
+          topeResponsabilidades: Number.isFinite(topeResp) && topeResp >= 0 ? Math.round(topeResp) : fallback.topeResponsabilidades,
+          baseVariables: Number.isFinite(baseVar) && baseVar >= 0 ? Math.round(baseVar) : fallback.baseVariables,
+          cupoVariablesOverrides: overrides
+        };
+      } catch (_) {
+        return fallback;
+      }
+    }
+
+    function guardarBudgetConfig() {
+      try {
+        localStorage.setItem(BUDGET_KEY, JSON.stringify(budgetConfig));
+      } catch (_) {}
+    }
 
     function obtenerFechaHoyLocal() {
       const now = new Date();
@@ -2726,6 +3047,257 @@
       const m = String(now.getMonth() + 1).padStart(2, '0');
       const d = String(now.getDate()).padStart(2, '0');
       return `${y}-${m}-${d}`;
+    }
+
+    function obtenerMesActualLocal() {
+      return obtenerFechaHoyLocal().slice(0, 7);
+    }
+
+    function sumarMesesYM(ym, delta) {
+      const parts = String(ym || '').split('-');
+      const y = Number(parts[0]);
+      const m = Number(parts[1]);
+      if (!y || !m) return '';
+      const d = new Date(y, m - 1 + delta, 1);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+    }
+
+    function etiquetaMesYM(ym) {
+      const parts = String(ym || '').split('-');
+      if (parts.length !== 2) return ym || '';
+      return `${NOMBRES_MES[parts[1]] || parts[1]} ${parts[0]}`;
+    }
+
+    function obtenerGastoVariablesMes(ym, exclIgn) {
+      if (!ym) return 0;
+      const prefix = ym + '-';
+      let sum = 0;
+      for (let i = 0; i < movimientos.length; i++) {
+        const m = movimientos[i];
+        if (!m) continue;
+        if (normalizarEstado(m.estado) !== 'Realizado') continue;
+        if (!String(m.fecha || '').startsWith(prefix)) continue;
+        if (String(m.tipo || '').trim() !== 'Gasto') continue;
+        if (exclIgn && esGastoIgnorado(m)) continue;
+        if (esGastoVariable(m)) {
+          sum += Number(m.valor) || 0;
+        }
+      }
+      return sum;
+    }
+
+    function calcularCupoVariablesMes(ym, exclIgn) {
+      const base = Math.max(0, Math.round(Number(budgetConfig.baseVariables) || 1300000));
+      const overrides = budgetConfig.cupoVariablesOverrides || {};
+      const prevYM = sumarMesesYM(ym, -1);
+      const prevVarSum = prevYM ? obtenerGastoVariablesMes(prevYM, exclIgn) : 0;
+
+      if (Object.prototype.hasOwnProperty.call(overrides, ym) && Number.isFinite(Number(overrides[ym]))) {
+        const cupo = Math.max(0, Math.round(Number(overrides[ym])));
+        return {
+          cupo,
+          base,
+          sobrante: Math.max(0, cupo - base),
+          esManual: true,
+          prevYM,
+          prevVarSum
+        };
+      }
+
+      const earlierKeys = Object.keys(overrides)
+        .filter((k) => /^\d{4}-\d{2}$/.test(k) && k < ym)
+        .sort();
+
+      if (earlierKeys.length > 0) {
+        const anchorYM = earlierKeys[earlierKeys.length - 1];
+        let curYM = anchorYM;
+        let curCupo = Math.max(0, Math.round(Number(overrides[anchorYM])));
+        let lastSobrante = Math.max(0, curCupo - base);
+        let steps = 0;
+        while (curYM < ym && steps < 48) {
+          const gastoCur = obtenerGastoVariablesMes(curYM, exclIgn);
+          lastSobrante = Math.max(0, curCupo - gastoCur);
+          curCupo = base + lastSobrante;
+          curYM = sumarMesesYM(curYM, 1);
+          steps++;
+        }
+        return {
+          cupo: curCupo,
+          base,
+          sobrante: lastSobrante,
+          esManual: false,
+          prevYM,
+          prevVarSum
+        };
+      }
+
+      return {
+        cupo: base,
+        base,
+        sobrante: 0,
+        esManual: false,
+        prevYM,
+        prevVarSum
+      };
+    }
+
+    function detectarFijosFaltantes(ym, exclIgn) {
+      if (!ym) return [];
+      const prevYM = sumarMesesYM(ym, -1);
+      if (!prevYM) return [];
+
+      const prevPrefix = prevYM + '-';
+      const curPrefix = ym + '-';
+      const prevMap = new Map();
+      const curExactKeys = new Set();
+      const curDescKeys = new Set();
+
+      for (let i = 0; i < movimientos.length; i++) {
+        const m = movimientos[i];
+        if (!m) continue;
+        if (normalizarEstado(m.estado) !== 'Realizado') continue;
+        if (String(m.tipo || '').trim() !== 'Gasto') continue;
+        if (exclIgn && esGastoIgnorado(m)) continue;
+        if (esGastoVariable(m)) continue;
+
+        const f = String(m.fecha || '');
+        const catRaw = String(m.categoria || '').trim();
+        const descRaw = String(m.descripcion || catRaw).trim();
+        const catNorm = normalizarTexto(catRaw).trim();
+        const descNorm = normalizarTexto(descRaw).trim();
+        if (!descNorm) continue;
+        const fullKey = `${catNorm}||${descNorm}`;
+
+        if (f.startsWith(curPrefix)) {
+          curExactKeys.add(fullKey);
+          curDescKeys.add(descNorm);
+        } else if (f.startsWith(prevPrefix)) {
+          prevMap.set(fullKey, {
+            key: fullKey,
+            descNorm,
+            descripcion: descRaw,
+            categoria: catRaw || 'Gastos mixtos',
+            cuenta: String(m.cuenta || 'Cuenta Ahorro').trim() || 'Cuenta Ahorro',
+            valor: Math.abs(Number(m.valor) || 0)
+          });
+        }
+      }
+
+      const missing = [];
+      prevMap.forEach((item) => {
+        if (!curExactKeys.has(item.key) && !curDescKeys.has(item.descNorm)) {
+          missing.push(item);
+        }
+      });
+
+      return missing.sort((a, b) => b.valor - a.valor);
+    }
+
+    function prellenarRegistroHoy({ tipo = 'Gasto', valor = 0, categoria = '', etiqueta = '', descripcion = '', cuenta = 'Cuenta Ahorro', ignorado = false } = {}) {
+      const tipoNorm = String(tipo || '').trim() === 'Ingreso' ? 'Ingreso' : 'Gasto';
+      switchTab('registrar', { skipFocus: true });
+      setTipo(tipoNorm, { syncBreakdown: false });
+
+      document.getElementById('inpFecha').value = obtenerFechaHoyLocal();
+      estadoEditadoManualmente = false;
+      document.getElementById('selEstado').value = 'Realizado';
+
+      montoActual = Math.min(Math.round(Math.abs(Number(valor) || 0)), 9999999999);
+      updateCalc();
+
+      const descClean = String(descripcion || '').trim();
+      document.getElementById('inpDesc').value = descClean;
+      lastAutoAppliedKey = descClean ? normalizarTexto(descClean).trim() : '';
+      limpiarErrorDescripcion();
+      closeAutocomplete();
+
+      if (categoria) {
+        seleccionarValorSelect(document.getElementById('selCategoria'), categoria);
+        renderQuickCategories();
+      }
+
+      seleccionarValorSelect(document.getElementById('selCuenta'), cuenta || 'Cuenta Ahorro');
+      actualizarPillCuenta();
+
+      if (tipoNorm === 'Gasto') {
+        const esIgn = Boolean(ignorado || normalizarTexto(etiqueta).includes('ignorado'));
+        const etqDest = esIgn ? 'Ignorado' : (etiqueta || 'Variados');
+        seleccionarValorSelect(document.getElementById('selEtiqueta'), etqDest);
+        document.getElementById('chkIgnorarGasto').checked = esIgn;
+      }
+
+      haptic(10);
+    }
+
+    function duplicarMovimientoHoy() {
+      const tipo = document.getElementById('editTipo').value || 'Gasto';
+      const valor = Math.abs(Number(document.getElementById('editValor').value) || 0);
+      const categoria = document.getElementById('editCategoria').value.trim();
+      const descripcion = document.getElementById('editDesc').value.trim();
+      const cuenta = document.getElementById('editCuenta').value.trim() || 'Cuenta Ahorro';
+      const ignorado = tipo === 'Gasto' && document.getElementById('chkEditIgnorar').checked;
+      const etiqueta = tipo === 'Gasto' ? (ignorado ? 'Ignorado' : document.getElementById('editEtiqueta').value) : '';
+
+      cerrarModalEditar();
+      prellenarRegistroHoy({ tipo, valor, categoria, etiqueta, descripcion, cuenta, ignorado });
+      showToast('Movimiento duplicado con fecha de hoy');
+    }
+
+    function formatearMillonCorto(val) {
+      const n = Math.round(Number(val) || 0);
+      if (n >= 1000000 && n % 100000 === 0) {
+        return '$' + (n / 1000000).toFixed(n % 1000000 === 0 ? 0 : 1) + 'M';
+      }
+      return fmtCop(n);
+    }
+
+    function abrirModalBudget() {
+      const scope = document.getElementById('selScope').value;
+      const month = document.getElementById('selMonth').value;
+      const exclIgn = document.getElementById('chkExcludeIgnored').checked;
+      budgetModalTargetYM = (scope !== 'ALL' && month !== 'ALL') ? `${scope}-${month}` : obtenerMesActualLocal();
+
+      const infoMes = calcularCupoVariablesMes(budgetModalTargetYM, exclIgn);
+      document.getElementById('inpTopeResp').value = budgetConfig.topeResponsabilidades;
+      document.getElementById('inpBaseVar').value = budgetConfig.baseVariables;
+      document.getElementById('inpCupoMesVar').value = infoMes.cupo;
+      document.getElementById('lblBudgetMes').textContent = etiquetaMesYM(budgetModalTargetYM);
+      document.getElementById('lblBudgetMesHint').textContent = infoMes.esManual
+        ? 'Cupo manual activo para este mes'
+        : infoMes.sobrante > 0
+          ? `Calculado: base + ${fmtCop(infoMes.sobrante)} arrastre`
+          : 'Calculado desde base mínima';
+      document.getElementById('btnResetCupoMes').textContent =
+        `Reiniciar a base ${formatearMillonCorto(budgetConfig.baseVariables)}`;
+
+      document.getElementById('modalBudget').classList.add('open');
+    }
+
+    function cerrarModalBudget() {
+      document.getElementById('modalBudget').classList.remove('open');
+    }
+
+    function guardarBudgetModal() {
+      const topeResp = Math.max(0, Math.round(Number(document.getElementById('inpTopeResp').value) || 0));
+      const baseVar = Math.max(0, Math.round(Number(document.getElementById('inpBaseVar').value) || 0));
+      const cupoMesVal = Math.max(0, Math.round(Number(document.getElementById('inpCupoMesVar').value) || 0));
+
+      if (topeResp <= 0 || baseVar <= 0 || cupoMesVal <= 0) {
+        return showToast('Ingresa montos mayores a $0.', true);
+      }
+
+      budgetConfig.topeResponsabilidades = topeResp;
+      budgetConfig.baseVariables = baseVar;
+      if (!budgetConfig.cupoVariablesOverrides) budgetConfig.cupoVariablesOverrides = {};
+      if (budgetModalTargetYM) {
+        budgetConfig.cupoVariablesOverrides[budgetModalTargetYM] = cupoMesVal;
+      }
+
+      guardarBudgetConfig();
+      cerrarModalBudget();
+      renderResumen();
+      haptic(10);
+      showToast('Topes mensuales guardados');
     }
 
     function sincronizarEstadoPorFecha() {
@@ -3530,6 +4102,7 @@
           closeAutocomplete();
           cerrarModalEditar();
           cerrarModalEliminar();
+          cerrarModalBudget();
         }
       });
     }
@@ -3573,7 +4146,7 @@
       if (tab === 'resumen') renderResumen();
       else if (tab === 'registrar') {
         renderRecentBanner();
-        enfocarMonto();
+        if (!opts.skipFocus) enfocarMonto();
       } else if (tab === 'pendientes') renderPendientes();
       else if (tab === 'historial') {
         if (prevTab !== 'historial' && !opts.preserveFilters) {
@@ -3650,6 +4223,127 @@
       trackEl.setAttribute('aria-valuenow', String(barWidth));
     }
 
+    function renderBreakdownRadar(ctx) {
+      const radarEl = document.getElementById('breakdownRadar');
+      if (!radarEl) return;
+
+      const {
+        selectedYM, exclIgn,
+        fijosSum, varSum,
+        topeResp, varCupoInfo
+      } = ctx;
+
+      fijosFaltantesActuales = [];
+
+      if (!selectedYM || breakdownMode === 'ingresos') {
+        radarEl.innerHTML = '';
+        return;
+      }
+
+      if (breakdownMode === 'gastos') {
+        const tope = Math.max(0, Number(topeResp) || 1257000);
+        const pct = tope > 0 ? Math.round((fijosSum / tope) * 100) : 0;
+        const barW = Math.min(100, Math.max(0, pct));
+        const porSalir = Math.max(0, tope - fijosSum);
+        const fillTone = pct > 100 ? 'danger' : pct >= 85 ? 'warn' : 'fijos';
+
+        const faltantes = detectarFijosFaltantes(selectedYM, exclIgn);
+        fijosFaltantesActuales = faltantes;
+
+        let faltantesHtml = '';
+        if (faltantes.length > 0) {
+          const chips = faltantes
+            .map((item, idx) => `
+              <button type="button" class="missing-fijo-chip" data-fijo-idx="${idx}" title="Registrar ${escapeHtml(item.descripcion)} hoy">
+                <span class="missing-fijo-name">${escapeHtml(item.descripcion)}</span>
+                <span>(${fmtVisibleCop(item.valor)})</span>
+                <span class="missing-fijo-cta">· Registrar</span>
+              </button>
+            `)
+            .join('');
+          faltantesHtml = `
+            <div class="missing-fijos-wrap">
+              <span class="missing-fijos-label">Faltan este mes:</span>
+              <div class="missing-fijos-list">${chips}</div>
+            </div>
+          `;
+        }
+
+        radarEl.innerHTML = `
+          <div class="radar-card" id="radarResponsabilidades">
+            <div class="radar-head">
+              <span>Responsabilidades: <strong>${fmtVisibleCop(fijosSum)}</strong> / ${fmtVisibleCop(tope)} · ${ocultarValores ? '••' : pct}%</span>
+              <span class="radar-right-stat">Por salir: ${fmtVisibleCop(porSalir)}</span>
+            </div>
+            <div class="radar-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${barW}">
+              <div class="radar-fill ${fillTone}" style="width:${barW}%;"></div>
+            </div>
+            ${faltantesHtml}
+          </div>
+        `;
+        return;
+      }
+
+      // breakdownMode === 'variables'
+      if (!varCupoInfo) {
+        radarEl.innerHTML = '';
+        return;
+      }
+
+      const { cupo, base, sobrante, prevYM, prevVarSum } = varCupoInfo;
+      const pctVar = cupo > 0 ? Math.round((varSum / cupo) * 100) : 0;
+      const barW = Math.min(100, Math.max(0, pctVar));
+      const fillTone = pctVar >= 100 ? 'danger' : pctVar >= 80 ? 'warn' : 'ok';
+
+      let subtexto = 'Base mínima activa';
+      if (sobrante > 0) {
+        subtexto = `Base ${fmtVisibleCop(base)} + ${fmtVisibleCop(sobrante)} sobrante mes anterior`;
+      } else if (cupo < base) {
+        subtexto = `Cupo ajustado manualmente (base ${fmtVisibleCop(base)})`;
+      }
+
+      const libre = cupo - varSum;
+      const esMesActual = selectedYM === obtenerMesActualLocal();
+      let libreHtml = '';
+      if (libre >= 0) {
+        if (esMesActual) {
+          const hoy = new Date();
+          const diasMes = new Date(hoy.getFullYear(), hoy.getMonth() + 1, 0).getDate();
+          const diasRestantes = Math.max(1, diasMes - hoy.getDate() + 1);
+          const ritmoDiario = Math.floor(libre / diasRestantes);
+          libreHtml = `<span class="radar-libre">Libre: <strong>${fmtVisibleCop(libre)}</strong> (~${fmtVisibleCop(ritmoDiario)}/día)</span>`;
+        } else {
+          libreHtml = `<span class="radar-libre">Libre: <strong>${fmtVisibleCop(libre)}</strong></span>`;
+        }
+      } else {
+        libreHtml = `<span class="radar-libre over">Excedido: <strong>-${fmtVisibleCop(Math.abs(libre))}</strong></span>`;
+      }
+
+      const diffPrev = varSum - prevVarSum;
+      const prevMesCorto = prevYM ? (NOMBRES_MES_CORTO[prevYM.slice(5, 7)] || prevYM) : 'mes ant.';
+      const cmpClass = diffPrev <= 0 ? 'good' : 'bad';
+      const cmpValText = ocultarValores
+        ? '••••'
+        : `${diffPrev <= 0 ? '-' : '+'}${fmtCop(Math.abs(diffPrev))}`;
+      const cmpHtml = `<span class="cmp-pill ${cmpClass}">vs. ${escapeHtml(prevMesCorto)}: ${cmpValText}</span>`;
+
+      radarEl.innerHTML = `
+        <div class="radar-card mode-var" id="radarVariables">
+          <div class="radar-head">
+            <span>Gastado: <strong>${fmtVisibleCop(varSum)}</strong> / Cupo: <strong>${fmtVisibleCop(cupo)}</strong> (${ocultarValores ? '••' : pctVar}%)</span>
+          </div>
+          <div class="radar-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${barW}">
+            <div class="radar-fill ${fillTone}" style="width:${barW}%;"></div>
+          </div>
+          <div class="radar-sub">${subtexto}</div>
+          <div class="radar-foot">
+            ${libreHtml}
+            ${cmpHtml}
+          </div>
+        </div>
+      `;
+    }
+
     function renderBreakdown(ctx) {
       const {
         ingList, gasList, varList,
@@ -3709,6 +4403,8 @@
           `<span class="meta-chip accent-var">Variables: <strong>${fmtVisibleCop(varSum)}</strong> (${varCnt})</span>` +
           `<span class="meta-chip"><strong>${pctOfGas}%</strong> del gasto</span>`;
       }
+
+      renderBreakdownRadar(ctx);
 
       const chipFijos = document.getElementById('chipJumpFijos');
       if (chipFijos) {
@@ -3897,6 +4593,9 @@
       }
 
       const neto = sumIng - sumGas;
+      const selectedYM = (scope !== 'ALL' && month !== 'ALL') ? `${scope}-${month}` : '';
+      const topeResp = Math.max(0, Math.round(Number(budgetConfig.topeResponsabilidades) || 1257000));
+      const varCupoInfo = selectedYM ? calcularCupoVariablesMes(selectedYM, exclIgn) : null;
 
       let etiquetaPeriodo = 'Todo el historial';
       if (scope !== 'ALL' && month !== 'ALL') {
@@ -3916,6 +4615,19 @@
           ? `${cntGas} gastos (${ignCant} ign.)`
           : `${cntGas} gastos`;
 
+      const kpiGasBudgetEl = document.getElementById('kpiGastosBudget');
+      if (kpiGasBudgetEl) {
+        if (selectedYM && varCupoInfo) {
+          const totalPresupuesto = topeResp + varCupoInfo.cupo;
+          const pctPresupuesto = totalPresupuesto > 0 ? Math.round((sumGas / totalPresupuesto) * 100) : 0;
+          kpiGasBudgetEl.textContent =
+            `Presupuesto: ${fmtVisibleCop(totalPresupuesto)} (${ocultarValores ? '••' : pctPresupuesto}% usado)`;
+          kpiGasBudgetEl.style.display = 'block';
+        } else {
+          kpiGasBudgetEl.style.display = 'none';
+        }
+      }
+
       const kpiNeto = document.getElementById('kpiNeto');
       kpiNeto.textContent = fmtVisibleCop(neto);
       kpiNeto.className = 'kpi-val hero ' + (neto >= 0 ? 'pos' : 'neg');
@@ -3933,7 +4645,8 @@
         ingList, gasList, varList,
         fijosSum, fijosCnt, varSum, varCnt,
         ignCant, ignMonto, regCant, regMonto,
-        sumIng, sumGas, exclReg, exclIgn, etiquetaPeriodo
+        sumIng, sumGas, exclReg, exclIgn, etiquetaPeriodo,
+        selectedYM, topeResp, varCupoInfo
       });
     }
 
@@ -4777,6 +5490,47 @@
         abrirEnHistorial({ tipo, query: cat });
       });
 
+      document.getElementById('breakdownRadar').addEventListener('click', (e) => {
+        const chip = e.target.closest('button.missing-fijo-chip[data-fijo-idx]');
+        if (!chip) return;
+        const idx = Number(chip.getAttribute('data-fijo-idx'));
+        const item = fijosFaltantesActuales[idx];
+        if (!item) return;
+        prellenarRegistroHoy({
+          tipo: 'Gasto',
+          valor: item.valor,
+          categoria: item.categoria,
+          etiqueta: 'Responsabilidades',
+          descripcion: item.descripcion,
+          cuenta: item.cuenta
+        });
+        showToast(`Fijo "${item.descripcion}" listo para hoy`);
+      });
+
+      document.getElementById('btnConfigBudget').addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        abrirModalBudget();
+      });
+
+      document.getElementById('btnCerrarBudget').addEventListener('click', cerrarModalBudget);
+      document.getElementById('btnCancelarBudget').addEventListener('click', cerrarModalBudget);
+      document.getElementById('btnGuardarBudget').addEventListener('click', guardarBudgetModal);
+      document.getElementById('modalBudget').addEventListener('click', (e) => {
+        if (e.target.id === 'modalBudget') cerrarModalBudget();
+      });
+      document.getElementById('inpBaseVar').addEventListener('input', (e) => {
+        const v = Math.max(0, Math.round(Number(e.target.value) || 0));
+        document.getElementById('btnResetCupoMes').textContent =
+          `Reiniciar a base ${formatearMillonCorto(v || 1300000)}`;
+      });
+      document.getElementById('btnResetCupoMes').addEventListener('click', () => {
+        const baseVal = Math.max(0, Math.round(Number(document.getElementById('inpBaseVar').value) || budgetConfig.baseVariables || 1300000));
+        document.getElementById('inpCupoMesVar').value = baseVal;
+        document.getElementById('lblBudgetMesHint').textContent = 'Reiniciado a la base mínima';
+        haptic(8);
+      });
+
       document.getElementById('btnVerEnHistorial').addEventListener('click', () => {
         abrirEnHistorial({ tipo: breakdownMode === 'ingresos' ? 'Ingreso' : 'Gasto', query: '' });
       });
@@ -4810,6 +5564,7 @@
       document.getElementById('btnCerrarModal').addEventListener('click', cerrarModalEditar);
       document.getElementById('btnCancelarEdicion').addEventListener('click', cerrarModalEditar);
       document.getElementById('btnGuardarEdicion').addEventListener('click', guardarEdicion);
+      document.getElementById('btnDuplicarHoy').addEventListener('click', duplicarMovimientoHoy);
       document.getElementById('modalEditar').addEventListener('click', (e) => {
         if (e.target.id === 'modalEditar') cerrarModalEditar();
       });
