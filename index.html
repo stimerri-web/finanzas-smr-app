@@ -68,6 +68,7 @@
       --header-bg: rgba(17, 24, 20, 0.9);
       --backdrop-bg: rgba(4, 7, 5, 0.78);
       --check-tick: #06120b;
+      --radar-track-bg: rgba(255, 255, 255, 0.14);
 
       --radius-lg: 18px;
       --radius-md: 12px;
@@ -112,6 +113,7 @@
       --header-bg: rgba(255, 255, 255, 0.92);
       --backdrop-bg: rgba(15, 31, 23, 0.45);
       --check-tick: #ffffff;
+      --radar-track-bg: rgba(0, 0, 0, 0.08);
 
       --shadow-card: 0 4px 16px rgba(15, 31, 23, 0.06);
       --shadow-modal: 0 20px 50px rgba(15, 31, 23, 0.2);
@@ -869,9 +871,9 @@
 
     .radar-track {
       width: 100%;
-      height: 6px;
+      height: 8px;
       border-radius: 999px;
-      background: var(--surface-2);
+      background: var(--radar-track-bg);
       overflow: hidden;
     }
 
@@ -884,7 +886,7 @@
     .radar-fill.ok { background: var(--green-bright); }
     .radar-fill.warn { background: var(--amber); }
     .radar-fill.danger { background: var(--red); }
-    .radar-fill.fijos { background: var(--blue-text); }
+    .radar-fill.fijos { background: var(--green-bright); }
 
     .radar-hero-row {
       display: flex;
@@ -951,12 +953,12 @@
     }
 
     .missing-fijos-wrap {
-      margin-top: 8px;
+      margin-top: 9px;
       padding-top: 8px;
       border-top: 1px solid var(--border);
       display: flex;
       flex-direction: column;
-      gap: 5px;
+      gap: 6px;
     }
 
     .missing-fijos-label {
@@ -967,22 +969,25 @@
 
     .missing-fijos-list {
       display: flex;
-      flex-wrap: wrap;
-      gap: 5px;
+      flex-direction: column;
+      gap: 6px;
     }
 
     .missing-fijo-chip {
-      display: inline-flex;
+      display: flex;
       align-items: center;
-      gap: 4px;
-      max-width: 100%;
-      padding: 4px 9px;
-      border-radius: 999px;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+      min-height: 40px;
+      padding: 8px 11px;
+      border-radius: 10px;
       border: 1px solid var(--amber-border);
       background: var(--amber-soft);
       color: var(--text);
-      font-size: 11px;
+      font-size: 11.5px;
       font-weight: 700;
+      text-align: left;
       cursor: pointer;
       transition: transform 0.1s ease, background-color 0.14s ease, border-color 0.14s ease;
     }
@@ -992,19 +997,55 @@
     }
 
     .missing-fijo-chip:active {
-      transform: scale(0.97);
+      transform: scale(0.985);
+      background: rgba(245, 158, 11, 0.2);
+    }
+
+    .missing-fijo-info {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+      flex: 1;
     }
 
     .missing-fijo-name {
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
-      max-width: 145px;
+      min-width: 0;
+    }
+
+    .missing-fijo-val {
+      color: var(--muted);
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+      font-variant-numeric: tabular-nums;
     }
 
     .missing-fijo-cta {
       color: var(--green-bright);
+      font-weight: 800;
       white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .missing-fijos-ok-wrap {
+      margin-top: 8px;
+    }
+
+    .fijos-ok-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--green-soft);
+      border: 1px solid var(--green-border);
+      color: var(--green-bright);
+      font-size: 11px;
+      font-weight: 700;
     }
 
     .budget-reset-row {
@@ -1080,6 +1121,36 @@
       margin-bottom: 10px;
     }
 
+    .breakdown-meta.gastos-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .breakdown-meta.gastos-grid .meta-chip {
+      justify-content: center;
+      width: 100%;
+      min-width: 0;
+      padding: 5px 7px;
+      font-size: 11px;
+      gap: 3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .breakdown-meta.gastos-grid .meta-chip.span-2 {
+      grid-column: 1 / -1;
+      justify-content: flex-start;
+    }
+
+    @media (max-width: 375px) {
+      .breakdown-meta.gastos-grid .meta-chip {
+        font-size: 10.5px;
+        padding: 5px 5px;
+      }
+    }
+
     .meta-chip {
       display: inline-flex;
       align-items: center;
@@ -1152,6 +1223,7 @@
       color: var(--muted);
       font-weight: 600;
       margin-left: 4px;
+      font-variant-numeric: tabular-nums;
     }
 
     .cat-val-wrap {
@@ -1162,9 +1234,22 @@
       font-variant-numeric: tabular-nums;
     }
 
-    .cat-pct { font-size: 11px; font-weight: 700; color: var(--muted); }
+    .cat-pct {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      min-width: 28px;
+      text-align: right;
+    }
     .cat-pct.var { color: var(--amber-text); }
-    .cat-val { font-size: 13px; font-weight: 800; }
+    .cat-val {
+      font-size: 13px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      min-width: 76px;
+      text-align: right;
+    }
 
     .cat-track {
       width: 100%;
@@ -2668,6 +2753,9 @@
           <div class="breakdown-meta" id="breakdownMeta"></div>
           <div id="breakdownRadar"></div>
           <div class="breakdown-bars" id="breakdownList"></div>
+          <div class="breakdown-footer-action" id="breakdownGasFooter" style="display:none;">
+            <button type="button" class="btn btn-sm btn-soft-amber" id="btnVerGastosHistorial">Ver gastos en Historial</button>
+          </div>
           <div class="breakdown-recent" id="breakdownRecentWrap" style="display:none;">
             <div class="breakdown-recent-head">
               <span id="breakdownRecentTitle">Movimientos del período</span>
@@ -4463,7 +4551,7 @@
         const tope = Math.max(0, Number(topeResp) || 1257000);
         const pct = tope > 0 ? Math.round((fijosSum / tope) * 100) : 0;
         const barW = Math.min(100, Math.max(0, pct));
-        const fillTone = pct > 100 ? 'danger' : pct >= 85 ? 'warn' : 'fijos';
+        const fillTone = fijosSum > tope ? 'danger' : 'fijos';
 
         const faltantes = detectarFijosFaltantes(selectedYM, exclIgn);
         fijosFaltantesActuales = faltantes;
@@ -4474,8 +4562,10 @@
           const chips = faltantes
             .map((item, idx) => `
               <button type="button" class="missing-fijo-chip" data-fijo-idx="${idx}" title="Registrar ${escapeHtml(item.descripcion)} hoy">
-                <span class="missing-fijo-name">${escapeHtml(item.descripcion)}</span>
-                <span>(${fmtVisibleCop(item.valor)})</span>
+                <span class="missing-fijo-info">
+                  <span class="missing-fijo-name">${escapeHtml(item.descripcion)}</span>
+                  <span class="missing-fijo-val">(${fmtVisibleCop(item.valor)})</span>
+                </span>
                 <span class="missing-fijo-cta">· Registrar</span>
               </button>
             `)
@@ -4484,6 +4574,12 @@
             <div class="missing-fijos-wrap">
               <span class="missing-fijos-label">Faltan este mes:</span>
               <div class="missing-fijos-list">${chips}</div>
+            </div>
+          `;
+        } else {
+          faltantesHtml = `
+            <div class="missing-fijos-ok-wrap">
+              <span class="fijos-ok-pill">✓ Fijos del mes al día</span>
             </div>
           `;
         }
@@ -4571,11 +4667,14 @@
       const recentWrap = document.getElementById('breakdownRecentWrap');
       const recentTitle = document.getElementById('breakdownRecentTitle');
       const recentList = document.getElementById('breakdownRecentList');
+      const gasFooter = document.getElementById('breakdownGasFooter');
       const varFooter = document.getElementById('breakdownVarFooter');
 
       periodEl.textContent = etiquetaPeriodo;
       const esVariables = breakdownMode === 'variables';
+      const esGastos = breakdownMode === 'gastos';
       detailsEl.classList.toggle('mode-var', esVariables);
+      metaEl.classList.toggle('gastos-grid', esGastos);
 
       let activeItems = ingList;
       let activeTotal = sumIng;
@@ -4592,7 +4691,7 @@
           (exclReg && regCant > 0
             ? `<span class="meta-chip">Regulación excluida: <strong>${fmtVisibleCop(regMonto)}</strong></span>`
             : `<span class="meta-chip">Modo: <strong>${exclReg ? 'Operativos' : 'Totales'}</strong></span>`);
-      } else if (breakdownMode === 'gastos') {
+      } else if (esGastos) {
         activeItems = gasList;
         activeTotal = sumGas;
         fillClass = 'gas';
@@ -4600,10 +4699,10 @@
         const pctVar = sumGas > 0 ? Math.round((varSum / sumGas) * 100) : 0;
         const pctFijos = sumGas > 0 ? (fijosSum > 0 ? Math.max(0, 100 - pctVar) : 0) : 0;
         metaEl.innerHTML =
-          `<button type="button" class="meta-chip clickable clickable-fijos" id="chipJumpFijos" title="Ver gastos fijos en Historial">Fijos (Resp.): <strong>${fmtVisibleCop(fijosSum)}</strong> · ${pctFijos}% (${fijosCnt})</button>` +
-          `<button type="button" class="meta-chip clickable" id="chipJumpVariables">Variables: <strong>${fmtVisibleCop(varSum)}</strong> · ${pctVar}% (${varCnt})</button>` +
+          `<button type="button" class="meta-chip clickable clickable-fijos" id="chipJumpFijos" title="Ver gastos fijos en Historial">Fijos: <strong>${fmtVisibleCop(fijosSum)}</strong> · ${pctFijos}%</button>` +
+          `<button type="button" class="meta-chip clickable" id="chipJumpVariables">Variables: <strong>${fmtVisibleCop(varSum)}</strong> · ${pctVar}%</button>` +
           (exclIgn && ignCant > 0
-            ? `<span class="meta-chip">Ignorados: <strong>${fmtVisibleCop(ignMonto)}</strong> (${ignCant})</span>`
+            ? `<span class="meta-chip span-2">Ignorados: <strong>${fmtVisibleCop(ignMonto)}</strong> (${ignCant})</span>`
             : '');
       } else {
         activeItems = varList;
@@ -4635,6 +4734,7 @@
         listEl.innerHTML =
           `<div class="empty-state" style="padding:16px;">No hay movimientos registrados en esta vista para ${escapeHtml(etiquetaPeriodo)}.</div>`;
         recentWrap.style.display = 'none';
+        if (gasFooter) gasFooter.style.display = 'none';
         varFooter.style.display = 'none';
         return;
       }
@@ -4675,11 +4775,13 @@
 
       if (esVariables) {
         recentWrap.style.display = 'none';
+        if (gasFooter) gasFooter.style.display = 'none';
         varFooter.style.display = 'flex';
         return;
       }
 
       varFooter.style.display = 'none';
+      if (gasFooter) gasFooter.style.display = esGastos ? 'flex' : 'none';
       const recientes = activeItems
         .slice()
         .sort((a, b) => String(b.fecha || '').localeCompare(String(a.fecha || '')))
@@ -5895,6 +5997,10 @@
 
       document.getElementById('btnVerEnHistorial').addEventListener('click', () => {
         abrirEnHistorial({ tipo: breakdownMode === 'ingresos' ? 'Ingreso' : 'Gasto', query: '' });
+      });
+
+      document.getElementById('btnVerGastosHistorial').addEventListener('click', () => {
+        abrirEnHistorial({ tipo: 'Gasto', query: '' });
       });
 
       document.getElementById('btnVerVariablesHistorial').addEventListener('click', () => {
