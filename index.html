@@ -927,31 +927,27 @@
       font-variant-numeric: tabular-nums;
     }
 
-    .radar-bar-row {
+    .radar-meta-row {
+      margin-top: 7px;
       display: flex;
       align-items: center;
+      justify-content: space-between;
       gap: 8px;
-    }
-
-    .radar-bar-row .radar-track {
-      flex: 1;
-    }
-
-    .radar-pct {
-      font-size: 11px;
-      font-weight: 800;
-      color: var(--muted);
-      white-space: nowrap;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .radar-sub {
-      margin-top: 6px;
+      flex-wrap: nowrap;
       font-size: 11px;
       font-weight: 600;
       color: var(--muted);
-      line-height: 1.35;
+      line-height: 1.25;
       font-variant-numeric: tabular-nums;
+    }
+
+    .radar-meta-row > span {
+      white-space: nowrap;
+    }
+
+    .radar-meta-row .radar-meta-pct {
+      font-weight: 700;
+      flex-shrink: 0;
     }
 
     .missing-fijos-wrap {
@@ -4513,18 +4509,10 @@
         return;
       }
 
-      const { cupo, base, sobrante } = varCupoInfo;
+      const { cupo } = varCupoInfo;
       const pctVar = cupo > 0 ? Math.round((varSum / cupo) * 100) : 0;
       const barW = Math.min(100, Math.max(0, pctVar));
       const fillTone = pctVar >= 100 ? 'danger' : pctVar >= 80 ? 'warn' : 'ok';
-
-      let origenDetalle = '(Base mínima)';
-      if (sobrante > 0) {
-        origenDetalle = `(Base ${fmtVisibleCop(base)} + ${fmtVisibleCop(sobrante)} mes anterior)`;
-      } else if (cupo < base) {
-        origenDetalle = '(Ajuste manual)';
-      }
-      const subtexto = `Inicio de mes: ${fmtVisibleCop(cupo)} ${origenDetalle}`;
 
       const libre = cupo - varSum;
       const currentYM = obtenerMesActualLocal();
@@ -4557,13 +4545,13 @@
             ${heroMainHtml}
             ${pacePillHtml}
           </div>
-          <div class="radar-bar-row">
-            <div class="radar-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${barW}">
-              <div class="radar-fill ${fillTone}" style="width:${barW}%;"></div>
-            </div>
-            <span class="radar-pct">${ocultarValores ? '••' : pctVar}%</span>
+          <div class="radar-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${barW}">
+            <div class="radar-fill ${fillTone}" style="width:${barW}%;"></div>
           </div>
-          <div class="radar-sub">${subtexto}</div>
+          <div class="radar-meta-row">
+            <span>Cupo del mes: ${fmtVisibleCop(cupo)}</span>
+            <span class="radar-meta-pct">${ocultarValores ? '••' : pctVar}% usado</span>
+          </div>
         </div>
       `;
     }
