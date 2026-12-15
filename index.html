@@ -2780,7 +2780,7 @@
             <div class="destino-cell">
               <div class="destino-label">Siembra (10%)</div>
               <div class="destino-val" id="destSiembra">$0</div>
-              <div class="destino-sub" id="destSiembraSub">Para Diezmo y Dar</div>
+              <div class="destino-sub" id="destSiembraSub">Reservado</div>
             </div>
             <div class="destino-cell">
               <div class="destino-label">
@@ -4607,7 +4607,33 @@
       return sum;
     }
 
+    function esPeriodoDestinoVisible(scope, month) {
+      if (!scope || scope === 'ALL' || !month || month === 'ALL') return false;
+      const selYear = Number(scope);
+      const selMonth = Number(month);
+      if (!Number.isFinite(selYear) || !Number.isFinite(selMonth)) return false;
+
+      const ahora = new Date();
+      const currYear = ahora.getFullYear();
+      const currMonth = ahora.getMonth() + 1;
+      const prevDate = new Date(currYear, currMonth - 2, 1);
+      const prevYear = prevDate.getFullYear();
+      const prevMonth = prevDate.getMonth() + 1;
+
+      return (
+        (selYear === currYear && selMonth === currMonth) ||
+        (selYear === prevYear && selMonth === prevMonth)
+      );
+    }
+
     function renderDestinoIngresos(totalIngresos, etiquetaPeriodo, scope, month) {
+      const cardEl = document.getElementById('kpiDestinoCard');
+      if (!esPeriodoDestinoVisible(scope, month)) {
+        if (cardEl) cardEl.style.display = 'none';
+        return;
+      }
+      if (cardEl) cardEl.style.display = '';
+
       const META_BOLSA = 1000000;
       const ingresos = Math.max(0, Number(totalIngresos) || 0);
       const siembraMes = Math.round(ingresos * 0.10);
@@ -4638,8 +4664,8 @@
 
       document.getElementById('destSiembra').textContent = fmtVisibleCop(siembraMes);
       document.getElementById('destSiembraSub').textContent = diezmoMes > 0
-        ? `Diezmo: -${fmtVisibleCop(diezmoMes)} · Dar: ${fmtVisibleCop(netoParaDar)}`
-        : `Para Diezmo y Dar (${mesSiguienteCorto})`;
+        ? `Para Dar (${mesSiguienteCorto}): ${fmtVisibleCop(netoParaDar)}`
+        : `Reservado para ${mesSiguienteCorto}`;
 
       document.getElementById('destBolsa').textContent = fmtVisibleCop(bolsa);
       document.getElementById('destBolsaCheck').style.display = bolsa >= META_BOLSA ? 'inline' : 'none';
