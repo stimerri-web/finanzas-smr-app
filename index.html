@@ -3912,7 +3912,9 @@
     }
 
     async function apiReadMovimientos() {
-      const response = await fetch(`${API_URL}?action=list`, {
+      const listUrl = `${API_URL}?action=list`;
+      const sep = listUrl.includes('?') ? '&' : '?';
+      const response = await fetch(`${listUrl}${sep}t=${Date.now()}`, {
         method: 'GET',
         cache: 'no-store'
       });
@@ -4733,7 +4735,7 @@
                   <span class="missing-fijo-name">${escapeHtml(item.descripcion)}</span>
                   <span class="missing-fijo-val">(${fmtVisibleCop(item.valor)})</span>
                 </span>
-                <span class="missing-fijo-cta">· Registrar</span>
+                <span class="missing-fijo-cta">Registrar ›</span>
               </button>
             `)
             .join('');

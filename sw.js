@@ -1,4 +1,4 @@
-const CACHE_NAME = 'finanzas-smr-v28';
+const CACHE_NAME = 'finanzas-smr-v29';
 const STATIC_ASSETS = [
   './',
   './index.html',
@@ -39,10 +39,23 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const { request } = event;
 
-  // Never intercept non-GET or cross-origin requests (e.g. Google Apps Script API)
+  // Never intercept non-GET requests (e.g. POST to Google Apps Script)
   if (request.method !== 'GET') return;
 
   const url = new URL(request.url);
+
+  // Strict network-only for Google Apps Script endpoints (never cache or serve from SW cache)
+  if (
+    url.hostname === 'script.google.com' ||
+    url.hostname.endsWith('.script.google.com') ||
+    url.hostname === 'script.googleusercontent.com' ||
+    url.hostname.endsWith('.script.googleusercontent.com')
+  ) {
+    event.respondWith(fetch(request, { cache: 'no-store' }));
+    return;
+  }
+
+  // Never intercept other cross-origin requests
   if (url.origin !== self.location.origin) return;
 
   // Network-first (bypassing stale HTTP max-age cache) for HTML and manifest so app & icon updates apply immediately
