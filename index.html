@@ -688,7 +688,70 @@
       line-height: 1.35;
     }
 
-    /* Monthly Pulse Bar inside Balance Neto */
+    /* Destino de Ingresos (Diezmo, Bolsa, CDT) */
+    .destino-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .destino-cell {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 8px;
+      min-width: 0;
+    }
+
+    .destino-label {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--muted);
+      line-height: 1.2;
+      margin-bottom: 3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .destino-check {
+      color: var(--green-bright);
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .destino-val {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .destino-val.pos {
+      color: var(--green-bright);
+    }
+
+    @media (max-width: 375px) {
+      .destino-grid {
+        gap: 6px;
+      }
+      .destino-cell {
+        padding: 6px 6px;
+      }
+      .destino-val {
+        font-size: 11.5px;
+      }
+    }
+
     .pulse-wrap {
       margin-top: 10px;
       padding-top: 9px;
@@ -700,18 +763,26 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 700;
       margin-bottom: 6px;
+      font-variant-numeric: tabular-nums;
     }
 
     .pulse-label {
       color: var(--muted);
+      line-height: 1.3;
+    }
+
+    .pulse-label.ok {
+      color: var(--green-bright);
     }
 
     .pulse-pct {
       font-variant-numeric: tabular-nums;
       font-weight: 800;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .pulse-pct.ok { color: var(--green-bright); }
@@ -720,11 +791,10 @@
 
     .pulse-track {
       width: 100%;
-      height: 7px;
+      height: 8px;
       border-radius: 999px;
-      background: var(--bg);
+      background: var(--radar-track-bg);
       overflow: hidden;
-      border: 1px solid var(--border);
     }
 
     .pulse-fill {
@@ -2690,21 +2760,39 @@
           <div class="kpi-sub" id="kpiGastosSub">0 gastos</div>
         </article>
 
-        <article class="kpi span-2" id="kpiNetoCard">
+        <article class="kpi span-2" id="kpiDestinoCard">
           <div class="kpi-top">
-            <span>BALANCE NETO</span>
-            <span class="tag tag-net" id="kpiNetoPeriodoTag">NETO</span>
+            <span>DESTINO DE INGRESOS</span>
+            <span class="tag tag-net" id="kpiDestinoPeriodoTag">Período</span>
           </div>
-          <div class="kpi-val hero" id="kpiNeto">$0</div>
-          <div class="kpi-sub" id="kpiNetoSub">Ingresos menos gastos</div>
+          <div class="kpi-val hero" id="kpiDestinoHero">$0</div>
+          <div class="kpi-sub" id="kpiDestinoSub">Para CDT (llenando meta de Bolsa primero)</div>
 
-          <div class="pulse-wrap" aria-label="Pulso del mes">
-            <div class="pulse-head">
-              <span class="pulse-label" id="pulseText">Has gastado el 0% de tus ingresos</span>
-              <span class="pulse-pct ok" id="pulsePct">0%</span>
+          <div class="destino-grid" aria-label="Distribución de ingresos">
+            <div class="destino-cell">
+              <div class="destino-label">Diezmo (10%)</div>
+              <div class="destino-val" id="destDiezmo">$0</div>
             </div>
-            <div class="pulse-track" role="progressbar" id="pulseTrack" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-              <div class="pulse-fill ok" id="pulseFill"></div>
+            <div class="destino-cell">
+              <div class="destino-label">
+                <span>Bolsa</span>
+                <span class="destino-check" id="destBolsaCheck" style="display:none;" aria-label="Meta cumplida">✓</span>
+              </div>
+              <div class="destino-val" id="destBolsa">$0</div>
+            </div>
+            <div class="destino-cell">
+              <div class="destino-label">CDT</div>
+              <div class="destino-val" id="destCdt">$0</div>
+            </div>
+          </div>
+
+          <div class="pulse-wrap" aria-label="Meta de Bolsa">
+            <div class="pulse-head">
+              <span class="pulse-label" id="destProgressText">Meta Bolsa: $0 / $1.000.000</span>
+              <span class="pulse-pct ok" id="destProgressPct">0%</span>
+            </div>
+            <div class="pulse-track" role="progressbar" id="destProgressTrack" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+              <div class="pulse-fill ok" id="destProgressFill"></div>
             </div>
           </div>
         </article>
@@ -4495,39 +4583,57 @@
         [m.fecha, m.tipo, m.categoria, m.etiqueta].filter(Boolean).join(' · ');
     }
 
-    function renderPulseBar(sumIng, sumGas) {
-      const textEl = document.getElementById('pulseText');
-      const pctEl = document.getElementById('pulsePct');
-      const fillEl = document.getElementById('pulseFill');
-      const trackEl = document.getElementById('pulseTrack');
+    function renderDestinoIngresos(totalIngresos, etiquetaPeriodo) {
+      const META_BOLSA = 1000000;
+      const ingresos = Math.max(0, Number(totalIngresos) || 0);
+      const diezmo = Math.round(ingresos * 0.10);
+      const netoTrasDiezmo = Math.max(0, ingresos - diezmo);
+      const bolsa = Math.min(META_BOLSA, netoTrasDiezmo);
+      const cdt = Math.max(0, netoTrasDiezmo - META_BOLSA);
+      const bolsaCubierta = netoTrasDiezmo >= META_BOLSA;
 
-      let pct = 0;
-      let tone = 'ok';
-      let label = '';
+      document.getElementById('kpiDestinoPeriodoTag').textContent = etiquetaPeriodo;
 
-      if (sumIng > 0) {
-        pct = Math.round((sumGas / sumIng) * 100);
-        tone = pct > 85 ? 'danger' : pct >= 70 ? 'warn' : 'ok';
-        label = ocultarValores
-          ? 'Has gastado el ••% de tus ingresos'
-          : `Has gastado el ${pct}% de tus ingresos`;
-      } else if (sumGas > 0) {
-        pct = 100;
-        tone = 'danger';
-        label = 'Gastos sin ingresos registrados en el período';
+      const heroEl = document.getElementById('kpiDestinoHero');
+      const subEl = document.getElementById('kpiDestinoSub');
+      heroEl.textContent = fmtVisibleCop(cdt);
+      heroEl.className = 'kpi-val hero' + (cdt > 0 ? ' pos' : '');
+      subEl.textContent = cdt > 0
+        ? 'Para CDT (tras Diezmo y Bolsa)'
+        : 'Para CDT (llenando meta de Bolsa primero)';
+
+      document.getElementById('destDiezmo').textContent = fmtVisibleCop(diezmo);
+      document.getElementById('destBolsa').textContent = fmtVisibleCop(bolsa);
+      document.getElementById('destBolsaCheck').style.display = bolsa >= META_BOLSA ? 'inline' : 'none';
+
+      const cdtEl = document.getElementById('destCdt');
+      cdtEl.textContent = fmtVisibleCop(cdt);
+      cdtEl.className = 'destino-val' + (cdt > 0 ? ' pos' : '');
+
+      const textEl = document.getElementById('destProgressText');
+      const pctEl = document.getElementById('destProgressPct');
+      const fillEl = document.getElementById('destProgressFill');
+      const trackEl = document.getElementById('destProgressTrack');
+
+      if (bolsaCubierta) {
+        textEl.textContent = '✓ Diezmo y Bolsa cubiertos · Excedente va a CDT';
+        textEl.className = 'pulse-label ok';
+        pctEl.textContent = '';
+        pctEl.style.display = 'none';
+        fillEl.className = 'pulse-fill ok';
+        fillEl.style.width = '100%';
+        trackEl.setAttribute('aria-valuenow', '100');
       } else {
-        pct = 0;
-        tone = 'ok';
-        label = 'Sin gastos registrados en el período';
+        const pctBolsa = Math.min(100, Math.max(0, Math.round((bolsa / META_BOLSA) * 100)));
+        textEl.textContent = `Meta Bolsa: ${fmtVisibleCop(bolsa)} / ${fmtVisibleCop(META_BOLSA)}`;
+        textEl.className = 'pulse-label';
+        pctEl.textContent = ocultarValores ? '••%' : `${pctBolsa}%`;
+        pctEl.className = 'pulse-pct warn';
+        pctEl.style.display = 'inline';
+        fillEl.className = 'pulse-fill warn';
+        fillEl.style.width = pctBolsa + '%';
+        trackEl.setAttribute('aria-valuenow', String(pctBolsa));
       }
-
-      const barWidth = Math.min(100, Math.max(0, pct));
-      textEl.textContent = label;
-      pctEl.textContent = ocultarValores ? '••%' : `${pct}%`;
-      pctEl.className = 'pulse-pct ' + tone;
-      fillEl.className = 'pulse-fill ' + tone;
-      fillEl.style.width = barWidth + '%';
-      trackEl.setAttribute('aria-valuenow', String(barWidth));
     }
 
     function renderBreakdownRadar(ctx) {
@@ -4929,14 +5035,7 @@
           ? `${cntGas} gastos (${ignCant} ign.)`
           : `${cntGas} gastos`;
 
-      const kpiNeto = document.getElementById('kpiNeto');
-      kpiNeto.textContent = fmtVisibleCop(neto);
-      kpiNeto.className = 'kpi-val hero ' + (neto >= 0 ? 'pos' : 'neg');
-      document.getElementById('kpiNetoPeriodoTag').textContent = etiquetaPeriodo;
-      document.getElementById('kpiNetoSub').textContent =
-        neto >= 0 ? 'Saldo positivo del período' : 'Déficit del período';
-
-      renderPulseBar(sumIng, sumGas);
+      renderDestinoIngresos(sumIng, etiquetaPeriodo);
 
       document.getElementById('kpiPend').textContent = fmtVisibleCop(sumPend);
       document.getElementById('kpiPendSub').textContent =
