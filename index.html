@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Finanzas SMR</title>
   <meta name="description" content="Finanzas SMR — Control financiero personal de ingresos, gastos, pendientes y balance neto." />
-  <meta name="theme-color" content="#0b0f0d" id="metaThemeColor" />
+  <meta name="theme-color" content="#0B0D10" id="metaThemeColor" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Finanzas SMR" />
@@ -34,46 +34,50 @@
 
   <style>
     :root {
-      --bg: #0b0f0d;
-      --bg-glow: rgba(34, 197, 94, 0.08);
-      --surface: #111814;
-      --surface-2: #17211c;
-      --surface-3: #1d2b24;
-      --border: rgba(148, 179, 162, 0.14);
-      --border-strong: rgba(148, 179, 162, 0.26);
-      --text: #eef6f1;
-      --muted: #8da699;
-      --subtle: #647c70;
+      --bg: #0B0D10;
+      --bg-glow: transparent;
+      --surface: #15181E;
+      --surface-2: #1C2028;
+      --surface-3: #242934;
+      --border: #2A2F3A;
+      --border-strong: #373E4C;
+      --text: #F1F5F9;
+      --muted: #94A3B8;
+      --subtle: #64748B;
 
-      --green: #16a34a;
-      --green-bright: #22c55e;
-      --green-soft: rgba(34, 197, 94, 0.13);
-      --green-border: rgba(34, 197, 94, 0.34);
+      --green: #16A34A;
+      --green-bright: #22C55E;
+      --green-soft: rgba(34, 197, 94, 0.12);
+      --green-border: rgba(34, 197, 94, 0.30);
+      --inv-bg: rgba(34, 197, 94, 0.08);
+      --inv-border: rgba(34, 197, 94, 0.24);
+      --logo-border: #2A2F3A;
+      --pill-muted-bg: #1C2028;
 
-      --red: #ef4444;
-      --red-text: #f87171;
+      --red: #EF4444;
+      --red-text: #F87171;
       --red-soft: rgba(239, 68, 68, 0.13);
       --red-border: rgba(239, 68, 68, 0.34);
 
-      --amber: #f59e0b;
-      --amber-text: #fbbf24;
+      --amber: #F59E0B;
+      --amber-text: #FBBF24;
       --amber-soft: rgba(245, 158, 11, 0.13);
       --amber-border: rgba(245, 158, 11, 0.36);
-      --amber-hint: #fde68a;
+      --amber-hint: #FDE68A;
 
-      --blue-text: #60a5fa;
+      --blue-text: #60A5FA;
       --blue-soft: rgba(59, 130, 246, 0.14);
 
-      --nav-bg: rgba(14, 20, 17, 0.94);
-      --header-bg: rgba(17, 24, 20, 0.9);
-      --backdrop-bg: rgba(4, 7, 5, 0.78);
-      --check-tick: #06120b;
+      --nav-bg: #0B0D10;
+      --header-bg: rgba(21, 24, 30, 0.94);
+      --backdrop-bg: rgba(5, 7, 10, 0.78);
+      --check-tick: #0B0D10;
       --radar-track-bg: rgba(255, 255, 255, 0.14);
 
       --radius-lg: 18px;
       --radius-md: 12px;
       --radius-sm: 9px;
-      --shadow-card: 0 6px 22px rgba(0, 0, 0, 0.26);
+      --shadow-card: 0 6px 22px rgba(0, 0, 0, 0.28);
       --shadow-modal: 0 20px 60px rgba(0, 0, 0, 0.65);
     }
 
@@ -94,6 +98,10 @@
       --green-bright: #15803d;
       --green-soft: rgba(22, 163, 74, 0.11);
       --green-border: rgba(22, 163, 74, 0.34);
+      --inv-bg: var(--green-soft);
+      --inv-border: var(--green-border);
+      --logo-border: var(--green-border);
+      --pill-muted-bg: rgba(148, 179, 162, 0.12);
 
       --red: #dc2626;
       --red-text: #dc2626;
@@ -188,8 +196,8 @@
       border-radius: 10px;
       flex-shrink: 0;
       object-fit: cover;
-      border: 1px solid var(--green-border);
-      background: #0b0f0d;
+      border: 1px solid var(--logo-border);
+      background: #0B0D10;
     }
 
     .brand-info {
@@ -708,8 +716,8 @@
     }
 
     .destino-cell.dest-inv {
-      background: var(--green-soft);
-      border-color: var(--green-border);
+      background: var(--inv-bg);
+      border-color: var(--inv-border);
     }
 
     .destino-label {
@@ -2164,7 +2172,7 @@
       flex-shrink: 0;
     }
 
-    .pill-muted { background: rgba(148, 179, 162, 0.12); color: var(--muted); border: 1px solid var(--border-strong); }
+    .pill-muted { background: var(--pill-muted-bg); color: var(--muted); border: 1px solid var(--border-strong); }
     .pill-ok { background: var(--green-soft); color: var(--green-bright); border: 1px solid rgba(34, 197, 94, 0.26); }
     .pill-conc { background: var(--blue-soft); color: var(--blue-text); border: 1px solid rgba(59, 130, 246, 0.28); }
     .pill-pend { background: var(--amber-soft); color: var(--amber-text); border: 1px solid rgba(245, 158, 11, 0.34); }
@@ -2262,7 +2270,7 @@
       font-weight: 800;
       font-variant-numeric: tabular-nums;
       background: var(--amber);
-      color: #0b0f0d;
+      color: #0B0D10;
     }
 
     .nav-badge.zero {
@@ -3722,7 +3730,7 @@
         document.documentElement.removeAttribute('data-theme');
       }
       const meta = document.getElementById('metaThemeColor');
-      if (meta) meta.setAttribute('content', isLight ? '#f4f7f5' : '#0b0f0d');
+      if (meta) meta.setAttribute('content', isLight ? '#f4f7f5' : '#0B0D10');
 
       const btn = document.getElementById('btnToggleTheme');
       const sun = document.getElementById('iconSun');
