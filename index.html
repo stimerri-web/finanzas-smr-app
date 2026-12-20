@@ -1296,77 +1296,10 @@
     .cat-fill.gas { background: var(--red-text); }
     .cat-fill.var { background: var(--amber); }
 
-    .breakdown-recent {
-      margin-top: 10px;
-      padding-top: 10px;
-      border-top: 1px solid var(--border);
-    }
-
-    .breakdown-recent-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 7px;
-      font-size: 11.5px;
-      font-weight: 700;
-      color: var(--muted);
-    }
-
     .breakdown-footer-action {
       margin-top: 10px;
       display: flex;
       justify-content: flex-end;
-    }
-
-    .mini-list {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-    }
-
-    .mini-row {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-      padding: 8px 10px;
-      border-radius: 10px;
-      background: var(--bg);
-      border: 1px solid var(--border);
-    }
-
-    .mini-row-top {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 10px;
-      min-width: 0;
-    }
-
-    .mini-row-title {
-      min-width: 0;
-      flex: 1;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      font-size: 12.5px;
-      font-weight: 700;
-      color: var(--text);
-    }
-
-    .mini-row-amount {
-      font-size: 12.5px;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-
-    .mini-row-meta {
-      color: var(--muted);
-      font-size: 11px;
-      font-weight: 500;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
     }
 
     /* Section Card Container */
@@ -2780,18 +2713,8 @@
           <div class="breakdown-meta" id="breakdownMeta"></div>
           <div id="breakdownRadar"></div>
           <div class="breakdown-bars" id="breakdownList"></div>
-          <div class="breakdown-footer-action" id="breakdownGasFooter" style="display:none;">
-            <button type="button" class="btn btn-sm btn-soft-amber" id="btnVerGastosHistorial">Ver gastos en Historial</button>
-          </div>
-          <div class="breakdown-recent" id="breakdownRecentWrap" style="display:none;">
-            <div class="breakdown-recent-head">
-              <span id="breakdownRecentTitle">Movimientos del período</span>
-              <button type="button" class="btn btn-sm" id="btnVerEnHistorial">Ver en Historial</button>
-            </div>
-            <div class="mini-list" id="breakdownRecentList"></div>
-          </div>
-          <div class="breakdown-footer-action" id="breakdownVarFooter" style="display:none;">
-            <button type="button" class="btn btn-sm btn-soft-amber" id="btnVerVariablesHistorial">Ver gastos variables en Historial</button>
+          <div class="breakdown-footer-action" id="breakdownFooter" style="display:none;">
+            <button type="button" class="btn btn-sm" id="btnVerHistorialDesglose">Ver historial</button>
           </div>
         </div>
       </details>
@@ -4701,11 +4624,7 @@
       const periodEl = document.getElementById('breakdownPeriodLabel');
       const metaEl = document.getElementById('breakdownMeta');
       const listEl = document.getElementById('breakdownList');
-      const recentWrap = document.getElementById('breakdownRecentWrap');
-      const recentTitle = document.getElementById('breakdownRecentTitle');
-      const recentList = document.getElementById('breakdownRecentList');
-      const gasFooter = document.getElementById('breakdownGasFooter');
-      const varFooter = document.getElementById('breakdownVarFooter');
+      const footerEl = document.getElementById('breakdownFooter');
 
       periodEl.textContent = etiquetaPeriodo;
       const esVariables = breakdownMode === 'variables';
@@ -4770,9 +4689,7 @@
       if (!activeItems.length) {
         listEl.innerHTML =
           `<div class="empty-state" style="padding:16px;">No hay movimientos registrados en esta vista para ${escapeHtml(etiquetaPeriodo)}.</div>`;
-        recentWrap.style.display = 'none';
-        if (gasFooter) gasFooter.style.display = 'none';
-        varFooter.style.display = 'none';
+        if (footerEl) footerEl.style.display = 'none';
         return;
       }
 
@@ -4810,38 +4727,7 @@
         })
         .join('');
 
-      if (esVariables) {
-        recentWrap.style.display = 'none';
-        if (gasFooter) gasFooter.style.display = 'none';
-        varFooter.style.display = 'flex';
-        return;
-      }
-
-      varFooter.style.display = 'none';
-      if (gasFooter) gasFooter.style.display = esGastos ? 'flex' : 'none';
-      const recientes = activeItems
-        .slice()
-        .sort((a, b) => String(b.fecha || '').localeCompare(String(a.fecha || '')))
-        .slice(0, 5);
-
-      recentWrap.style.display = 'block';
-      recentTitle.textContent = `Últimos ${recientes.length} de ${activeItems.length} en ${etiquetaPeriodo}`;
-      recentList.innerHTML = recientes
-        .map((m) => {
-          const isIng = m.tipo === 'Ingreso';
-          return `
-            <div class="mini-row">
-              <div class="mini-row-top">
-                <span class="mini-row-title">${escapeHtml(m.descripcion || m.categoria || 'Sin descripción')}</span>
-                <span class="${isIng ? 'amount-pos' : 'amount-neg'} mini-row-amount">
-                  ${isIng ? '+' : '-'}${fmtVisibleCop(m.valor)}
-                </span>
-              </div>
-              <div class="mini-row-meta">${escapeHtml(m.fecha)} · ${escapeHtml(m.categoria || '')}</div>
-            </div>
-          `;
-        })
-        .join('');
+      if (footerEl) footerEl.style.display = 'flex';
     }
 
     function renderGlobalMeta() {
@@ -6046,16 +5932,14 @@
       });
       document.getElementById('btnResetCupoMes').addEventListener('click', manejarResetAutoBudget);
 
-      document.getElementById('btnVerEnHistorial').addEventListener('click', () => {
-        abrirEnHistorial({ tipo: breakdownMode === 'ingresos' ? 'Ingreso' : 'Gasto', query: '' });
-      });
-
-      document.getElementById('btnVerGastosHistorial').addEventListener('click', () => {
-        abrirEnHistorial({ tipo: 'Gasto', query: '' });
-      });
-
-      document.getElementById('btnVerVariablesHistorial').addEventListener('click', () => {
-        abrirEnHistorial({ tipo: 'Gasto', query: 'Variados' });
+      document.getElementById('btnVerHistorialDesglose').addEventListener('click', () => {
+        if (breakdownMode === 'ingresos') {
+          abrirEnHistorial({ tipo: 'Ingreso', query: '' });
+        } else if (breakdownMode === 'variables') {
+          abrirEnHistorial({ tipo: 'Gasto', query: 'Variados' });
+        } else {
+          abrirEnHistorial({ tipo: 'Gasto', query: '' });
+        }
       });
 
       // Historial search (150ms debounce) & filters
