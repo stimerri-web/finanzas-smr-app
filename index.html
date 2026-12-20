@@ -2765,8 +2765,8 @@
       <div class="panel-card">
         <!-- 1. Tipo arriba + Monto protagonista -->
         <div class="type-toggle">
-          <button type="button" class="type-btn active-ing" id="btnTipoIngreso">Ingreso</button>
-          <button type="button" class="type-btn" id="btnTipoGasto">Gasto</button>
+          <button type="button" class="type-btn active-ing" id="btnTipoIngreso" tabindex="-1">Ingreso</button>
+          <button type="button" class="type-btn" id="btnTipoGasto" tabindex="-1">Gasto</button>
         </div>
 
         <div class="amount-hero is-empty" id="amountHero">
@@ -2797,11 +2797,11 @@
         </div>
 
         <div class="quick-row">
-          <button type="button" class="quick-key" data-add="10000">+10k</button>
-          <button type="button" class="quick-key" data-add="50000">+50k</button>
-          <button type="button" class="quick-key" data-add="100000">+100k</button>
-          <button type="button" class="quick-key" data-k="000">000</button>
-          <button type="button" class="quick-key quick-key-clear" data-k="C">Limpiar</button>
+          <button type="button" class="quick-key" data-add="10000" tabindex="-1">+10k</button>
+          <button type="button" class="quick-key" data-add="50000" tabindex="-1">+50k</button>
+          <button type="button" class="quick-key" data-add="100000" tabindex="-1">+100k</button>
+          <button type="button" class="quick-key" data-k="000" tabindex="-1">000</button>
+          <button type="button" class="quick-key quick-key-clear" data-k="C" tabindex="-1">Limpiar</button>
         </div>
 
         <!-- 2. Chips rápidos de categorías frecuentes (1 toque) -->
@@ -2815,7 +2815,7 @@
           <div class="field">
             <label for="inpDesc">Descripción / Cliente</label>
             <div class="autocomplete-wrap" id="acWrap">
-              <input type="text" id="inpDesc" placeholder="Ej: Gasolina, Mercado, Pago cuota..." autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="acDropdown" />
+              <input type="text" id="inpDesc" name="smr_nota_mov" placeholder="Ej: Gasolina, Mercado, Pago cuota..." autocomplete="off" autocorrect="on" spellcheck="false" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="acDropdown" />
               <div class="ac-dropdown" id="acDropdown" role="listbox" aria-label="Sugerencias previas"></div>
             </div>
             <span class="field-error-msg" id="descErrorMsg" role="alert">Pon una descripción</span>
@@ -4198,12 +4198,12 @@
       limpiarErrorDescripcion();
       lastAutoAppliedKey = '';
 
-      document.getElementById('btnTipoIngreso').className =
-        'type-btn' + (!esGasto ? ' active-ing' : '');
-      document.getElementById('btnTipoGasto').className =
-        'type-btn' + (esGasto ? ' active-gas' : '');
-      document.getElementById('calcDisplay').className =
-        'calc-display' + (esGasto ? ' gasto' : '');
+      const btnIng = document.getElementById('btnTipoIngreso');
+      const btnGas = document.getElementById('btnTipoGasto');
+      const calcInp = document.getElementById('calcDisplay');
+      if (btnIng) btnIng.classList.toggle('active-ing', !esGasto);
+      if (btnGas) btnGas.classList.toggle('active-gas', esGasto);
+      if (calcInp) calcInp.classList.toggle('gasto', esGasto);
       const amountHero = document.getElementById('amountHero');
       if (amountHero) amountHero.classList.toggle('gasto', esGasto);
       document.getElementById('lblTipoHint').textContent = esGasto ? 'Gasto' : 'Ingreso';
@@ -4300,7 +4300,11 @@
       if (!inp) return;
       try {
         inp.focus({ preventScroll: true });
-      } catch (_) {}
+      } catch (_) {
+        try {
+          inp.focus();
+        } catch (__) {}
+      }
       moverCursorAlFinal(inp);
     }
 
@@ -4361,9 +4365,15 @@
         });
       }
 
-      document.querySelectorAll('.quick-key').forEach((btn) => {
+      const evitarPerdidaFoco = (btn) => {
+        if (!btn) return;
+        btn.addEventListener('pointerdown', (e) => e.preventDefault());
         btn.addEventListener('mousedown', (e) => e.preventDefault());
-      });
+      };
+
+      evitarPerdidaFoco(document.getElementById('btnTipoIngreso'));
+      evitarPerdidaFoco(document.getElementById('btnTipoGasto'));
+      document.querySelectorAll('.quick-key').forEach(evitarPerdidaFoco);
 
       document.querySelectorAll('[data-k]').forEach((btn) => {
         btn.addEventListener('click', () => handleKeyInput(btn.getAttribute('data-k')));
