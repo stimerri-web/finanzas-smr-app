@@ -2736,7 +2736,7 @@
           </div>
         </article>
 
-        <article class="kpi span-2 clickable" id="kpiPendCard" role="button" tabindex="0" aria-label="Ver movimientos pendientes">
+        <article class="kpi span-2 clickable" id="kpiPendCard" role="button" tabindex="0" aria-label="Ver movimientos pendientes" style="display:none;">
           <div class="kpi-pend-row">
             <div>
               <div class="kpi-top" style="margin-bottom:3px;">
@@ -4884,7 +4884,7 @@
       let regCant = 0, regMonto = 0;
       let fijosSum = 0, fijosCnt = 0;
       let varSum = 0, varCnt = 0;
-      let pendCobrar = 0, pendPagar = 0, sumPend = 0;
+      let pendCobrar = 0, pendPagar = 0, pendTotalCount = 0, sumPend = 0;
 
       const ingList = [];
       const gasList = [];
@@ -4897,6 +4897,7 @@
         const estadoMov = normalizarEstado(m.estado);
 
         if (estadoMov === 'Pendiente') {
+          pendTotalCount++;
           const tipoPend = String(m.tipo || '').trim().toLowerCase();
           if (tipoPend === 'ingreso') pendCobrar++;
           else if (tipoPend === 'gasto') pendPagar++;
@@ -4968,6 +4969,10 @@
 
       renderDestinoIngresos(sumIng, etiquetaPeriodo, scope, month);
 
+      const kpiPendCardEl = document.getElementById('kpiPendCard');
+      if (kpiPendCardEl) {
+        kpiPendCardEl.style.display = pendTotalCount > 0 ? '' : 'none';
+      }
       document.getElementById('kpiPend').textContent = fmtVisibleCop(sumPend);
       document.getElementById('kpiPendSub').textContent =
         formatearResumenPendientes(pendCobrar, pendPagar);
