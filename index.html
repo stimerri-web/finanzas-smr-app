@@ -71,6 +71,18 @@
       --fijo-chip-bg: linear-gradient(rgba(245, 158, 11, 0.07), rgba(245, 158, 11, 0.07)), #1C2028;
       --fijo-chip-border: rgba(245, 158, 11, 0.32);
       --fijo-chip-active-bg: linear-gradient(rgba(245, 158, 11, 0.13), rgba(245, 158, 11, 0.13)), #1C2028;
+      --pend-overdue-bg: rgba(239, 68, 68, 0.14);
+      --pend-overdue-border: rgba(239, 68, 68, 0.38);
+      --pend-overdue-text: #F87171;
+      --pend-today-bg: rgba(245, 158, 11, 0.16);
+      --pend-today-border: rgba(245, 158, 11, 0.45);
+      --pend-today-text: #FBBF24;
+      --pend-tomorrow-bg: #232833;
+      --pend-tomorrow-border: #3A4150;
+      --pend-tomorrow-text: #E5E7EB;
+      --pend-future-bg: #1C2028;
+      --pend-future-border: #2A2F3A;
+      --pend-future-text: #9CA3AF;
 
       --blue-text: #60A5FA;
       --blue-soft: rgba(59, 130, 246, 0.14);
@@ -127,6 +139,18 @@
       --fijo-chip-bg: var(--amber-soft);
       --fijo-chip-border: var(--amber-border);
       --fijo-chip-active-bg: rgba(217, 119, 6, 0.18);
+      --pend-overdue-bg: rgba(220, 38, 38, 0.10);
+      --pend-overdue-border: rgba(220, 38, 38, 0.32);
+      --pend-overdue-text: #dc2626;
+      --pend-today-bg: rgba(217, 119, 6, 0.13);
+      --pend-today-border: rgba(217, 119, 6, 0.38);
+      --pend-today-text: #b45309;
+      --pend-tomorrow-bg: #e5ede8;
+      --pend-tomorrow-border: rgba(15, 36, 26, 0.22);
+      --pend-tomorrow-text: #0f1f17;
+      --pend-future-bg: #f1f5f3;
+      --pend-future-border: rgba(15, 36, 26, 0.14);
+      --pend-future-text: #4b6357;
 
       --blue-text: #1d4ed8;
       --blue-soft: rgba(37, 99, 235, 0.10);
@@ -2078,6 +2102,7 @@
     }
 
     .item-title {
+      min-width: 0;
       font-size: 13.5px;
       font-weight: 700;
       color: var(--text);
@@ -2196,6 +2221,10 @@
     .pill-ok { background: var(--green-soft); color: var(--green-bright); border: 1px solid rgba(34, 197, 94, 0.26); }
     .pill-conc { background: var(--blue-soft); color: var(--blue-text); border: 1px solid rgba(59, 130, 246, 0.28); }
     .pill-pend { background: var(--amber-soft); color: var(--amber-text); border: 1px solid rgba(245, 158, 11, 0.34); }
+    .pill-pend-overdue { background: var(--pend-overdue-bg); color: var(--pend-overdue-text); border: 1px solid var(--pend-overdue-border); }
+    .pill-pend-today { background: var(--pend-today-bg); color: var(--pend-today-text); border: 1px solid var(--pend-today-border); }
+    .pill-pend-tomorrow { background: var(--pend-tomorrow-bg); color: var(--pend-tomorrow-text); border: 1px solid var(--pend-tomorrow-border); }
+    .pill-pend-future { background: var(--pend-future-bg); color: var(--pend-future-text); border: 1px solid var(--pend-future-border); }
 
     .amount-pos { color: var(--green-bright); font-weight: 800; font-size: 14px; font-variant-numeric: tabular-nums; white-space: nowrap; }
     .amount-neg { color: var(--red-text); font-weight: 800; font-size: 14px; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -2285,6 +2314,12 @@
       font-variant-numeric: tabular-nums;
       background: var(--amber);
       color: #0B0D10;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .nav-badge.overdue {
+      background: var(--red);
+      color: #ffffff;
     }
 
     .nav-badge.zero {
@@ -4765,10 +4800,60 @@
       if (footerEl) footerEl.style.display = 'flex';
     }
 
+    function obtenerHoyLocalInicio() {
+      const ahora = new Date();
+      return new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate());
+    }
+
+    function calcularDiffDiasLocal(fechaStr, hoyLocal = obtenerHoyLocalInicio()) {
+      const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(fechaStr || '').trim());
+      if (!m) return null;
+      const anio = Number(m[1]);
+      const mes = Number(m[2]);
+      const dia = Number(m[3]);
+      const fechaMov = new Date(anio, mes - 1, dia);
+      if (
+        Number.isNaN(fechaMov.getTime()) ||
+        fechaMov.getFullYear() !== anio ||
+        fechaMov.getMonth() !== mes - 1 ||
+        fechaMov.getDate() !== dia
+      ) {
+        return null;
+      }
+      return Math.round((fechaMov.getTime() - hoyLocal.getTime()) / 86400000);
+    }
+
+    function obtenerSemaforoPendiente(m, hoyLocal = obtenerHoyLocalInicio()) {
+      const diff = calcularDiffDiasLocal(m && m.fecha, hoyLocal);
+      if (diff === null) {
+        return { texto: 'Pendiente', clase: 'pill-pend-future', diff: null };
+      }
+      if (diff < 0) {
+        return { texto: `Vencido ${Math.abs(diff)}d`, clase: 'pill-pend-overdue', diff };
+      }
+      if (diff === 0) {
+        const esIng = String(m && m.tipo || '').trim().toLowerCase() === 'ingreso';
+        return { texto: esIng ? 'Cobrar hoy' : 'Pagar hoy', clase: 'pill-pend-today', diff };
+      }
+      if (diff === 1) {
+        return { texto: 'Mañana', clase: 'pill-pend-tomorrow', diff };
+      }
+      return { texto: `En ${diff}d`, clase: 'pill-pend-future', diff };
+    }
+
     function renderGlobalMeta() {
+      const hoyLocal = obtenerHoyLocalInicio();
       let pendCount = 0;
+      let hasOverdue = false;
       for (let i = 0; i < movimientos.length; i++) {
-        if (esPendiente(movimientos[i])) pendCount++;
+        const m = movimientos[i];
+        if (esPendiente(m)) {
+          pendCount++;
+          if (!hasOverdue) {
+            const diff = calcularDiffDiasLocal(m.fecha, hoyLocal);
+            if (diff !== null && diff < 0) hasOverdue = true;
+          }
+        }
       }
       document.getElementById('countSubtitle').textContent =
         `${movimientos.length.toLocaleString('es-CO')} movs`;
@@ -4776,19 +4861,40 @@
       const badge = document.getElementById('navPendBadge');
       badge.textContent = pendCount;
       badge.classList.toggle('zero', pendCount === 0);
+      badge.classList.toggle('overdue', hasOverdue);
     }
 
-    function formatearResumenPendientes(pendCobrar, pendPagar) {
+    function formatearResumenPendientes(pendCobrar, pendPagar, pendVencidos = 0, pendHoy = 0, pendTotal = pendCobrar + pendPagar) {
+      let base = '';
       if (pendCobrar > 0 && pendPagar > 0) {
-        return `${pendCobrar} por cobrar · ${pendPagar} por pagar`;
+        base = `${pendCobrar} por cobrar · ${pendPagar} por pagar`;
+      } else if (pendCobrar > 0) {
+        base = `${pendCobrar} por cobrar`;
+      } else if (pendPagar > 0) {
+        base = `${pendPagar} por pagar`;
+      } else if (pendTotal > 0) {
+        base = `${pendTotal} ${pendTotal === 1 ? 'pendiente' : 'pendientes'}`;
+      } else {
+        return 'Al día';
       }
-      if (pendCobrar > 0) {
-        return `${pendCobrar} por cobrar`;
+
+      if (pendVencidos <= 0 && pendHoy <= 0) {
+        return base;
       }
-      if (pendPagar > 0) {
-        return `${pendPagar} por pagar`;
+
+      if (pendTotal === 1) {
+        if (pendVencidos === 1) return `${base} · Vencido`;
+        if (pendHoy === 1) return `${base} · Hoy`;
       }
-      return 'Al día';
+
+      const urgParts = [];
+      if (pendVencidos > 0) {
+        urgParts.push(pendVencidos === 1 ? '1 vencido' : `${pendVencidos} vencidos`);
+      }
+      if (pendHoy > 0) {
+        urgParts.push(`${pendHoy} hoy`);
+      }
+      return urgParts.length ? `${base} · ${urgParts.join(' · ')}` : base;
     }
 
     function renderResumen() {
@@ -4796,6 +4902,7 @@
       const exclIgn = document.getElementById('chkExcludeIgnored').checked;
       const scope = document.getElementById('selScope').value;
       const month = document.getElementById('selMonth').value;
+      const hoyLocal = obtenerHoyLocalInicio();
 
       actualizarResumenExclusiones();
 
@@ -4806,6 +4913,7 @@
       let fijosSum = 0, fijosCnt = 0;
       let varSum = 0, varCnt = 0;
       let pendCobrar = 0, pendPagar = 0, pendTotalCount = 0, sumPend = 0;
+      let pendVencidos = 0, pendHoy = 0;
 
       const ingList = [];
       const gasList = [];
@@ -4822,6 +4930,11 @@
           const tipoPend = String(m.tipo || '').trim().toLowerCase();
           if (tipoPend === 'ingreso') pendCobrar++;
           else if (tipoPend === 'gasto') pendPagar++;
+          const diffPend = calcularDiffDiasLocal(m.fecha, hoyLocal);
+          if (diffPend !== null) {
+            if (diffPend < 0) pendVencidos++;
+            else if (diffPend === 0) pendHoy++;
+          }
           sumPend += val;
           continue;
         }
@@ -4896,7 +5009,7 @@
       }
       document.getElementById('kpiPend').textContent = fmtVisibleCop(sumPend);
       document.getElementById('kpiPendSub').textContent =
-        formatearResumenPendientes(pendCobrar, pendPagar);
+        formatearResumenPendientes(pendCobrar, pendPagar, pendVencidos, pendHoy, pendTotalCount);
 
       renderBreakdown({
         ingList, gasList, varList,
@@ -4920,7 +5033,7 @@
       }
     }
 
-    function buildBankCardHtml(m, { isExpanded = false, alwaysShowStatusPill = false, showQuickConfirm = false } = {}) {
+    function buildBankCardHtml(m, { isExpanded = false, alwaysShowStatusPill = false, showQuickConfirm = false, usePendienteSemaforo = false, hoyLocal = null } = {}) {
       const safeId = escapeHtml(m.id);
       const ign = esGastoIgnorado(m);
       const esIngreso = String(m.tipo || '').trim() === 'Ingreso';
@@ -4930,7 +5043,12 @@
 
       let badgeEstado = '';
       if (esPend) {
-        badgeEstado = '<span class="pill pill-pend">Pendiente</span>';
+        if (usePendienteSemaforo) {
+          const sem = obtenerSemaforoPendiente(m, hoyLocal || obtenerHoyLocalInicio());
+          badgeEstado = `<span class="pill ${sem.clase}">${escapeHtml(sem.texto)}</span>`;
+        } else {
+          badgeEstado = '<span class="pill pill-pend">Pendiente</span>';
+        }
       } else if (esConc) {
         badgeEstado = '<span class="pill pill-conc">Conciliado</span>';
       } else if (alwaysShowStatusPill) {
@@ -4997,10 +5115,20 @@
     }
 
     function renderPendientes() {
+      const hoyLocal = obtenerHoyLocalInicio();
       const pend = movimientos
         .filter(esPendiente)
-        .sort((a, b) => String(a.fecha || '').localeCompare(String(b.fecha || '')));
-      const total = pend.reduce((acc, m) => acc + (Number(m.valor) || 0), 0);
+        .map((m) => ({
+          mov: m,
+          diff: calcularDiffDiasLocal(m.fecha, hoyLocal)
+        }))
+        .sort((a, b) => {
+          const da = a.diff === null ? Number.POSITIVE_INFINITY : a.diff;
+          const db = b.diff === null ? Number.POSITIVE_INFINITY : b.diff;
+          if (da !== db) return da - db;
+          return Math.abs(Number(b.mov.valor) || 0) - Math.abs(Number(a.mov.valor) || 0);
+        });
+      const total = pend.reduce((acc, item) => acc + (Number(item.mov.valor) || 0), 0);
       document.getElementById('pendSummaryLabel').textContent =
         `${pend.length} ${pend.length === 1 ? 'pendiente' : 'pendientes'} · ${fmtVisibleCop(total)}`;
 
@@ -5011,11 +5139,13 @@
       }
 
       cont.innerHTML = pend
-        .map((m) =>
+        .map(({ mov: m }) =>
           buildBankCardHtml(m, {
             isExpanded: String(expandedPendId) === String(m.id),
             alwaysShowStatusPill: false,
-            showQuickConfirm: true
+            showQuickConfirm: true,
+            usePendienteSemaforo: true,
+            hoyLocal
           })
         )
         .join('');
